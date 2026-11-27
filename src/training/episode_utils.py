@@ -570,7 +570,9 @@ def _single_master_views(drv: Driver, experiment):
             n_bg += 1
 
     num_slots = _num_master_slots(experiment)
-    slot_vec_dim = max(4, int(experiment.EMBEDDING_SIZE))
+    # Single-Master slots only ever hold 4-D vehicle states (no sub-master
+    # embeddings), so the slot width is fixed and independent of d.
+    slot_vec_dim = int(getattr(experiment, "AGENT_STATE_SIZE", 4))
     norm_master = MasterModel.NORMALIZE_INPUTS or getattr(experiment, "NORMALIZE_MASTER_INPUTS", False)
     slots = []
     for r in rows[:num_slots]:
