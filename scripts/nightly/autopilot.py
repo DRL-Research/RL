@@ -380,6 +380,7 @@ def main() -> None:
     ap.add_argument("--ncores", type=int, default=8)
     ap.add_argument("--report-dirs", default="")
     ap.add_argument("--wait-sweep", type=int, default=32, help="wait until this many sweep evals exist")
+    ap.add_argument("--sweep-log", default="", help="xargs log with one OK/FAIL line per finished sweep job")
     ap.add_argument("--dry", action="store_true", help="tiny budgets for testing the pipeline")
     a = ap.parse_args()
     os.makedirs(AP, exist_ok=True)
@@ -389,7 +390,15 @@ def main() -> None:
     defaults = {"retries": 1, "layout": "S"}
     log(f"autopilot start, deadline {deadline}, ncores {a.ncores}, dry={a.dry}")
 
-    while len(glob.glob(os.path.join(a.sweep_dir, "*", "seed_*", "eval_all", "DONE"))) < a.wait_sweep:
+    def sweep_finished() -> bool:
+        if len(glob.glob(os.path.join(a.sweep_dir, "*", "seed_*", "eval_all", "DONE"))) >= a.wait_sweep:
+            return True
+        if a.sweep_log and os.path.exists(a.sweep_log):
+            ends = [l for l in open(a.sweep_log) if l.startswith(("OK ", "FAIL "))]
+            return len(ends) >= a.wait_sweep     # every job ended, some may have failed
+        return False
+
+    while not sweep_finished():
         if hours_left(deadline) < 1:
             break
         time.sleep(60)
