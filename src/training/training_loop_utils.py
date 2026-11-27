@@ -680,7 +680,8 @@ def perform_training_phase(
     ml_losses: list[list[float]] = []
     if train_both or training_local_master or training_global_master:
         # Train shared master sequentially on LM1 → LM2 → GM buffers.
-        if (train_both or training_local_master) and len(project_globals.local_master_rollout_buffers) >= 2:
+        # single-Master mode has exactly one LM buffer and no GM buffer.
+        if (train_both or training_local_master) and len(project_globals.local_master_rollout_buffers) >= 1:
             if last_lm_obs_25d is not None:
                 r = train_shared_master_on_buffer(
                     master_model, last_lm_obs_25d,
@@ -690,7 +691,7 @@ def perform_training_phase(
                 if r:
                     ml_losses.append(r)
                     ml_per_buf["LM1"] = [float(r[0]), float(r[1]), float(r[2])]
-            if last_lm2_obs_25d is not None:
+            if last_lm2_obs_25d is not None and len(project_globals.local_master_rollout_buffers) >= 2:
                 r = train_shared_master_on_buffer(
                     master_model, last_lm2_obs_25d,
                     project_globals.local_master_rollout_buffers[1],

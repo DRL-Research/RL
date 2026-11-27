@@ -521,6 +521,207 @@ def _run_episode_hierarchical(
     )
 
 
+# ── Single-Master (paper MAPS) path ──────────────────────────────────────────
+
+
+def _vehicle_kinematics(vehicle, features_range: dict) -> np.ndarray:
+    """[x, y, vx, vy] scaled like highway-env Kinematics (normalize=True, clip=True)."""
+    if getattr(vehicle, "is_arrived", False):
+        return np.zeros(4, dtype=np.float32)
+    raw = np.array(
+        [vehicle.position[0], vehicle.position[1], vehicle.velocity[0], vehicle.velocity[1]],
+        dtype=np.float32,
+    )
+    out = np.zeros(4, dtype=np.float32)
+    for k, name in enumerate(("x", "y", "vx", "vy")):
+        lo, hi = features_range.get(name, (-1.0, 1.0))
+        out[k] = np.clip(2.0 * (raw[k] - lo) / (hi - lo) - 1.0, -1.0, 1.0)
+    return out
+
+
+def _single_master_views(drv: Driver, experiment):
+    """
+    Build the paper's Master input directly from the simulator (not from the
+    observer-centric Kinematics rows, whose order is by distance to car 0).
+
+    Slots: controlled vehicles in fixed index order (slot i ↔ Worker i), then
+    background vehicles (if MASTER_SEES_BACKGROUND) by distance to the origin,
+    zero-padded / truncated to NUM_MASTER_SLOTS. Each slot is [x, y, vx, vy, id=0].
+
+    Returns (master_input[MASTER_OBS_DIM], controlled_states[CARS_AMOUNT, 4], n_background_observed).
+    """
+    env = drv._get_unwrapped_env()
+    frange = (env.config.get("observation") or {}).get("features_range") or {}
+    ctrl = list(env.controlled_vehicles)
+    ctrl_states = np.zeros((int(experiment.CARS_AMOUNT), 4), dtype=np.float32)
+    for i, v in enumerate(ctrl[: int(experiment.CARS_AMOUNT)]):
+        ctrl_states[i] = _vehicle_kinematics(v, frange)
+
+    rows = [ctrl_states[i] for i in range(ctrl_states.shape[0])]
+    n_bg = 0
+    if getattr(experiment, "MASTER_SEES_BACKGROUND", True):
+        ctrl_ids = {id(v) for v in ctrl}
+        bg = [v for v in env.road.vehicles if id(v) not in ctrl_ids]
+        bg.sort(key=lambda v: float(np.linalg.norm(v.position)))
+        for v in bg:
+            rows.append(_vehicle_kinematics(v, frange))
+            n_bg += 1
+
+    num_slots = _num_master_slots(experiment)
+    slot_vec_dim = max(4, int(experiment.EMBEDDING_SIZE))
+    norm_master = MasterModel.NORMALIZE_INPUTS or getattr(experiment, "NORMALIZE_MASTER_INPUTS", False)
+    slots = []
+    for r in rows[:num_slots]:
+        st = _normalize_kinematics4(r) if norm_master else r
+        slots.append(_master_slot(st, 0.0, slot_vec_dim))
+    while len(slots) < num_slots:
+        slots.append(np.zeros(slot_vec_dim + 1, dtype=np.float32))
+    master_in = np.concatenate(slots).astype(np.float32)
+    return master_in, ctrl_states, min(n_bg, max(0, num_slots - ctrl_states.shape[0]))
+
+
+def _single_agent_obs(ctrl_states: np.ndarray, z: np.ndarray, experiment) -> list[np.ndarray]:
+    sid = int(experiment.STATE_INPUT_SIZE)
+    z = np.asarray(z, dtype=np.float32).reshape(-1)
+    return [
+        sanitize_float_vector(
+            np.concatenate([_normalize_agent_kinematics(ctrl_states[i], experiment), z]), dim=sid
+        )
+        for i in range(ctrl_states.shape[0])
+    ]
+
+
+def _run_episode_single(
+    episode_idx: int,
+    total_steps: int,
+    env,
+    master_model,
+    agent_model,
+    experiment,
+    *,
+    training_master: bool,
+    training_agent: bool,
+):
+    """
+    One episode of the paper's MAPS: one Master, one shared z_t per step.
+
+    Unlike the two-level path, buffers are NOT reset per episode: they are filled
+    for EPISODE_AMOUNT_FOR_TRAIN episodes and reset by the training step.
+    ``episode_start`` is stored with SB3 semantics (True on an episode's first
+    transition) so GAE does not leak across episode boundaries.
+    """
+    drv = _unwrap_driver(env)
+    hw = drv.highway_env
+    hw.reset()
+    _sync_arrival_flags_length(experiment)
+    inner = drv._get_unwrapped_env()
+
+    master_buf = (
+        project_globals.local_master_rollout_buffers[0]
+        if project_globals.local_master_rollout_buffers else None
+    )
+    emb_dim = int(experiment.EMBEDDING_SIZE)
+    warmup_eps = int(getattr(experiment, "WARMUP_EPISODES", 0))
+    z_override = getattr(experiment, "PROTO_PLAN_OVERRIDE", None)  # None | 'zero' | 'random'
+
+    master_in, ctrl_states, n_bg = _single_master_views(drv, experiment)
+    episode_sum_of_rewards = 0.0
+    actions_per_episode = []
+    steps_counter = 0
+    crashed = False
+    done = truncated = False
+    first_add_agent = [True] * int(experiment.CARS_AMOUNT)
+    first_add_master = True
+
+    while not done and not truncated:
+        steps_counter += 1
+        z, mv, mlp = master_model.get_proto_action(master_in)
+        z = sanitize_float_vector(z, dim=emb_dim)
+        if z_override == "zero":
+            z = np.zeros(emb_dim, dtype=np.float32)
+        elif z_override == "random":
+            z = np.random.uniform(-1.0, 1.0, size=emb_dim).astype(np.float32)
+
+        car_observations = _single_agent_obs(ctrl_states, z, experiment)
+
+        if warmup_eps > 0 and episode_idx <= warmup_eps:
+            actions = [np.array([np.random.randint(0, 2)], dtype=np.int64) for _ in car_observations]
+        else:
+            actions = Driver.get_action(
+                agent_model, car_observations, total_steps + steps_counter,
+                experiment.EXPLORATION_EXPLOITATION_THRESHOLD,
+            )
+        cars_values, cars_log_probas = [], []
+        if training_agent:
+            for car_index in range(len(car_observations)):
+                v, lp = get_agent_values_from_observation(
+                    np.array(car_observations[car_index], dtype=np.float32),
+                    actions[car_index], agent_model,
+                )
+                cars_values.append(v)
+                cars_log_probas.append(lp)
+
+        cars_scalar_action, cars_action_arrays = [], []
+        for action in actions:
+            s, a = get_scaler_action_and_action_array(action)
+            cars_scalar_action.append(s)
+            cars_action_arrays.append(a)
+
+        # Flags BEFORE the step: an agent that has already arrived contributes no transition.
+        arrived_before = list(project_globals.after_is_arrived_flags)
+
+        drv.render()
+        _, reward, done, truncated, step_info = hw.step(tuple(cars_scalar_action))
+        reward = float(reward)
+        episode_sum_of_rewards += reward
+        actions_per_episode.append(tuple(cars_scalar_action))
+        if step_info.get("crashed", False) and done:
+            crashed = True
+        _sync_arrival_flags_length(experiment)
+
+        if training_master and master_buf is not None:
+            master_buf.add(master_in, z, reward, first_add_master, mv, mlp)
+            first_add_master = False
+        if training_agent:
+            for car_index in range(len(car_observations)):
+                if arrived_before[car_index]:
+                    continue
+                rollout_buffers[car_index].add(
+                    np.array(car_observations[car_index], dtype=np.float32),
+                    cars_action_arrays[car_index],
+                    reward,
+                    first_add_agent[car_index],
+                    cars_values[car_index],
+                    cars_log_probas[car_index],
+                )
+                first_add_agent[car_index] = False
+
+        master_in, ctrl_states, n_bg_now = _single_master_views(drv, experiment)
+
+    arrived = sum(1 for v in inner.controlled_vehicles if getattr(v, "is_arrived", False))
+    arrival_rate = 100.0 * arrived / max(1, experiment.CARS_AMOUNT)
+
+    z_b, _, _ = master_model.get_proto_action(master_in)
+    z_b = sanitize_float_vector(z_b, dim=emb_dim)
+    bootstrap = {
+        "last_lm1_obs": master_in,
+        "last_lm2_obs": None,
+        "last_gm_obs": None,
+        "last_agent_obs": _single_agent_obs(ctrl_states, z_b, experiment),
+        # Time-limit truncation is bootstrapped; termination (crash / all arrived) is not.
+        "last_done": bool(done),
+    }
+    episode_info = {
+        "scenario_index": int(getattr(inner, "last_scenario_index", -1)),
+        "static_placed": int(getattr(inner, "last_static_placed", -1)),
+        "n_background_observed": int(n_bg),
+        "steps": int(steps_counter),
+        "truncated": bool(truncated and not done),
+        "arrived": int(arrived),
+    }
+    return episode_sum_of_rewards, actions_per_episode, steps_counter, crashed, arrival_rate, bootstrap, episode_info
+
+
 def process_episode(
     episode_idx,
     total_steps,
@@ -546,6 +747,19 @@ def process_episode(
     kwargs.pop("training_master", None)
 
     logger.info("Episode %d", episode_idx)
+
+    if getattr(experiment, "HIERARCHY_MODE", "two_level") == "single":
+        out = _run_episode_single(
+            episode_idx, total_steps, env, master_model, agent_model, experiment,
+            training_master=bool(train_both or training_local_master or training_global_master),
+            training_agent=bool(train_both or training_agent),
+        )
+        reward, actions, steps, crashed, arrival_rate, bootstrap, info = out
+        logger.info("Episode %d ended with %s | arrival≈%.1f%%", episode_idx,
+                    "Collision" if crashed else "Success", arrival_rate)
+        if collect_bootstrap:
+            return reward, actions, steps, crashed, arrival_rate, bootstrap, info
+        return reward, actions, steps, crashed, arrival_rate
 
     hierarchical = training_local_master is not None or training_global_master
 

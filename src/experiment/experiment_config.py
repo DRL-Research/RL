@@ -126,6 +126,14 @@ class Experiment:
     AGENTS_PER_LOCAL_MASTER: int = 3
     MASTER_OBS_DIM: int = NUM_MASTER_SLOTS * 5  # 5 slots × (4D state + 1D identifier bit) = 25
 
+    # 'two_level' → LM1/LM2 + GM tree over 6 cars (scalability-suite default).
+    # 'single'    → the paper's MAPS: ONE Master reads every vehicle's kinematics
+    #               (controlled first, then background, zero-padded to
+    #               NUM_MASTER_SLOTS) and broadcasts one proto-plan z to all Workers.
+    HIERARCHY_MODE: str = 'two_level'
+    # single mode only: whether background (constant-speed) vehicles fill Master slots.
+    MASTER_SEES_BACKGROUND: bool = True
+
     # Cars Setup Configuration
     RANDOM_INIT: bool = False
     INIT_SERIAL: bool = False

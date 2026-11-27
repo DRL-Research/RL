@@ -82,12 +82,26 @@ def training_loop(experiment, env, agent_model, master_model):
             n_envs=1,
         ))
 
-    # ── two local-master buffers + one global-master buffer ───────────────────
-    for _ in range(experiment.NUM_LOCAL_MASTERS):
-        project_globals.local_master_rollout_buffers.append(
-            _make_master_buffer(experiment)
-        )
-    project_globals.global_master_rollout_buffer = _make_master_buffer(experiment)
+    single_master = getattr(experiment, "HIERARCHY_MODE", "two_level") == "single"
+    if single_master:
+        # ── one Master buffer, no GM ───────────────────────────────────────────
+        max_steps = int(env.env.config.get("duration", experiment.EPISODE_MAX_TIME)) * int(
+            env.env.config.get("policy_frequency", 1) or 1)
+        need = max_steps * int(experiment.EPISODE_AMOUNT_FOR_TRAIN)
+        if experiment.N_STEPS < need:
+            raise ValueError(
+                f"N_STEPS={experiment.N_STEPS} < EPISODE_AMOUNT_FOR_TRAIN × max steps = {need}; "
+                "single-Master buffers accumulate episodes and would overflow."
+            )
+        project_globals.local_master_rollout_buffers.append(_make_master_buffer(experiment))
+        project_globals.global_master_rollout_buffer = None
+    else:
+        # ── two local-master buffers + one global-master buffer ───────────────
+        for _ in range(experiment.NUM_LOCAL_MASTERS):
+            project_globals.local_master_rollout_buffers.append(
+                _make_master_buffer(experiment)
+            )
+        project_globals.global_master_rollout_buffer = _make_master_buffer(experiment)
 
     collision_counter, episode_counter, total_steps = 0, 0, 0
     results = init_training_results()
@@ -126,14 +140,17 @@ def training_loop(experiment, env, agent_model, master_model):
                 f"  Episode {episode_counter} / "
                 f"{experiment.EPISODES_PER_CYCLE * experiment.CYCLES}"
             )
-            episode_rewards, actions, steps, crashed, arrival_rate = process_episode(
+            out = process_episode(
                 episode_counter, total_steps, env, master_model, agent_model,
                 experiment,
                 train_both=train_both,
                 training_local_master=training_local_master,
                 training_agent=training_agent,
                 training_global_master=training_global_master,
+                collect_bootstrap=True,
             )
+            episode_rewards, actions, steps, crashed, arrival_rate, bootstrap = out[:6]
+            ep_info = out[6] if len(out) > 6 else {}
             if crashed:
                 collision_counter += 1
 
@@ -153,46 +170,31 @@ def training_loop(experiment, env, agent_model, master_model):
                     print(f"  [Checkpoint] New best arrival {rolling_arrival:.1f}% at ep {episode_counter}")
 
             metrics_csv = os.path.join(experiment.EXPERIMENT_PATH, "episode_metrics.csv")
+            info_cols = ["scenario_index", "static_placed", "n_background_observed",
+                         "steps", "truncated", "arrived"]
             if episode_counter == 1:
                 with open(metrics_csv, "w", encoding="utf-8") as f:
-                    f.write("episode,reward,arrival_pct,collision\n")
+                    f.write("episode,reward,arrival_pct,collision," + ",".join(info_cols) + "\n")
             with open(metrics_csv, "a", encoding="utf-8") as f:
                 f.write(
                     f"{episode_counter},{float(episode_rewards):.6f},"
-                    f"{float(arrival_rate):.6f},{1 if crashed else 0}\n"
+                    f"{float(arrival_rate):.6f},{1 if crashed else 0},"
+                    + ",".join(str(int(ep_info[c])) if c in ep_info else "" for c in info_cols)
+                    + "\n"
                 )
 
-            # Build bootstrap observations for terminal-value estimation
-            env.reset()
-            all_states = env.env.current_state  # (6, 4)
-            zero_gm = np.zeros(experiment.EMBEDDING_SIZE, dtype=np.float32)
-
-            from src.training.episode_utils import (
-                _build_local_master_input,
-                _build_global_master_input,
-            )
-            lm1_input = _build_local_master_input(
-                zero_gm, all_states[0:experiment.AGENTS_PER_LOCAL_MASTER]
-            )
-            lm2_input = _build_local_master_input(
-                zero_gm,
-                all_states[experiment.AGENTS_PER_LOCAL_MASTER:experiment.CARS_AMOUNT],
-            )
-            lm1_emb, _, _ = master_model.get_proto_action(lm1_input)
-            lm2_emb, _, _ = master_model.get_proto_action(lm2_input)
-            gm_input = _build_global_master_input(lm1_emb, lm2_emb)
-
-            # 8-D bootstrap obs for agents
-            local_embeddings = (
-                [lm1_emb] * experiment.AGENTS_PER_LOCAL_MASTER
-                + [lm2_emb] * experiment.AGENTS_PER_LOCAL_MASTER
-            )
-            agent_obs_list = env.env.build_full_obs(local_embeddings)
-            # One bootstrap obs per car — using only car 0 for all six corrupted GAE for agents 1–5.
+            # Bootstrap observations for terminal-value estimation: taken from the
+            # state the episode actually ended in (previously a fresh reset was
+            # used, which bootstrapped from the NEXT episode's start state and
+            # crashed with 6 cars on a 5-row Kinematics observation).
+            lm1_input = bootstrap["last_lm1_obs"]
+            lm2_input = bootstrap["last_lm2_obs"]
+            gm_input = bootstrap["last_gm_obs"]
             last_agent_obs_list = [
-                np.asarray(agent_obs_list[i], dtype=np.float32).reshape(-1)
-                for i in range(experiment.CARS_AMOUNT)
+                np.asarray(o, dtype=np.float32).reshape(-1)
+                for o in bootstrap["last_agent_obs"]
             ]
+            last_done = bool(bootstrap.get("last_done", True))
 
             # Training runs during warmup too — log_probs stored are from the
             # CURRENT NETWORK (not uniform random), so PPO importance ratios are
@@ -244,6 +246,7 @@ def training_loop(experiment, env, agent_model, master_model):
                     vf_coef=getattr(experiment, 'VF_COEF', 0.5),
                     n_ppo_epochs=getattr(experiment, 'N_PPO_EPOCHS', 1),
                     n_value_epochs=getattr(experiment, 'N_VALUE_EPOCHS', 0),
+                    last_done=last_done,
                     training_episode=episode_counter,
                 )
 

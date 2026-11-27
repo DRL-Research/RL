@@ -1,0 +1,176 @@
+"""
+Train the paper's MAPS configuration: ONE Master broadcasting one proto-plan z_t
+to parameter-shared Workers (3 controlled + 2 constant-speed background cars,
+72-scenario intersection pool).
+
+Every knob the resubmission experiments vary is a CLI flag, and the resolved
+config is written next to the results, so a run directory is self-describing.
+
+Examples:
+  python scripts/training/train_single_master.py --episodes 1800 --seed 1 --out runs/maps_s1
+  python scripts/training/train_single_master.py --episodes 6 --seed 0 --out /tmp/smoke   # smoke
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import random
+import subprocess
+import sys
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_REPO = os.path.abspath(os.path.join(_HERE, os.pardir, os.pardir))
+if _REPO not in sys.path:
+    sys.path.insert(0, _REPO)
+
+import numpy as np
+import torch
+
+from highwayenv.utils import patch_intersection_env, register_intersection_env
+from src import project_globals
+from src.experiment import scenarios_config as sc
+from src.experiment.experiment_config import Experiment
+from src.model.model_handler import save_models
+from src.training.general_utils import initialize_models, setup_loggers
+from src.training.training_handler import training_loop
+
+
+def parse_args(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--out", required=True, help="Run directory (created; must not already hold DONE).")
+    p.add_argument("--seed", type=int, required=True)
+    p.add_argument("--episodes", type=int, default=1800, help="Total training episodes.")
+    p.add_argument("--cycles", type=int, default=1,
+                   help="Cycles; with --joint every cycle trains Master+Workers.")
+    p.add_argument("--no-joint", action="store_true",
+                   help="Alternate Master / Worker training across cycles instead of joint updates.")
+    p.add_argument("--embedding-size", type=int, default=4)
+    p.add_argument("--master-hides-background", action="store_true",
+                   help="Master slots hold controlled vehicles only (background invisible).")
+    p.add_argument("--proto-plan", choices=("trained", "zero", "random"), default="trained",
+                   help="Train-time channel override (controls for WP-M).")
+    p.add_argument("--episodes-per-update", type=int, default=3)
+    p.add_argument("--warmup-episodes", type=int, default=0)
+    p.add_argument("--ent-coef", type=float, default=0.05)
+    p.add_argument("--agent-lr", type=float, default=3e-3)
+    p.add_argument("--master-lr", type=float, default=3e-4)
+    p.add_argument("--gamma", type=float, default=0.90)
+    p.add_argument("--gae-lambda", type=float, default=0.90)
+    p.add_argument("--agent-arch", default="wide")
+    p.add_argument("--collision-reward", type=float, default=-300)
+    p.add_argument("--arrived-reward", type=float, default=50)
+    p.add_argument("--starvation-reward", type=float, default=-5)
+    p.add_argument("--high-speed-reward", type=float, default=5)
+    return p.parse_args(argv)
+
+
+def seed_everything(seed: int) -> None:
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+
+def git_sha() -> str:
+    try:
+        sha = subprocess.check_output(["git", "-C", _REPO, "rev-parse", "HEAD"], text=True).strip()
+        dirty = subprocess.call(["git", "-C", _REPO, "diff", "--quiet"]) != 0
+        return sha + ("-dirty" if dirty else "")
+    except Exception:
+        return "unknown"
+
+
+def main(argv=None) -> None:
+    args = parse_args(argv)
+    out = os.path.abspath(args.out)
+    if os.path.exists(os.path.join(out, "DONE")):
+        print(f"[skip] {out} already has DONE")
+        return
+    os.makedirs(out, exist_ok=True)
+    seed_everything(args.seed)
+
+    patch_intersection_env()
+    register_intersection_env()
+    project_globals.reset_globals()
+
+    if args.episodes % args.cycles:
+        raise SystemExit("--episodes must be divisible by --cycles")
+
+    exp = Experiment(
+        RENDER_MODE=None,
+        EXPERIMENT_ID=f"single_master_s{args.seed}",
+        LOAD_MODEL_DIRECTORY="",
+        EPOCHS=1,
+        CYCLES=args.cycles,
+        EPISODES_PER_CYCLE=args.episodes // args.cycles,
+        CARS_AMOUNT=3,
+        ENT_COEF=args.ent_coef,
+        COLLISION_REWARD=args.collision_reward,
+        REACHED_TARGET_REWARD=args.arrived_reward,
+        STARVATION_REWARD=args.starvation_reward,
+        HIGH_SPEED_REWARD=args.high_speed_reward,
+        AGENT_REWARD_MODE="global",
+        FULL_JOINT_TRAINING=not args.no_joint,
+        COTRAIN_CYCLES=True,
+        AGENT_LR=args.agent_lr,
+        MASTER_LR=args.master_lr,
+        CLIP_RANGE=0.2,
+        GAMMA=args.gamma,
+        GAE_LAMBDA=args.gae_lambda,
+        AGENT_NET_ARCH=args.agent_arch,
+        EPISODE_AMOUNT_FOR_TRAIN=args.episodes_per_update,
+        VF_COEF=1.0,
+        N_PPO_EPOCHS=5,
+        WARMUP_EPISODES=args.warmup_episodes,
+        EMBEDDING_SIZE=args.embedding_size,
+        STATE_INPUT_SIZE=args.embedding_size + 4,
+        HIERARCHY_MODE="single",
+        MASTER_SEES_BACKGROUND=not args.master_hides_background,
+    )
+    exp.PROTO_PLAN_OVERRIDE = None if args.proto_plan == "trained" else args.proto_plan
+    exp.ENV_ID = "RELintersection-v0"
+    exp.EXPERIMENT_PATH = out
+    exp.SAVE_MODEL_DIRECTORY = os.path.join(out, "trained_model")
+
+    env_config = sc.make_env_config_exp5(
+        collision_reward=args.collision_reward,
+        arrived_reward=args.arrived_reward,
+        starvation_reward=args.starvation_reward,
+        high_speed_reward=args.high_speed_reward,
+    )
+
+    resolved = {"args": vars(args), "git_sha": git_sha(), "env_id": exp.ENV_ID,
+                "hierarchy_mode": exp.HIERARCHY_MODE, "env_config": env_config}
+    with open(os.path.join(out, "config.json"), "w") as f:
+        json.dump(resolved, f, indent=2, default=str)
+
+    master_model, agent_model, wrapped_env = initialize_models(exp, env_config)
+    agent_logger, master_logger = setup_loggers(out)
+    agent_model.set_logger(agent_logger)
+    master_model.set_logger(master_logger)
+
+    _, _, collisions, _, _, results, _ = training_loop(
+        experiment=exp, env=wrapped_env, agent_model=agent_model, master_model=master_model,
+    )
+    save_models(agent_model, master_model, exp.SAVE_MODEL_DIRECTORY)
+
+    arr = [v for v in results.get("arrival_rates", []) if v is not None]
+    summary = {
+        "episodes": len(arr),
+        "training_collisions": int(collisions),
+        "arrival_rate_avg_pct": float(np.mean(arr)) if arr else None,
+        "arrival_rate_last50_pct": float(np.mean(arr[-50:])) if arr else None,
+    }
+    with open(os.path.join(out, "summary.json"), "w") as f:
+        json.dump(summary, f, indent=2)
+    try:
+        wrapped_env.env.highway_env.close()
+    except Exception:
+        pass
+    open(os.path.join(out, "DONE"), "w").close()
+    print(json.dumps(summary))
+
+
+if __name__ == "__main__":
+    main()

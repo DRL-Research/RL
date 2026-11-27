@@ -201,7 +201,7 @@ if __name__ == '__main__':
     agent_model.set_logger(agent_logger)
     master_model.set_logger(master_logger)
 
-    agent_model, master_model, collisions, _, _, results = training_loop(
+    agent_model, master_model, collisions, _, _, results, _best_dir = training_loop(
         experiment=exp, env=wrapped_env,
         agent_model=agent_model, master_model=master_model,
     )

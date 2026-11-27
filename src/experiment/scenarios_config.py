@@ -191,6 +191,30 @@ for _ in current_experiment["controlled_cars"]:
     after_is_arrived_flags.append(False)
 
 
+def make_env_config_exp5(
+    collision_reward: int   = -300,
+    arrived_reward: int     = 50,
+    starvation_reward: float= -5,
+    high_speed_reward: float= 5,
+    target_speeds: list     = None,
+) -> dict:
+    """
+    Paper setup: 3 controlled + 2 constant-speed background cars, sampled from the
+    18 base × 4 rotations = 72 ``base_complete_scenarios_3_cars`` pool.
+    """
+    base = dict(CONFIG_EXP5_3_controlled_cars)
+    base["collision_reward"]  = collision_reward
+    base["arrived_reward"]    = arrived_reward
+    base["starvation_reward"] = starvation_reward
+    base["high_speed_reward"] = high_speed_reward
+    base["scenario_set"]      = "3_cars"
+    base["initial_vehicle_count"] = 3
+    cfg = create_full_environment_config(base)
+    if target_speeds is not None:
+        cfg["action"]["target_speeds"] = list(target_speeds)
+    return cfg
+
+
 def make_env_config_exp7(
     collision_reward: int   = -300,
     arrived_reward: int     = 50,
