@@ -18,6 +18,7 @@ from src.training.general_utils import (
     sanitize_float_vector,
 )
 from src.training.rollout_buffer_utils import reset_all_buffers
+from src.training.team_reward import TeamReward
 
 
 def reshape_drivers_states(all_drivers_states):
@@ -392,7 +393,8 @@ def _run_episode_hierarchical(
         episode_sum_of_rewards += float(reward)
         actions_per_episode.append(tuple(cars_scalar_action))
 
-        if step_info.get("crashed", False) and done:
+        # info["crashed"] is the ego only; count a crash of any controlled car.
+        if done and any(getattr(v, "crashed", False) for v in drv._get_unwrapped_env().controlled_vehicles):
             crashed = True
 
         prepared_next = drv._prepare_state_for_master(raw_next)
@@ -601,6 +603,7 @@ def _run_episode_single(
     *,
     training_master: bool,
     training_agent: bool,
+    on_step=None,
 ):
     """
     One episode of the paper's MAPS: one Master, one shared z_t per step.
@@ -632,6 +635,13 @@ def _run_episode_single(
     done = truncated = False
     first_add_agent = [True] * int(experiment.CARS_AMOUNT)
     first_add_master = True
+    team = TeamReward(
+        getattr(experiment, "MASTER_REWARD_MODE", "step_min"), int(experiment.CARS_AMOUNT),
+        beta=float(getattr(experiment, "SOFTMIN_BETA", 0.05)),
+        alpha=float(getattr(experiment, "CVAR_ALPHA", 0.34)),
+    )
+    worker_own = getattr(experiment, "WORKER_REWARD", "team") == "own"
+    shaped_return = 0.0
 
     while not done and not truncated:
         steps_counter += 1
@@ -675,12 +685,18 @@ def _run_episode_single(
         reward = float(reward)
         episode_sum_of_rewards += reward
         actions_per_episode.append(tuple(cars_scalar_action))
-        if step_info.get("crashed", False) and done:
+        # info["crashed"] is the ego (controlled_vehicles[0]) only; count any controlled car.
+        if done and any(getattr(v, "crashed", False) for v in inner.controlled_vehicles):
             crashed = True
         _sync_arrival_flags_length(experiment)
 
+        per_vehicle = list(step_info.get("agents_rewards") or [reward] * int(experiment.CARS_AMOUNT))
+        active = [not f for f in arrived_before[: int(experiment.CARS_AMOUNT)]]
+        team_r = team.step(per_vehicle[: int(experiment.CARS_AMOUNT)], active, reward)
+        shaped_return += team_r
+
         if training_master and master_buf is not None:
-            master_buf.add(master_in, z, reward, first_add_master, mv, mlp)
+            master_buf.add(master_in, z, team_r, first_add_master, mv, mlp)
             first_add_master = False
         if training_agent:
             for car_index in range(len(car_observations)):
@@ -689,7 +705,7 @@ def _run_episode_single(
                 rollout_buffers[car_index].add(
                     np.array(car_observations[car_index], dtype=np.float32),
                     cars_action_arrays[car_index],
-                    reward,
+                    float(per_vehicle[car_index]) if worker_own else team_r,
                     first_add_agent[car_index],
                     cars_values[car_index],
                     cars_log_probas[car_index],
@@ -697,6 +713,8 @@ def _run_episode_single(
                 first_add_agent[car_index] = False
 
         master_in, ctrl_states, n_bg_now = _single_master_views(drv, experiment)
+        if on_step is not None:
+            on_step(inner, steps_counter, z, tuple(cars_scalar_action), step_info)
 
     arrived = sum(1 for v in inner.controlled_vehicles if getattr(v, "is_arrived", False))
     arrival_rate = 100.0 * arrived / max(1, experiment.CARS_AMOUNT)
@@ -718,6 +736,7 @@ def _run_episode_single(
         "steps": int(steps_counter),
         "truncated": bool(truncated and not done),
         "arrived": int(arrived),
+        "team_return": float(shaped_return),
     }
     return episode_sum_of_rewards, actions_per_episode, steps_counter, crashed, arrival_rate, bootstrap, episode_info
 
@@ -753,6 +772,7 @@ def process_episode(
             episode_idx, total_steps, env, master_model, agent_model, experiment,
             training_master=bool(train_both or training_local_master or training_global_master),
             training_agent=bool(train_both or training_agent),
+            on_step=kwargs.get("on_step"),
         )
         reward, actions, steps, crashed, arrival_rate, bootstrap, info = out
         logger.info("Episode %d ended with %s | arrival≈%.1f%%", episode_idx,

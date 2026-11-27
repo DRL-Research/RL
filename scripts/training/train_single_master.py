@@ -51,6 +51,15 @@ def parse_args(argv=None):
                    help="Master slots hold controlled vehicles only (background invisible).")
     p.add_argument("--proto-plan", choices=("trained", "zero", "random"), default="trained",
                    help="Train-time channel override (controls for WP-M).")
+    p.add_argument("--train-manifest", default="",
+                   help="eval_manifests/<layout>/<split>_train.csv; train only on these configs "
+                        "(default: all 72).")
+    p.add_argument("--master-reward", default="step_min",
+                   choices=("step_min", "mean", "return_min", "softmin", "cvar"))
+    p.add_argument("--softmin-beta", type=float, default=0.05)
+    p.add_argument("--cvar-alpha", type=float, default=0.34)
+    p.add_argument("--worker-reward", choices=("team", "own"), default="team",
+                   help="team: Workers get the Master's team signal; own: per-vehicle reward (Eq. 5).")
     p.add_argument("--episodes-per-update", type=int, default=3)
     p.add_argument("--warmup-episodes", type=int, default=0)
     p.add_argument("--ent-coef", type=float, default=0.05)
@@ -127,6 +136,10 @@ def main(argv=None) -> None:
         STATE_INPUT_SIZE=args.embedding_size + 4,
         HIERARCHY_MODE="single",
         MASTER_SEES_BACKGROUND=not args.master_hides_background,
+        MASTER_REWARD_MODE=args.master_reward,
+        SOFTMIN_BETA=args.softmin_beta,
+        CVAR_ALPHA=args.cvar_alpha,
+        WORKER_REWARD=args.worker_reward,
     )
     exp.PROTO_PLAN_OVERRIDE = None if args.proto_plan == "trained" else args.proto_plan
     exp.ENV_ID = "RELintersection-v0"
@@ -139,6 +152,10 @@ def main(argv=None) -> None:
         starvation_reward=args.starvation_reward,
         high_speed_reward=args.high_speed_reward,
     )
+    if args.train_manifest:
+        import pandas as pd
+        pool = pd.read_csv(args.train_manifest)["scenario_index"].astype(int).tolist()
+        env_config["scenario_index_pool"] = sorted(set(pool))
 
     resolved = {"args": vars(args), "git_sha": git_sha(), "env_id": exp.ENV_ID,
                 "hierarchy_mode": exp.HIERARCHY_MODE, "env_config": env_config}

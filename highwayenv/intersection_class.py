@@ -270,8 +270,15 @@ class IntersectionEnv(AbstractEnv):
         use_held_out = self.config.get("use_held_out_scenarios", False)
         use_conflict_only = self.config.get("use_conflict_scenarios_only", False)
         conflict_ratio = self.config.get("conflict_ratio", 0.0)
+        index_pool = self.config.get("scenario_index_pool") or []
+        picked_index = None
         if force_idx is not None:
-            chosen_scenario = all_scenarios[int(force_idx) % len(all_scenarios)]
+            picked_index = int(force_idx) % len(all_scenarios)
+            chosen_scenario = all_scenarios[picked_index]
+        elif index_pool:
+            # Training on a frozen split manifest (scenario_registry indices).
+            picked_index = int(random.choice(index_pool))
+            chosen_scenario = all_scenarios[picked_index]
         elif custom_regular and custom_only:
             ix_pick = self.config.get("custom_regular_episode_index", None)
             if ix_pick is not None:
@@ -382,6 +389,8 @@ class IntersectionEnv(AbstractEnv):
             pool_size = len(active_regular)
             tag = "regular"
 
+        if picked_index is not None:
+            scenario_index = picked_index  # exact, even if two configs compare equal
         base_scenario_num = scenario_index // 4 if scenario_index >= 0 else -1
         rotation_num = scenario_index % 4 if scenario_index >= 0 else 0
         rotation_names = ["Original", "90° CW", "180° CW", "270° CW"]

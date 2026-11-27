@@ -133,6 +133,11 @@ class Experiment:
     HIERARCHY_MODE: str = 'two_level'
     # single mode only: whether background (constant-speed) vehicles fill Master slots.
     MASTER_SEES_BACKGROUND: bool = True
+    # single mode only — see src/training/team_reward.py
+    MASTER_REWARD_MODE: str = 'step_min'   # step_min | mean | return_min | softmin | cvar
+    SOFTMIN_BETA: float = 0.05
+    CVAR_ALPHA: float = 0.34
+    WORKER_REWARD: str = 'team'            # team (shared Master signal) | own (Eq. 5 per vehicle)
 
     # Cars Setup Configuration
     RANDOM_INIT: bool = False

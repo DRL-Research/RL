@@ -34,3 +34,7 @@ neptune_token*
 .DS_Store
 .vscode/
 .idea/
+
+# Experiment outputs (runbook §2.5: only small metadata gets committed, via git add -f)
+results/
+logs/

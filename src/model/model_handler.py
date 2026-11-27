@@ -77,7 +77,9 @@ class Model:
 def load_models(agent_model, master_model, load_dir):
     """Try loading agent and master model weights."""
     try:
-        agent_model.load(f"{load_dir}_agent.pth")
+        # SB3 ``load`` is a classmethod that RETURNS a new model; calling it on
+        # an instance leaves that instance's weights untouched. Load in place.
+        agent_model.set_parameters(f"{load_dir}_agent.pth")
         master_model.load(f"{load_dir}_master.pth")
         print(f"Loaded weights from {load_dir}.")
         return True
@@ -89,7 +91,7 @@ def load_models(agent_model, master_model, load_dir):
 def load_models_from_paths(agent_model, master_model, agent_path: str, master_path: str) -> bool:
     """Load from separate agent/master checkpoint paths (distinct directories allowed)."""
     try:
-        agent_model.load(agent_path)
+        agent_model.set_parameters(agent_path)  # in place; see load_models
         master_model.load(master_path)
         print(f"Loaded weights:\n  agent={agent_path}\n  master={master_path}")
         return True

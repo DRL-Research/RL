@@ -169,6 +169,44 @@ Findings to put in the paper or rebuttal:
 5. **Roundabout / double intersection:** not ported yet. Their env classes still need `scenario_set` support or 3-car pools.
 6. **Two-level path:** it still resets buffers every episode, so only the last of every 3 episodes is trained. This was left as it was, because it isn't the paper's method.
 
+### 1.2c Night-0 progress (2026-11-27, session 2)
+
+| ID | Status | Where |
+|---|---|---|
+| N0.3 env | **done**. `~/.venvs/maps-resub` (Py 3.12). `requirements-resub.txt` + `requirements-resub.lock.txt`. numpy is bumped 2.4.0 → 2.4.6, because 2.4.0 was yanked. Added tensorboard, pyarrow, PyYAML, statsmodels. | repo root |
+| N0.4 smoke | **done for S**. Train, eval and the scheduler all run end to end. D and R are not ported. | |
+| N0.5 scenarios/splits | **done for S**. | `src/experiment/scenario_registry.py`, `scripts/make_splits.py`, `eval_manifests/S/` |
+| N0.6/N0.7 eval + schema | **done for S**. Per-episode CSV with the §1.5 schema, except `per_vehicle_return` and `collision_turn_pair`. | `scripts/eval_job.py` |
+| N0.8 seeding/determinism | **done**. `tests/test_protocol.py::test_eval_is_deterministic`. | |
+| N0.10 objective | **done**: `--master-reward {step_min,mean,return_min,softmin,cvar}` and `--worker-reward {team,own}`, with the Σr = min G identity test. **Turning-intention input is not done.** | `src/training/team_reward.py` |
+| N0.12 runner | **done**. `scripts/run_job.py`, `scripts/nightly/{scheduler.py,morning_report.py,preflight.sh,run_night.sh}`. Tested on a toy queue: dependencies, retry, then permanent failure, the report, and an idempotent rerun all work. `docs/nightly_queue.yaml` is not written yet; it waits on the WP0 decision. | |
+| N0.11 baselines | **not started**. The baselines on this branch still need porting to the single-Master protocol. | |
+| N0.13 pre-registration | **human**. `preflight.sh` exits 16 until `docs/PREREGISTRATION.md` has `status: frozen`. `ALLOW_UNFROZEN=1` allows calibration nights. | |
+
+**Split design for S.** 72 configs, reps = 5.
+
+| Split | Train / test configs | Notes |
+|---|---|---|
+| `id` | 57 / 15 | 80/20 stratified by turn combination. In-distribution: rotations of one base can fall on both sides. |
+| `lobo_f0..5` | 60 / 12 | Leave-bases-out. All 4 rotations of a base template stay together. **This is the "distinct templates" split R1 asked for.** |
+| `loto_f0..3` | | Leave-turn-class-out: {SSS} = 32, {RRR} = 16, {LRS, RSS} = 12, {LLL, LLR, LRR} = 12. |
+| `loro_r0..3` | 54 / 18 | Leave-one-rotation-out. |
+| `all` | 72 | Every config; the paper's Table 1 protocol. |
+
+Turn combos are unbalanced: SSS is 8 of the 18 bases. The `timing_ood` split is not generated, because it needs new spawn configs.
+
+**Protocol facts found while building this (update §1.6 at freeze):**
+1. **Reps are copies.** With deterministic dynamics and a deterministic policy, reps of a config are exact copies (verified: 0 of 8 configs varied). `eval_job.py` therefore runs 1 rep by default and 5 only for stochastic conditions: random z now, and noise or packet loss once added. Eval variance comes from configs × training seeds, so *seeds are the only lever for CIs*.
+2. **Worker weights were never loaded.** `load_models` and `load_models_from_paths` called SB3 `model.load()`, a classmethod, on an instance, so **Worker weights were never loaded**. The policy L2 norm stayed at its init value of 32.51; after the fix it is 40.94. Every eval through those helpers ran a trained Master with random Workers, including `run_full_evaluation.py` and the README's scalability tables. Fixed with `set_parameters`. **[verify]** which path produced the paper's tables.
+3. **Collisions were undercounted.** `info["crashed"]` is highway-env's ego flag (car 0 only), so crashes of cars 1–2 were never counted and those episodes were logged as neither success nor collision. Fixed in both training paths and in eval. Old collision counts are undercounts. **[verify]** against the paper's Table 1 code path.
+4. **Master action is clipped, not tanh.** It is an SB3 Box action clipped to [−1, 1] in `predict`. The paper says tanh, and R3 flagged the action-space wording. State this precisely in the paper.
+
+**Calibration (WP0):**
+- **Cost:** MAPS single-Master on S with the scalability-suite hyperparameters (agent_lr 3e-3, ent 0.05, γ 0.9) takes **291 s wall-clock for 1,800 episodes on 1 core**, which is ≈ 0.08 core-h, not the 1.5 in §2.3.
+- **Learning is unstable:** success peaks at 0.43 (episodes 1,001–1,200), then collapses to about 0.07. **It does not reproduce the paper's 99%.**
+- **Gate G-pre:** no WP-M/B/T/O jobs until a canonical MAPS config reaches the paper's level, or the paper is re-scoped.
+- **Sweep:** `results/WP0_reproduce/` is running agent_lr {3e-3, 3e-4} × ent {0.05, 0.01} × γ {0.90, 0.99} × master-reward {step_min, return_min} × 2 seeds, each evaluated on `eval_all`. It was launched with an uncommitted tree; `code_state.patch` and `base_sha.txt` are saved alongside.
+
 ### 1.3 N0.3: environment
 
 HEAD's `requirements.txt` cannot be used **[verified]**. It is UTF-16 with CRLF line endings and pins gym 0.21, while the code uses gymnasium. It also includes airsim/keras and lacks highway-env. The local venvs are Py3.9 **[verify]**. scalability-suite pins `stable-baselines3==2.8.0a2` (a pre-release), `gymnasium==1.2.3`, `highway-env==1.10.2`, `torch==2.9.1`, `numpy==2.4.0` **[verified]**.

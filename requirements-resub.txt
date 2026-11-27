@@ -1,0 +1,16 @@
+# Resubmission environment (protocol v1). Python 3.12 (tested 3.12 on macOS arm64).
+# Exact transitive pins: requirements-resub.lock.txt
+stable-baselines3==2.8.0a2
+gymnasium==1.2.3
+highway-env==1.10.2
+torch==2.9.1
+numpy==2.4.6          # 2.4.0 (scalability-suite pin) is a yanked release
+scipy==1.16.3
+pandas==2.3.3
+matplotlib==3.10.8
+pygame==2.6.1
+tensorboard==2.21.0   # required by src/training/general_utils.setup_loggers
+pyarrow==26.0.1
+PyYAML==6.0.4
+statsmodels==0.15.0
+pytest==9.2.0
