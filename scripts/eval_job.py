@@ -118,6 +118,10 @@ def run(args) -> dict:
     exp, env_config = build_experiment(cfg)
     exp.EXPERIMENT_PATH = out
     exp.PROTO_PLAN_OVERRIDE = None if args.proto_plan == "trained" else args.proto_plan
+    exp.OBS_NOISE_POS, exp.OBS_NOISE_VEL = args.obs_noise_pos, args.obs_noise_vel
+    exp.Z_LATENCY, exp.Z_LOSS_P = args.z_latency, args.z_loss_p
+    stochastic = (args.proto_plan == "random" or args.obs_noise_pos > 0 or args.obs_noise_vel > 0
+                  or args.z_loss_p > 0)
 
     torch.manual_seed(0)
     master_model, agent_model, env = initialize_models(exp, env_config)
@@ -130,7 +134,7 @@ def run(args) -> dict:
     manifest = pd.read_csv(args.manifest)
     # With deterministic dynamics and a deterministic policy every rep of a
     # config is an exact copy, so only stochastic conditions use rep > 0.
-    reps = args.reps if args.reps else (5 if args.proto_plan == "random" else 1)
+    reps = args.reps if args.reps else (5 if stochastic else 1)
     manifest = manifest[manifest["rep"] < reps].reset_index(drop=True)
     if args.limit:
         manifest = manifest.head(args.limit)
@@ -178,6 +182,9 @@ def run(args) -> dict:
             "min_ttc": probe.min_ttc if np.isfinite(probe.min_ttc) else None,
             "collision_pair_type": probe.collision_pair, "collision_step": probe.crash_step,
             "z_mean_abs": float(np.mean(np.abs(probe.z_trace))) if probe.z_trace else None,
+            "obs_noise_pos": args.obs_noise_pos, "obs_noise_vel": args.obs_noise_vel,
+            "z_latency": args.z_latency, "z_loss_p": args.z_loss_p,
+            "z_packets_lost": int(info.get("z_packets_lost", 0)),
             "wallclock_s": round(time.time() - t0, 3), "train_git_sha": sha, "eval_git_sha": eval_sha,
         })
     df = pd.DataFrame(rows)
@@ -189,6 +196,8 @@ def run(args) -> dict:
     ).hexdigest()
     summary = {
         "run": run_dir, "manifest": os.path.abspath(args.manifest), "proto_plan": args.proto_plan, "reps": reps,
+        "obs_noise_pos": args.obs_noise_pos, "obs_noise_vel": args.obs_noise_vel,
+        "z_latency": args.z_latency, "z_loss_p": args.z_loss_p,
         "n_episodes": len(df), "success_rate": float(df.success.mean()),
         "collision_rate": float(df.collision.mean()), "timeout_rate": float(df.timeout.mean()),
         "censored_travel_time": float(df.censored_travel_time.mean()),
@@ -210,6 +219,10 @@ def main(argv=None) -> None:
     p.add_argument("--out", required=True)
     p.add_argument("--proto-plan", choices=("trained", "zero", "random"), default="trained",
                    help="Eval-time channel intervention (paper Table 3a).")
+    p.add_argument("--obs-noise-pos", type=float, default=0.0, help="Gaussian position noise σ (m).")
+    p.add_argument("--obs-noise-vel", type=float, default=0.0, help="Gaussian velocity noise σ (m/s).")
+    p.add_argument("--z-latency", type=int, default=0, help="Workers receive z from k steps ago.")
+    p.add_argument("--z-loss-p", type=float, default=0.0, help="iid broadcast loss prob; Workers hold last z.")
     p.add_argument("--reps", type=int, default=0,
                    help="Reps per config (default: 1 for deterministic conditions, 5 for --proto-plan random).")
     p.add_argument("--limit", type=int, default=0, help="Only the first N manifest rows (smoke).")

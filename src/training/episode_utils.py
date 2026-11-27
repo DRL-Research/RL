@@ -593,6 +593,24 @@ def _single_agent_obs(ctrl_states: np.ndarray, z: np.ndarray, experiment) -> lis
     ]
 
 
+def _noisy(states: np.ndarray, experiment, frange: dict) -> np.ndarray:
+    """Eval-time Gaussian sensing noise (metres, m/s) in normalised feature units."""
+    sp = float(getattr(experiment, "OBS_NOISE_POS", 0.0))
+    sv = float(getattr(experiment, "OBS_NOISE_VEL", 0.0))
+    if sp <= 0 and sv <= 0:
+        return states
+    out = np.array(states, dtype=np.float32, copy=True)
+    live = np.any(out != 0, axis=-1)          # arrived / padded rows stay exactly zero
+    scale = np.array([
+        sp * 2.0 / (frange.get("x", (-100, 100))[1] - frange.get("x", (-100, 100))[0]),
+        sp * 2.0 / (frange.get("y", (-100, 100))[1] - frange.get("y", (-100, 100))[0]),
+        sv * 2.0 / (frange.get("vx", (-20, 20))[1] - frange.get("vx", (-20, 20))[0]),
+        sv * 2.0 / (frange.get("vy", (-20, 20))[1] - frange.get("vy", (-20, 20))[0]),
+    ], dtype=np.float32)
+    out[..., :4] += np.random.normal(size=out[..., :4].shape).astype(np.float32) * scale * live[..., None]
+    return np.clip(out, -1.0, 1.0)
+
+
 def _run_episode_single(
     episode_idx: int,
     total_steps: int,
@@ -628,6 +646,12 @@ def _run_episode_single(
     z_override = getattr(experiment, "PROTO_PLAN_OVERRIDE", None)  # None | 'zero' | 'random'
 
     master_in, ctrl_states, n_bg = _single_master_views(drv, experiment)
+    frange = (inner.config.get("observation") or {}).get("features_range") or {}
+    z_latency = int(getattr(experiment, "Z_LATENCY", 0))      # Workers act on z from k steps ago
+    z_loss_p = float(getattr(experiment, "Z_LOSS_P", 0.0))    # iid broadcast loss, Workers hold last z
+    z_history: list[np.ndarray] = []
+    z_held = None
+    n_lost = 0
     episode_sum_of_rewards = 0.0
     actions_per_episode = []
     steps_counter = 0
@@ -645,14 +669,27 @@ def _run_episode_single(
 
     while not done and not truncated:
         steps_counter += 1
-        z, mv, mlp = master_model.get_proto_action(master_in)
+        m_in = master_in
+        if getattr(experiment, "OBS_NOISE_POS", 0.0) or getattr(experiment, "OBS_NOISE_VEL", 0.0):
+            slots = master_in.reshape(_num_master_slots(experiment), -1).copy()
+            slots[:, :4] = _noisy(slots[:, :4], experiment, frange)
+            m_in = slots.reshape(-1)
+        z, mv, mlp = master_model.get_proto_action(m_in)
         z = sanitize_float_vector(z, dim=emb_dim)
         if z_override == "zero":
             z = np.zeros(emb_dim, dtype=np.float32)
         elif z_override == "random":
             z = np.random.uniform(-1.0, 1.0, size=emb_dim).astype(np.float32)
 
-        car_observations = _single_agent_obs(ctrl_states, z, experiment)
+        # What the Workers actually receive (V2I imperfections; eval-time only).
+        z_history.append(z)
+        z_rx = z_history[max(0, len(z_history) - 1 - z_latency)]
+        if z_loss_p > 0 and z_held is not None and np.random.random() < z_loss_p:
+            z_rx = z_held
+            n_lost += 1
+        z_held = z_rx
+
+        car_observations = _single_agent_obs(_noisy(ctrl_states, experiment, frange), z_rx, experiment)
 
         if warmup_eps > 0 and episode_idx <= warmup_eps:
             actions = [np.array([np.random.randint(0, 2)], dtype=np.int64) for _ in car_observations]
@@ -737,6 +774,7 @@ def _run_episode_single(
         "truncated": bool(truncated and not done),
         "arrived": int(arrived),
         "team_return": float(shaped_return),
+        "z_packets_lost": int(n_lost),
     }
     return episode_sum_of_rewards, actions_per_episode, steps_counter, crashed, arrival_rate, bootstrap, episode_info
 
