@@ -120,14 +120,20 @@ def run(args) -> dict:
     exp.PROTO_PLAN_OVERRIDE = None if args.proto_plan == "trained" else args.proto_plan
     exp.OBS_NOISE_POS, exp.OBS_NOISE_VEL = args.obs_noise_pos, args.obs_noise_vel
     exp.Z_LATENCY, exp.Z_LOSS_P = args.z_latency, args.z_loss_p
-    stochastic = (args.proto_plan == "random" or args.obs_noise_pos > 0 or args.obs_noise_vel > 0
+    stochastic = (args.proto_plan == "random" or args.master_sampled or args.obs_noise_pos > 0 or args.obs_noise_vel > 0
                   or args.z_loss_p > 0)
 
     torch.manual_seed(0)
     master_model, agent_model, env = initialize_models(exp, env_config)
     if not load_models(agent_model, master_model, os.path.join(run_dir, "trained_model")):
         raise SystemExit(f"could not load checkpoint from {run_dir}")
-    master_model.freeze()                       # deterministic z
+    if args.master_sampled:
+        # Exploratory: sample z from the Master's policy as during training.
+        from src.model.master_model import MasterModel
+        MasterModel.DETERMINISTIC_PROTO = False
+        master_model.is_frozen = False
+    else:
+        master_model.freeze()                   # deterministic z
     agent_model.policy.set_training_mode(False)
 
     inner = _unwrap_driver(env)._get_unwrapped_env()
@@ -195,7 +201,7 @@ def run(args) -> dict:
         df.drop(columns=["wallclock_s"]).to_csv(index=False).encode()
     ).hexdigest()
     summary = {
-        "run": run_dir, "manifest": os.path.abspath(args.manifest), "proto_plan": args.proto_plan, "reps": reps,
+        "run": run_dir, "manifest": os.path.abspath(args.manifest), "proto_plan": args.proto_plan, "reps": reps, "master_sampled": bool(args.master_sampled),
         "obs_noise_pos": args.obs_noise_pos, "obs_noise_vel": args.obs_noise_vel,
         "z_latency": args.z_latency, "z_loss_p": args.z_loss_p,
         "n_episodes": len(df), "success_rate": float(df.success.mean()),
@@ -223,6 +229,8 @@ def main(argv=None) -> None:
     p.add_argument("--obs-noise-vel", type=float, default=0.0, help="Gaussian velocity noise σ (m/s).")
     p.add_argument("--z-latency", type=int, default=0, help="Workers receive z from k steps ago.")
     p.add_argument("--z-loss-p", type=float, default=0.0, help="iid broadcast loss prob; Workers hold last z.")
+    p.add_argument("--master-sampled", action="store_true",
+                   help="Exploratory: sample z from the Master policy (training-time behaviour).")
     p.add_argument("--reps", type=int, default=0,
                    help="Reps per config (default: 1 for deterministic conditions, 5 for --proto-plan random).")
     p.add_argument("--limit", type=int, default=0, help="Only the first N manifest rows (smoke).")
