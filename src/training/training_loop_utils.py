@@ -186,6 +186,74 @@ def _normalize_advantages_ppo(advantages_tensor: torch.Tensor, eps: float = 1e-8
 
 
 
+# ── helpers for the optional stability knobs (src/training/stability.py) ──────
+
+def _scale_buffer_rewards(rollout_buffer: RolloutBuffer, scale: float) -> None:
+    """Multiply the filled part of a buffer's rewards (no-op at scale 1)."""
+    if scale != 1.0:
+        p = int(rollout_buffer.buffer_size if rollout_buffer.full else rollout_buffer.pos)
+        rollout_buffer.rewards[:p] *= np.float32(scale)
+
+
+def _flat_partial(rollout_buffer: RolloutBuffer):
+    """(obs, act, old_logp, adv, returns) tensors of the filled part of a buffer."""
+    p = int(rollout_buffer.buffer_size if rollout_buffer.full else rollout_buffer.pos)
+    data = rollout_buffer._get_samples(np.arange(p))
+    obs, act = _squeeze_rollout_obs_act(data)
+    obs = torch.nan_to_num(obs, nan=0.0, posinf=0.0, neginf=0.0)
+    act = torch.nan_to_num(act, nan=0.0, posinf=0.0, neginf=0.0)
+    f = lambda x: torch.as_tensor(x, dtype=torch.float32).reshape(-1)[:p]
+    return obs, act, f(data.old_log_prob), f(data.advantages), f(data.returns)
+
+
+def _diag_base(who, policy, obs, returns, adv_raw, rollout_buffer) -> dict:
+    from src.training.stability import dist_stats
+
+    p = int(rollout_buffer.buffer_size if rollout_buffer.full else rollout_buffer.pos)
+    d = {
+        "who": who, "lr": float(policy.optimizer.param_groups[0]["lr"]), "n_samples": int(obs.shape[0]),
+        "ret_mean": float(returns.mean()), "ret_std": float(returns.std(unbiased=False)),
+        "val_mean": float(np.mean(rollout_buffer.values[:p])),
+        "adv_raw_std": float(adv_raw.std(unbiased=False)),
+    }
+    d.update(dist_stats(policy, obs))
+    return d
+
+
+def _train_agents_ppo_pooled(agent_model, last_agent_obs_list, ld, ent_coef, vf_coef, stab, diag_logger):
+    """PPO-clip over the union of all Worker buffers (each with its own GAE / bootstrap)."""
+    from src.project_globals import rollout_buffers
+    from src.training.stability import ppo_update
+
+    parts = []
+    obs_space = getattr(agent_model.policy, "observation_space", None)
+    odim = int(obs_space.shape[0]) if obs_space is not None and hasattr(obs_space, "shape") else None
+    for i, buf in enumerate(rollout_buffers):
+        if buf.pos == 0 and not buf.full:
+            continue
+        obs_np = sanitize_float_vector(last_agent_obs_list[i], dim=odim)
+        with torch.no_grad():
+            last_value = agent_model.policy.predict_values(
+                torch.tensor(obs_np, dtype=torch.float32).unsqueeze(0))
+        _scale_buffer_rewards(buf, stab.reward_scale)
+        _compute_returns_partial(buf, last_value, ld)
+        parts.append(_flat_partial(buf))
+    result = None
+    if parts:
+        obs, act, old_lp, adv, ret = (torch.cat([p[k] for p in parts]) for k in range(5))
+        diag = None
+        if diag_logger is not None:
+            diag = _diag_base("agent", agent_model.policy, obs, ret, adv, rollout_buffers[0])
+            diag["n_samples"] = int(obs.shape[0])
+        result = ppo_update(agent_model.policy, obs, act, old_lp, adv, ret,
+                            ent_coef=ent_coef, vf_coef=vf_coef, stab=stab, diag=diag)
+        if diag_logger is not None:
+            diag_logger.add(diag)
+    for buf in rollout_buffers:
+        buf.reset()
+    return result
+
+
 def train_master_and_reset_buffer(master_model, full_obs):
     """Trains the master model and resets its buffer - Returns loss values"""
     policy_loss_val = value_loss_val = total_loss_val = None
@@ -277,8 +345,12 @@ def train_shared_master_on_buffer(
     last_done: np.ndarray | None = None,
     ent_coef: float = 0.01,
     vf_coef: float = 0.5,
+    stab=None,
+    diag_logger=None,
 ):
     """PPO-style update on an arbitrary master rollout buffer (LM1 / LM2 / GM)."""
+    from src.training.stability import StabilityConfig, dist_stats, head_grad_norms, ppo_update
+    stab = stab if stab is not None else StabilityConfig()
     policy_loss_val = value_loss_val = total_loss_val = None
     ld = last_done if last_done is not None else np.array([1.0], dtype=np.float32)
     try:
@@ -287,7 +359,18 @@ def train_shared_master_on_buffer(
             last_value = master_model.model.policy.predict_values(last_master_tensor)
         if rollout_buffer.pos == 0:
             return None
+        _scale_buffer_rewards(rollout_buffer, stab.reward_scale)
         _compute_returns_partial(rollout_buffer, last_value, np.asarray(ld, dtype=np.float32))
+        if stab.ppo_mode():
+            policy = master_model.model.policy
+            obs, act, old_lp, adv, ret = _flat_partial(rollout_buffer)
+            diag = _diag_base("master", policy, obs, ret, adv, rollout_buffer) if diag_logger else None
+            r = ppo_update(policy, obs, act, old_lp, adv, ret, ent_coef=ent_coef, vf_coef=vf_coef,
+                           stab=stab, diag=diag)
+            if diag_logger:
+                diag_logger.add(diag)
+            rollout_buffer.reset()
+            return r
         orig_get = rollout_buffer.get
 
         def modified_get(batch_size):
@@ -338,11 +421,21 @@ def train_shared_master_on_buffer(
             optimizer.zero_grad()
             if torch.isfinite(loss).all():
                 loss.backward()
-                torch.nn.utils.clip_grad_norm_(policy.parameters(), 0.5)
+                if diag_logger is not None:
+                    gpi, gvf = head_grad_norms(policy)
+                gn = torch.nn.utils.clip_grad_norm_(policy.parameters(), stab.max_grad_norm)
                 optimizer.step()
                 policy_loss_val = policy_loss.item()
                 value_loss_val = value_loss.item()
                 total_loss_val = loss.item()
+                if diag_logger is not None:
+                    d = _diag_base("master", policy, observations_tensor, returns_tensor,
+                                   torch.as_tensor(rollout_data.advantages, dtype=torch.float32).reshape(-1)[:n_batch],
+                                   rollout_buffer)
+                    d.update(value_loss=value_loss_val, policy_loss=policy_loss_val,
+                             entropy=float(-entropy_loss), grad_norm=float(gn), grad_norm_pi=gpi,
+                             grad_norm_vf=gvf, epochs_run=1)
+                    diag_logger.add(d)
         finally:
             rollout_buffer.get = orig_get
     except Exception as e:
@@ -361,11 +454,18 @@ def train_agents_with_bootstrap(
     last_done: np.ndarray | None = None,
     ent_coef: float = 0.01,
     vf_coef: float = 0.5,
+    stab=None,
+    diag_logger=None,
 ):
     """Train each agent buffer using its own bootstrap observation."""
     from src.project_globals import rollout_buffers
+    from src.training.stability import StabilityConfig, head_grad_norms
 
+    stab = stab if stab is not None else StabilityConfig()
     ld = np.asarray(last_done if last_done is not None else np.array([1.0]), dtype=np.float32)
+    if stab.ppo_mode():
+        return _train_agents_ppo_pooled(agent_model, last_agent_obs_list, ld, ent_coef, vf_coef,
+                                        stab, diag_logger)
     agg_policy = agg_value = agg_total = []
     for i, current_rollout_buffer in enumerate(rollout_buffers):
         policy_loss_val = value_loss_val = total_loss_val = None
@@ -380,6 +480,7 @@ def train_agents_with_bootstrap(
             if current_rollout_buffer.pos == 0:
                 continue
 
+            _scale_buffer_rewards(current_rollout_buffer, stab.reward_scale)
             _compute_returns_partial(current_rollout_buffer, last_value, ld)
             orig_get = current_rollout_buffer.get
 
@@ -413,6 +514,9 @@ def train_agents_with_bootstrap(
                 )
                 policy = agent_model.policy
                 optimizer = policy.optimizer
+                if stab.fix_worker_logprob:
+                    from src.training.stability import discrete_actions
+                    actions_tensor = discrete_actions(policy, actions_tensor)
                 values, log_probs, entropy = policy.evaluate_actions(observations_tensor, actions_tensor)
                 n_batch = int(observations_tensor.shape[0])
                 returns_tensor = torch.as_tensor(rollout_data.returns, dtype=torch.float32).reshape(-1)[:n_batch]
@@ -436,11 +540,21 @@ def train_agents_with_bootstrap(
                 optimizer.zero_grad()
                 if torch.isfinite(loss).all():
                     loss.backward()
-                    torch.nn.utils.clip_grad_norm_(policy.parameters(), 0.5)
+                    if diag_logger is not None:
+                        gpi, gvf = head_grad_norms(policy)
+                    gn = torch.nn.utils.clip_grad_norm_(policy.parameters(), stab.max_grad_norm)
                     optimizer.step()
                     policy_loss_val = policy_loss.item()
                     value_loss_val = value_loss.item()
                     total_loss_val = loss.item()
+                    if diag_logger is not None:
+                        d = _diag_base(f"agent{i}", policy, observations_tensor, returns_tensor,
+                                       torch.as_tensor(rollout_data.advantages, dtype=torch.float32).reshape(-1)[:n_batch],
+                                       current_rollout_buffer)
+                        d.update(value_loss=value_loss_val, policy_loss=policy_loss_val,
+                                 entropy=float(-entropy_loss), grad_norm=float(gn), grad_norm_pi=gpi,
+                                 grad_norm_vf=gvf, epochs_run=1)
+                        diag_logger.add(d)
             finally:
                 current_rollout_buffer.get = orig_get
         except Exception as e:
@@ -658,6 +772,8 @@ def perform_training_phase(
     n_value_epochs: int = 0,
     last_done: bool = False,
     training_episode: int = -1,
+    stab=None,
+    diag_logger=None,
 ) -> Dict[str, Any]:
     """
     Hierarchical training step used by ``run_unified`` and ``training_handler``.
@@ -687,6 +803,7 @@ def perform_training_phase(
                     master_model, last_lm_obs_25d,
                     project_globals.local_master_rollout_buffers[0],
                     last_done=ld, ent_coef=ent_coef, vf_coef=vf_coef,
+                    stab=stab, diag_logger=diag_logger,
                 )
                 if r:
                     ml_losses.append(r)
@@ -696,6 +813,7 @@ def perform_training_phase(
                     master_model, last_lm2_obs_25d,
                     project_globals.local_master_rollout_buffers[1],
                     last_done=ld, ent_coef=ent_coef, vf_coef=vf_coef,
+                    stab=stab, diag_logger=diag_logger,
                 )
                 if r:
                     ml_losses.append(r)
@@ -706,6 +824,7 @@ def perform_training_phase(
                     master_model, last_gm_obs_25d,
                     project_globals.global_master_rollout_buffer,
                     last_done=ld, ent_coef=ent_coef, vf_coef=vf_coef,
+                    stab=stab, diag_logger=diag_logger,
                 )
                 if r:
                     ml_losses.append(r)
@@ -721,6 +840,7 @@ def perform_training_phase(
     if (train_both or training_agent) and last_agent_obs_8d is not None:
         agent_losses = train_agents_with_bootstrap(
             agent_model, last_agent_obs_8d, last_done=ld, ent_coef=ent_coef, vf_coef=vf_coef,
+            stab=stab, diag_logger=diag_logger,
         )
 
     try:

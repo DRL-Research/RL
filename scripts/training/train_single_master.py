@@ -72,7 +72,53 @@ def parse_args(argv=None):
     p.add_argument("--arrived-reward", type=float, default=50)
     p.add_argument("--starvation-reward", type=float, default=-5)
     p.add_argument("--high-speed-reward", type=float, default=5)
+    # ── Stability knobs (src/training/stability.py). Every default = legacy behaviour. ──
+    s = p.add_argument_group("stability (defaults reproduce the legacy run bit-for-bit)")
+    s.add_argument("--lr-schedule", choices=("constant", "linear"), default="constant",
+                   help="linear: anneal Master and Worker lr to --lr-floor x lr0 over the budget.")
+    s.add_argument("--lr-floor", type=float, default=0.0,
+                   help="Final lr as a fraction of the initial lr (linear schedule).")
+    s.add_argument("--reward-scale", type=float, default=1.0,
+                   help="Multiply every reward stored in Master and Worker buffers.")
+    s.add_argument("--ent-coef-final", type=float, default=0.0,
+                   help="Entropy coefficient at the last episode (linear anneal from --ent-coef; "
+                        "legacy: 0.0). Set equal to --ent-coef for a constant coefficient.")
+    s.add_argument("--vf-coef", type=float, default=1.0, help="Value-loss coefficient (legacy 1.0).")
+    s.add_argument("--max-grad-norm", type=float, default=0.5, help="Global grad-norm clip (legacy 0.5).")
+    s.add_argument("--n-epochs", type=int, default=1,
+                   help=">1 (or any of --clip-range/--target-kl/--batch-size) switches to a "
+                        "clipped-surrogate PPO update; Worker buffers are then pooled.")
+    s.add_argument("--clip-range", type=float, default=None, help="PPO ratio clip (PPO mode; default 0.2).")
+    s.add_argument("--target-kl", type=float, default=None, help="PPO early stop at KL > 1.5 x target.")
+    s.add_argument("--batch-size", type=int, default=None, help="PPO minibatch size (default: full batch).")
+    s.add_argument("--master-log-std-init", type=float, default=None,
+                   help="Initial log-std of the Master's Gaussian z (legacy SB3 default 0.0, std 1).")
+    s.add_argument("--worker-sample", action="store_true",
+                   help="Workers sample actions during training (legacy: argmax actions).")
+    s.add_argument("--fix-worker-logprob", action="store_true",
+                   help="Use each transition's own action in the Worker log-prob (legacy evaluates "
+                        "(T,1) float actions, broadcasting to T x T and using row 0 = the first "
+                        "buffered action). Always on in PPO mode.")
+    s.add_argument("--ema", type=float, default=0.0,
+                   help="Polyak-average decay per update (0 = off). trained_model_*.pth then holds "
+                        "the average; raw final weights go to trained_model_raw_*.pth.")
+    s.add_argument("--save-at", default="",
+                   help="Comma-separated episodes, e.g. 1800,3600: write ckpt_ep<k>/ "
+                        "(trained_model_*.pth + config.json) evaluable with eval_job.py --run.")
+    s.add_argument("--diag-log", action="store_true", help="Write per-update diagnostics to ppo_diag.csv.")
     return p.parse_args(argv)
+
+
+def stability_config(args):
+    from src.training.stability import StabilityConfig
+    return StabilityConfig(
+        lr_schedule=args.lr_schedule, lr_floor=args.lr_floor, reward_scale=args.reward_scale,
+        n_epochs=args.n_epochs, clip_range=args.clip_range, target_kl=args.target_kl,
+        batch_size=args.batch_size, max_grad_norm=args.max_grad_norm, ema=args.ema,
+        save_at=tuple(int(x) for x in str(args.save_at).split(",") if x.strip()),
+        worker_sample=args.worker_sample, fix_worker_logprob=args.fix_worker_logprob,
+        diag=args.diag_log,
+    )
 
 
 def seed_everything(seed: int) -> None:
@@ -129,7 +175,8 @@ def main(argv=None) -> None:
         GAE_LAMBDA=args.gae_lambda,
         AGENT_NET_ARCH=args.agent_arch,
         EPISODE_AMOUNT_FOR_TRAIN=args.episodes_per_update,
-        VF_COEF=1.0,
+        VF_COEF=args.vf_coef,
+        ENT_COEF_FINAL=args.ent_coef_final,
         N_PPO_EPOCHS=5,
         WARMUP_EPISODES=args.warmup_episodes,
         EMBEDDING_SIZE=args.embedding_size,
@@ -142,6 +189,12 @@ def main(argv=None) -> None:
         WORKER_REWARD=args.worker_reward,
     )
     exp.PROTO_PLAN_OVERRIDE = None if args.proto_plan == "trained" else args.proto_plan
+    stab = stability_config(args)
+    exp.STAB = stab
+    exp.WORKER_SAMPLE_ACTIONS = bool(args.worker_sample)
+    if args.master_log_std_init is not None:
+        from src.model.master_model import MasterModel
+        MasterModel.LOG_STD_INIT = float(args.master_log_std_init)
     exp.ENV_ID = "RELintersection-v0"
     exp.EXPERIMENT_PATH = out
     exp.SAVE_MODEL_DIRECTORY = os.path.join(out, "trained_model")
@@ -158,7 +211,8 @@ def main(argv=None) -> None:
         env_config["scenario_index_pool"] = sorted(set(pool))
 
     resolved = {"args": vars(args), "git_sha": git_sha(), "env_id": exp.ENV_ID,
-                "hierarchy_mode": exp.HIERARCHY_MODE, "env_config": env_config}
+                "hierarchy_mode": exp.HIERARCHY_MODE, "stability": stab.to_dict(),
+                "env_config": env_config}
     with open(os.path.join(out, "config.json"), "w") as f:
         json.dump(resolved, f, indent=2, default=str)
 
@@ -170,7 +224,11 @@ def main(argv=None) -> None:
     _, _, collisions, _, _, results, _ = training_loop(
         experiment=exp, env=wrapped_env, agent_model=agent_model, master_model=master_model,
     )
-    save_models(agent_model, master_model, exp.SAVE_MODEL_DIRECTORY)
+    if getattr(exp, "STAB_EMAS", None):
+        from src.training.stability import save_checkpoint
+        save_checkpoint(agent_model, master_model, out, None, exp.STAB_EMAS)
+    else:
+        save_models(agent_model, master_model, exp.SAVE_MODEL_DIRECTORY)
 
     arr = [v for v in results.get("arrival_rates", []) if v is not None]
     summary = {

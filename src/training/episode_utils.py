@@ -695,6 +695,9 @@ def _run_episode_single(
 
         if warmup_eps > 0 and episode_idx <= warmup_eps:
             actions = [np.array([np.random.randint(0, 2)], dtype=np.int64) for _ in car_observations]
+        elif training_agent and getattr(experiment, "WORKER_SAMPLE_ACTIONS", False):
+            # Optional (--worker-sample): on-policy sampled Worker actions during training.
+            actions = [agent_model.predict(o, deterministic=False)[0] for o in car_observations]
         else:
             actions = Driver.get_action(
                 agent_model, car_observations, total_steps + steps_counter,

@@ -123,6 +123,21 @@ def training_loop(experiment, env, agent_model, master_model):
     best_model_dir = os.path.join(experiment.EXPERIMENT_PATH, "best_model")
     os.makedirs(best_model_dir, exist_ok=True)
 
+    # ── Optional stability knobs (src/training/stability.py); defaults = legacy ──
+    from src.training.stability import (
+        DiagLogger, PolicyEMA, get_stab, lr_factor, save_checkpoint, set_lr,
+    )
+    stab = get_stab(experiment)
+    total_budget = experiment.EPISODES_PER_CYCLE * experiment.CYCLES
+    agent_lr0 = float(agent_model.policy.optimizer.param_groups[0]["lr"])
+    master_lr0 = float(master_model.model.policy.optimizer.param_groups[0]["lr"])
+    emas = ([PolicyEMA(agent_model.policy, stab.ema), PolicyEMA(master_model.model.policy, stab.ema)]
+            if stab.ema > 0 else [])
+    experiment.STAB_EMAS = emas
+    diag_logger = (DiagLogger(os.path.join(experiment.EXPERIMENT_PATH, "ppo_diag.csv"))
+                   if stab.diag else None)
+    save_at = set(int(k) for k in stab.save_at)
+
     for cycle_num in range(1, experiment.CYCLES + 1):
         print(f"Cycle {cycle_num}/{experiment.CYCLES}")
         cotrain = getattr(experiment, 'COTRAIN_CYCLES', True)
@@ -229,6 +244,13 @@ def training_loop(experiment, env, agent_model, master_model):
                         frac = min(1.0, episode_counter / max(1, total_episodes))
                         current_ent_coef = ent_start + (ent_end - ent_start) * frac
 
+                if stab.lr_schedule != "constant":
+                    f_lr = lr_factor(stab, episode_counter - experiment.EPISODE_AMOUNT_FOR_TRAIN,
+                                     total_budget)
+                    set_lr(agent_model.policy.optimizer, agent_lr0 * f_lr)
+                    set_lr(master_model.model.policy.optimizer, master_lr0 * f_lr)
+                if diag_logger is not None:
+                    diag_logger.episode = episode_counter
                 perform_training_phase(
                     train_both=train_both,
                     training_local_master=training_local_master,
@@ -248,7 +270,20 @@ def training_loop(experiment, env, agent_model, master_model):
                     n_value_epochs=getattr(experiment, 'N_VALUE_EPOCHS', 0),
                     last_done=last_done,
                     training_episode=episode_counter,
+                    stab=stab,
+                    diag_logger=diag_logger,
                 )
+                if emas:
+                    for e in emas:
+                        e.update()
+
+            if episode_counter in save_at:
+                save_checkpoint(
+                    agent_model, master_model,
+                    os.path.join(experiment.EXPERIMENT_PATH, f"ckpt_ep{episode_counter}"),
+                    os.path.join(experiment.EXPERIMENT_PATH, "config.json"), emas,
+                )
+                print(f"  [Checkpoint] ckpt_ep{episode_counter} saved")
 
     print("Training completed.")
     return (
