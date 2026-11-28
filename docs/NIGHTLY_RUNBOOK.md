@@ -10,6 +10,18 @@ Sources this runbook is built from:
 
 Claims about the repo are marked **[verified]** (spot-checked) or **[verify]** (from the repo map, not yet re-checked).
 
+
+> **Revision 2026-11-28 (supersedes conflicting text below; approved by H).**
+> - **Primary layout is SC** (`eval_manifests/SC/`, 72 conflict-requiring configs; `scripts/build_conflict_pool.py`). Layout S is degenerate (always-go SR 1.0) and is kept only as a reference.
+> - **Seeds: 5 per arm by default.** Add more only when a pre-registered comparison is inconclusive: 95% CI crosses 0 and |Δ| ≥ 0.10. H gave standing permission for that.
+> - **Canonical MAPS trainer is "MAPS-v2":** `--fix-worker-logprob` or real PPO (`--n-epochs 4 --batch-size 64 --target-kl 0.02`), `--reward-scale 0.01`, `--separate-clip`, a Master std init/schedule, and optionally `--diff-z`. The exact winning args are in `results/P3/decisions.json`.
+> - **Legacy results:** every result from the 2026-11-27 night (branch `night-2026-11-27`) and the shipped checkpoints came from the legacy trainer, which had the Worker log-prob bug, the throttled policy step and a Master with std about 1, on the degenerate S layout. Label them "legacy" in the WP → paper map (§5.1) and do not cite them as method evidence.
+> - **Equal tuning:** after selection, if any method's chosen value sits on a grid edge, extend that axis by one point and re-select (rule R-T′). Selection always uses `eval_val` (carved from `id_train`); `eval_id` is used only for final tables.
+> - **Night pipelines:**
+>   - `scripts/nightly/pipeline2.py`: S1 stability check, T equal tuning, F final comparison (2026-11-28).
+>   - `scripts/nightly/pipeline3.py`: A MAPS-v2 screen, A′ grid-edge tuning, F2 final, G generalisation/d-sweep/robustness (night of 2026-11-28 → 29).
+>   - Each night's pre-registration lives in `docs/reports/<date>/PIPELINE*_PREREG.md`.
+
 ---
 
 ## 0. Purpose and success criteria
