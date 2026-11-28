@@ -1,0 +1,285 @@
+{
+  "R-B_top_configs": {
+    "configs": [
+      "lr3e-4_ent0.01_g0.99_step_min",
+      "lr3e-4_ent0.05_g0.99_step_min",
+      "lr3e-4_ent0.01_g0.99_return_min",
+      "lr3e-4_ent0.05_g0.99_return_min"
+    ],
+    "table": [
+      {
+        "arm": "lr3e-4_ent0.01_g0.99_step_min",
+        "mean": 0.965,
+        "min": 0.958,
+        "n": 2,
+        "std": 0.01
+      },
+      {
+        "arm": "lr3e-4_ent0.05_g0.99_step_min",
+        "mean": 0.958,
+        "min": 0.944,
+        "n": 2,
+        "std": 0.02
+      },
+      {
+        "arm": "lr3e-4_ent0.01_g0.99_return_min",
+        "mean": 0.833,
+        "min": 0.667,
+        "n": 2,
+        "std": 0.236
+      },
+      {
+        "arm": "lr3e-4_ent0.05_g0.99_return_min",
+        "mean": 0.778,
+        "min": 0.556,
+        "n": 2,
+        "std": 0.314
+      },
+      {
+        "arm": "lr3e-3_ent0.05_g0.90_step_min",
+        "mean": 0.66,
+        "min": 0.556,
+        "n": 2,
+        "std": 0.147
+      },
+      {
+        "arm": "lr3e-3_ent0.01_g0.90_step_min",
+        "mean": 0.653,
+        "min": 0.583,
+        "n": 2,
+        "std": 0.098
+      },
+      {
+        "arm": "lr3e-3_ent0.01_g0.99_step_min",
+        "mean": 0.528,
+        "min": 0.375,
+        "n": 2,
+        "std": 0.216
+      },
+      {
+        "arm": "lr3e-3_ent0.01_g0.90_return_min",
+        "mean": 0.486,
+        "min": 0.222,
+        "n": 2,
+        "std": 0.373
+      },
+      {
+        "arm": "lr3e-4_ent0.05_g0.90_step_min",
+        "mean": 0.486,
+        "min": 0.0,
+        "n": 2,
+        "std": 0.687
+      },
+      {
+        "arm": "lr3e-3_ent0.05_g0.90_return_min",
+        "mean": 0.417,
+        "min": 0.0,
+        "n": 2,
+        "std": 0.589
+      },
+      {
+        "arm": "lr3e-3_ent0.05_g0.99_step_min",
+        "mean": 0.382,
+        "min": 0.375,
+        "n": 2,
+        "std": 0.01
+      },
+      {
+        "arm": "lr3e-3_ent0.01_g0.99_return_min",
+        "mean": 0.375,
+        "min": 0.375,
+        "n": 2,
+        "std": 0.0
+      },
+      {
+        "arm": "lr3e-3_ent0.05_g0.99_return_min",
+        "mean": 0.306,
+        "min": 0.056,
+        "n": 2,
+        "std": 0.354
+      },
+      {
+        "arm": "lr3e-4_ent0.01_g0.90_return_min",
+        "mean": 0.0,
+        "min": 0.0,
+        "n": 2,
+        "std": 0.0
+      },
+      {
+        "arm": "lr3e-4_ent0.01_g0.90_step_min",
+        "mean": 0.0,
+        "min": 0.0,
+        "n": 2,
+        "std": 0.0
+      },
+      {
+        "arm": "lr3e-4_ent0.05_g0.90_return_min",
+        "mean": 0.0,
+        "min": 0.0,
+        "n": 2,
+        "std": 0.0
+      }
+    ]
+  },
+  "R-C_canonical": {
+    "cfg": "lr3e-4_ent0.05_g0.99_return_min",
+    "budget": 1800,
+    "mean_sr": 0.6753472222222222,
+    "n": 8,
+    "why": "1800 within 0.05 of best 3600",
+    "table": [
+      {
+        "arm": "lr3e-4_ent0.01_g0.99_return_min__ep1800",
+        "mean": 0.352,
+        "min": 0.0,
+        "n": 8,
+        "std": 0.459,
+        "budget": 1800,
+        "cfg": "lr3e-4_ent0.01_g0.99_return_min"
+      },
+      {
+        "arm": "lr3e-4_ent0.01_g0.99_return_min__ep3600",
+        "mean": 0.273,
+        "min": 0.0,
+        "n": 8,
+        "std": 0.409,
+        "budget": 3600,
+        "cfg": "lr3e-4_ent0.01_g0.99_return_min"
+      },
+      {
+        "arm": "lr3e-4_ent0.01_g0.99_step_min__ep1800",
+        "mean": 0.627,
+        "min": 0.0,
+        "n": 8,
+        "std": 0.415,
+        "budget": 1800,
+        "cfg": "lr3e-4_ent0.01_g0.99_step_min"
+      },
+      {
+        "arm": "lr3e-4_ent0.01_g0.99_step_min__ep3600",
+        "mean": 0.681,
+        "min": 0.0,
+        "n": 8,
+        "std": 0.449,
+        "budget": 3600,
+        "cfg": "lr3e-4_ent0.01_g0.99_step_min"
+      },
+      {
+        "arm": "lr3e-4_ent0.05_g0.99_return_min__ep1800",
+        "mean": 0.675,
+        "min": 0.0,
+        "n": 8,
+        "std": 0.344,
+        "budget": 1800,
+        "cfg": "lr3e-4_ent0.05_g0.99_return_min"
+      },
+      {
+        "arm": "lr3e-4_ent0.05_g0.99_return_min__ep3600",
+        "mean": 0.189,
+        "min": 0.0,
+        "n": 8,
+        "std": 0.341,
+        "budget": 3600,
+        "cfg": "lr3e-4_ent0.05_g0.99_return_min"
+      },
+      {
+        "arm": "lr3e-4_ent0.05_g0.99_step_min__ep1800",
+        "mean": 0.443,
+        "min": 0.0,
+        "n": 8,
+        "std": 0.409,
+        "budget": 1800,
+        "cfg": "lr3e-4_ent0.05_g0.99_step_min"
+      },
+      {
+        "arm": "lr3e-4_ent0.05_g0.99_step_min__ep3600",
+        "mean": 0.613,
+        "min": 0.0,
+        "n": 8,
+        "std": 0.454,
+        "budget": 3600,
+        "cfg": "lr3e-4_ent0.05_g0.99_step_min"
+      }
+    ]
+  },
+  "R-M_maps_star": {
+    "arm": "return_min__team",
+    "mean_sr": 0.6753472222222222,
+    "n": 8,
+    "args": "--agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward return_min --worker-reward team",
+    "budget": 1800,
+    "below_reproduction_threshold": false,
+    "table": [
+      {
+        "arm": "cvar__own",
+        "mean": 0.295,
+        "min": 0.0,
+        "n": 8,
+        "std": 0.236
+      },
+      {
+        "arm": "cvar__team",
+        "mean": 0.253,
+        "min": 0.0,
+        "n": 8,
+        "std": 0.337
+      },
+      {
+        "arm": "mean__own",
+        "mean": 0.194,
+        "min": 0.0,
+        "n": 8,
+        "std": 0.211
+      },
+      {
+        "arm": "mean__team",
+        "mean": 0.332,
+        "min": 0.0,
+        "n": 8,
+        "std": 0.446
+      },
+      {
+        "arm": "return_min__own",
+        "mean": 0.22,
+        "min": 0.139,
+        "n": 8,
+        "std": 0.087
+      },
+      {
+        "arm": "return_min__team",
+        "mean": 0.675,
+        "min": 0.0,
+        "n": 8,
+        "std": 0.344
+      },
+      {
+        "arm": "softmin__own",
+        "mean": 0.321,
+        "min": 0.153,
+        "n": 8,
+        "std": 0.166
+      },
+      {
+        "arm": "softmin__team",
+        "mean": 0.568,
+        "min": 0.111,
+        "n": 8,
+        "std": 0.359
+      },
+      {
+        "arm": "step_min__own",
+        "mean": 0.349,
+        "min": 0.167,
+        "n": 8,
+        "std": 0.114
+      },
+      {
+        "arm": "step_min__team",
+        "mean": 0.443,
+        "min": 0.0,
+        "n": 8,
+        "std": 0.409
+      }
+    ]
+  }
+}

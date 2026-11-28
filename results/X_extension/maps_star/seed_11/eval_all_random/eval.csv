@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-night/results/X_extension/maps_star/seed_11,/Users/gil/PycharmProjects/RL-night/eval_manifests/S/eval_all.csv,random,5,False,0.0,0.0,0,0.0,360,0.8805555555555555,0.12222222222222222,0.0,10.959259259259259,8.227129337539433,786fefce9e9df8aaab59252c066454fc68a378e7a876d1e21293140e2c37f5ce

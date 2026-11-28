@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-night/results/D_generalisation/loro_r3/seed_0,/Users/gil/PycharmProjects/RL-night/eval_manifests/S/eval_all.csv,trained,1,False,0.0,0.0,0,0.0,72,0.9722222222222222,0.027777777777777776,0.0,7.226851851851851,7.942857142857143,0ffbcba955211d68cd3080a7be9df07a334acbd083b5c6ad18b0dcafb9767436

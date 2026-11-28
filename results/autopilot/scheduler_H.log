@@ -1,0 +1,27 @@
+[launch] maps_star_seeds8_9/seed_8
+[launch] maps_star_seeds8_9/seed_9
+[launch] maps_star_ep3600/seed_0
+[launch] maps_star_ep3600/seed_1
+[launch] maps_star_ep3600/seed_2
+[launch] maps_star_ep3600/seed_3
+[launch] maps_star_ep3600/seed_4
+[launch] maps_star_ep3600/seed_5
+[launch] maps_star_ep3600/seed_6
+[launch] maps_star_ep3600/seed_7
+[launch] maps_star_update1/seed_0
+[launch] maps_star_update1/seed_1
+[launch] maps_star_update1/seed_2
+[launch] maps_star_update1/seed_3
+[launch] maps_star_update1/seed_4
+[launch] maps_star_update1/seed_5
+[launch] maps_star_update1/seed_6
+[launch] maps_star_update1/seed_7
+[launch] maps_star_update5/seed_0
+[launch] maps_star_update5/seed_1
+[launch] maps_star_update5/seed_2
+[launch] maps_star_update5/seed_3
+[launch] maps_star_update5/seed_4
+[launch] maps_star_update5/seed_5
+[launch] maps_star_update5/seed_6
+[launch] maps_star_update5/seed_7
+{"ok": 26, "failed_permanent": 0, "stop_reason": ""}

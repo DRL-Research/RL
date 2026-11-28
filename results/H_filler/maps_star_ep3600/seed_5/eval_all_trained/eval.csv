@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-night/results/H_filler/maps_star_ep3600/seed_5,/Users/gil/PycharmProjects/RL-night/eval_manifests/S/eval_all.csv,trained,1,False,0.0,0.0,0,0.0,72,0.09722222222222222,0.9166666666666666,0.0,43.54629629629629,18.285714285714285,6649a580da327c1e196134cfcb93f1f2d73708da1317edceaa535b0a05c7f9cf

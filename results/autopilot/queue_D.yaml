@@ -1,0 +1,187 @@
+protocol_version: v1
+defaults:
+  retries: 1
+  layout: S
+jobs:
+- id: lobo_f0
+  exp: D_generalisation
+  priority: 40
+  seeds: &id001
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team
+  train_split: lobo_f0
+  eval: lobo_f0,all
+  eval_arms: trained
+- id: lobo_f1
+  exp: D_generalisation
+  priority: 41
+  seeds: *id001
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team
+  train_split: lobo_f1
+  eval: lobo_f1,all
+  eval_arms: trained
+- id: lobo_f2
+  exp: D_generalisation
+  priority: 42
+  seeds: *id001
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team
+  train_split: lobo_f2
+  eval: lobo_f2,all
+  eval_arms: trained
+- id: lobo_f3
+  exp: D_generalisation
+  priority: 43
+  seeds: *id001
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team
+  train_split: lobo_f3
+  eval: lobo_f3,all
+  eval_arms: trained
+- id: lobo_f4
+  exp: D_generalisation
+  priority: 44
+  seeds: *id001
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team
+  train_split: lobo_f4
+  eval: lobo_f4,all
+  eval_arms: trained
+- id: lobo_f5
+  exp: D_generalisation
+  priority: 45
+  seeds: *id001
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team
+  train_split: lobo_f5
+  eval: lobo_f5,all
+  eval_arms: trained
+- id: loto_f0
+  exp: D_generalisation
+  priority: 50
+  seeds: *id001
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team
+  train_split: loto_f0
+  eval: loto_f0,all
+  eval_arms: trained
+- id: loto_f1
+  exp: D_generalisation
+  priority: 51
+  seeds: *id001
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team
+  train_split: loto_f1
+  eval: loto_f1,all
+  eval_arms: trained
+- id: loto_f2
+  exp: D_generalisation
+  priority: 52
+  seeds: *id001
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team
+  train_split: loto_f2
+  eval: loto_f2,all
+  eval_arms: trained
+- id: loto_f3
+  exp: D_generalisation
+  priority: 53
+  seeds: *id001
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team
+  train_split: loto_f3
+  eval: loto_f3,all
+  eval_arms: trained
+- id: loro_r0
+  exp: D_generalisation
+  priority: 60
+  seeds:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team
+  train_split: loro_r0
+  eval: loro_r0,all
+  eval_arms: trained
+- id: loro_r1
+  exp: D_generalisation
+  priority: 61
+  seeds:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team
+  train_split: loro_r1
+  eval: loro_r1,all
+  eval_arms: trained
+- id: loro_r2
+  exp: D_generalisation
+  priority: 62
+  seeds:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team
+  train_split: loro_r2
+  eval: loro_r2,all
+  eval_arms: trained
+- id: loro_r3
+  exp: D_generalisation
+  priority: 63
+  seeds:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team
+  train_split: loro_r3
+  eval: loro_r3,all
+  eval_arms: trained

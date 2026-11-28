@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-night/results/D_generalisation/lobo_f1/seed_6,/Users/gil/PycharmProjects/RL-night/eval_manifests/S/eval_all.csv,trained,1,False,0.0,0.0,0,0.0,72,1.0,0.0,0.0,5.824074074074074,6.805555555555555,4e7fb15431734a6823328ab212cf95d7666e0a7f8384c34f5ea35b694ecd4475

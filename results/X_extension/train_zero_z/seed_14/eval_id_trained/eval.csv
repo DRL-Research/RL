@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-night/results/X_extension/train_zero_z/seed_14,/Users/gil/PycharmProjects/RL-night/eval_manifests/S/eval_id.csv,trained,1,False,0.0,0.0,0,0.0,15,0.06666666666666667,0.9333333333333333,0.0,44.48888888888889,25.0,30531ba81f4c1d99318da905253d9c4e3e22cfd3e70d4425ae32151d34fe1570

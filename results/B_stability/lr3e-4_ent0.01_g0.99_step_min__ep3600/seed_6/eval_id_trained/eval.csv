@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-night/results/B_stability/lr3e-4_ent0.01_g0.99_step_min__ep3600/seed_6,/Users/gil/PycharmProjects/RL-night/eval_manifests/S/eval_id.csv,trained,1,0.0,0.0,0,0.0,15,1.0,0.0,0.0,7.133333333333334,9.666666666666666,19bc859a9041f596c854ffbdab27d82239772bb81f9c50191dc13d2c4e72023a

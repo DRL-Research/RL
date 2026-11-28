@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-night/results/X_swap/maps_star_swap/seed_18,/Users/gil/PycharmProjects/RL-night/eval_manifests/S/eval_all.csv,trained,1,False,0.0,0.0,0,0.0,72,0.9861111111111112,0.013888888888888888,0.0,6.50462962962963,7.52112676056338,9e1c37b9fdb1a74d8fa2a77c9f3739dbcb18ff42cf587b77dcfd9f3460d70f6c

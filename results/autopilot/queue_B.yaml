@@ -1,0 +1,93 @@
+protocol_version: v1
+defaults:
+  retries: 1
+  layout: S
+jobs:
+- id: lr3e-4_ent0.01_g0.99_step_min__ep1800
+  exp: B_stability
+  priority: 10
+  seeds: &id001
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.01 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    step_min
+  eval: all,id
+  eval_arms: trained,zero,random
+- id: lr3e-4_ent0.01_g0.99_step_min__ep3600
+  exp: B_stability
+  priority: 10
+  seeds: *id001
+  episodes: 3600
+  expected_hours: 0.5
+  args: --agent-lr 3e-4 --ent-coef 0.01 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    step_min
+  eval: all,id
+  eval_arms: trained,zero,random
+- id: lr3e-4_ent0.05_g0.99_step_min__ep1800
+  exp: B_stability
+  priority: 11
+  seeds: *id001
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    step_min
+  eval: all,id
+  eval_arms: trained,zero,random
+- id: lr3e-4_ent0.05_g0.99_step_min__ep3600
+  exp: B_stability
+  priority: 11
+  seeds: *id001
+  episodes: 3600
+  expected_hours: 0.5
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    step_min
+  eval: all,id
+  eval_arms: trained,zero,random
+- id: lr3e-4_ent0.01_g0.99_return_min__ep1800
+  exp: B_stability
+  priority: 12
+  seeds: *id001
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.01 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min
+  eval: all,id
+  eval_arms: trained,zero,random
+- id: lr3e-4_ent0.01_g0.99_return_min__ep3600
+  exp: B_stability
+  priority: 12
+  seeds: *id001
+  episodes: 3600
+  expected_hours: 0.5
+  args: --agent-lr 3e-4 --ent-coef 0.01 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min
+  eval: all,id
+  eval_arms: trained,zero,random
+- id: lr3e-4_ent0.05_g0.99_return_min__ep1800
+  exp: B_stability
+  priority: 13
+  seeds: *id001
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min
+  eval: all,id
+  eval_arms: trained,zero,random
+- id: lr3e-4_ent0.05_g0.99_return_min__ep3600
+  exp: B_stability
+  priority: 13
+  seeds: *id001
+  episodes: 3600
+  expected_hours: 0.5
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min
+  eval: all,id
+  eval_arms: trained,zero,random

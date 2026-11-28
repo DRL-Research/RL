@@ -1,0 +1,55 @@
+protocol_version: v1
+defaults:
+  retries: 1
+  layout: S
+jobs:
+- id: maps_star_seeds8_9
+  exp: H_filler
+  priority: 90
+  seeds:
+  - 8
+  - 9
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team
+  eval: all,id
+  eval_arms: trained,zero,random
+- id: maps_star_ep3600
+  exp: H_filler
+  priority: 91
+  seeds: &id001
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  episodes: 3600
+  expected_hours: 0.5
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team
+  eval: all
+  eval_arms: trained
+- id: maps_star_update1
+  exp: H_filler
+  priority: 92
+  seeds: *id001
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team --episodes-per-update 1
+  eval: all
+  eval_arms: trained
+- id: maps_star_update5
+  exp: H_filler
+  priority: 93
+  seeds: *id001
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team --episodes-per-update 5
+  eval: all
+  eval_arms: trained

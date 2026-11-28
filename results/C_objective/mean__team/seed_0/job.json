@@ -1,0 +1,251 @@
+{
+  "train_args": [
+    "--out",
+    "/Users/gil/PycharmProjects/RL-night/results/C_objective/mean__team/seed_0",
+    "--seed",
+    "0",
+    "--episodes",
+    "1800",
+    "--agent-lr",
+    "3e-4",
+    "--ent-coef",
+    "0.05",
+    "--gamma",
+    "0.99",
+    "--gae-lambda",
+    "0.95",
+    "--master-reward",
+    "mean",
+    "--worker-reward",
+    "team"
+  ],
+  "evals": [
+    [
+      "all",
+      "trained"
+    ],
+    [
+      "all",
+      "zero"
+    ],
+    [
+      "all",
+      "random"
+    ],
+    [
+      "id",
+      "trained"
+    ],
+    [
+      "id",
+      "zero"
+    ],
+    [
+      "id",
+      "random"
+    ]
+  ],
+  "layout": "S",
+  "manifest_index": {
+    "id": {
+      "n_train_configs": 57,
+      "n_test_configs": 15,
+      "n_eval_episodes": 75,
+      "test_turn_combos": [
+        "LLL",
+        "LLR",
+        "LRR",
+        "LRS",
+        "RRR",
+        "RSS",
+        "SSS"
+      ],
+      "sha256_train": "b11eae5f95b96747",
+      "sha256_eval": "3a512c860c66727e"
+    },
+    "lobo_f0": {
+      "n_train_configs": 60,
+      "n_test_configs": 12,
+      "n_eval_episodes": 60,
+      "test_turn_combos": [
+        "LLL",
+        "RRR",
+        "SSS"
+      ],
+      "sha256_train": "eea04e5e01f35e61",
+      "sha256_eval": "b618d7679b4b44ff"
+    },
+    "lobo_f1": {
+      "n_train_configs": 60,
+      "n_test_configs": 12,
+      "n_eval_episodes": 60,
+      "test_turn_combos": [
+        "LLR",
+        "RRR",
+        "SSS"
+      ],
+      "sha256_train": "7b9f3b74708e39d0",
+      "sha256_eval": "f23e15bedf3d64b7"
+    },
+    "lobo_f2": {
+      "n_train_configs": 60,
+      "n_test_configs": 12,
+      "n_eval_episodes": 60,
+      "test_turn_combos": [
+        "LRR",
+        "RRR",
+        "SSS"
+      ],
+      "sha256_train": "e7c9811025379ecc",
+      "sha256_eval": "2dfb7d6569e37fd2"
+    },
+    "lobo_f3": {
+      "n_train_configs": 60,
+      "n_test_configs": 12,
+      "n_eval_episodes": 60,
+      "test_turn_combos": [
+        "LRS",
+        "RSS",
+        "SSS"
+      ],
+      "sha256_train": "4d8794db0426b160",
+      "sha256_eval": "87aa502609e5e1fe"
+    },
+    "lobo_f4": {
+      "n_train_configs": 60,
+      "n_test_configs": 12,
+      "n_eval_episodes": 60,
+      "test_turn_combos": [
+        "LRS",
+        "SSS"
+      ],
+      "sha256_train": "1d33381084eaa2df",
+      "sha256_eval": "c9338aa823e9acfe"
+    },
+    "lobo_f5": {
+      "n_train_configs": 60,
+      "n_test_configs": 12,
+      "n_eval_episodes": 60,
+      "test_turn_combos": [
+        "RRR",
+        "SSS"
+      ],
+      "sha256_train": "4983914dd7a412cd",
+      "sha256_eval": "738fb382fdb6338e"
+    },
+    "loto_f0": {
+      "n_train_configs": 40,
+      "n_test_configs": 32,
+      "n_eval_episodes": 160,
+      "test_turn_combos": [
+        "SSS"
+      ],
+      "sha256_train": "2bf3a84eb880d393",
+      "sha256_eval": "44dce3b44029ca84"
+    },
+    "loto_f1": {
+      "n_train_configs": 56,
+      "n_test_configs": 16,
+      "n_eval_episodes": 80,
+      "test_turn_combos": [
+        "RRR"
+      ],
+      "sha256_train": "53ad19ef3e5d22bd",
+      "sha256_eval": "7609b9354819c17b"
+    },
+    "loto_f2": {
+      "n_train_configs": 60,
+      "n_test_configs": 12,
+      "n_eval_episodes": 60,
+      "test_turn_combos": [
+        "LRS",
+        "RSS"
+      ],
+      "sha256_train": "271c307d33ff4682",
+      "sha256_eval": "792aa1acac831e08"
+    },
+    "loto_f3": {
+      "n_train_configs": 60,
+      "n_test_configs": 12,
+      "n_eval_episodes": 60,
+      "test_turn_combos": [
+        "LLL",
+        "LLR",
+        "LRR"
+      ],
+      "sha256_train": "53d9c7619cb8d794",
+      "sha256_eval": "c40fdacc2c0f7d65"
+    },
+    "loro_r0": {
+      "n_train_configs": 54,
+      "n_test_configs": 18,
+      "n_eval_episodes": 90,
+      "test_turn_combos": [
+        "LLL",
+        "LLR",
+        "LRR",
+        "LRS",
+        "RRR",
+        "RSS",
+        "SSS"
+      ],
+      "sha256_train": "ca0325214568eee4",
+      "sha256_eval": "8224bd58ad921bd4"
+    },
+    "loro_r1": {
+      "n_train_configs": 54,
+      "n_test_configs": 18,
+      "n_eval_episodes": 90,
+      "test_turn_combos": [
+        "LLL",
+        "LLR",
+        "LRR",
+        "LRS",
+        "RRR",
+        "RSS",
+        "SSS"
+      ],
+      "sha256_train": "e66abce983da4e99",
+      "sha256_eval": "6c8992e30dfb0d2b"
+    },
+    "loro_r2": {
+      "n_train_configs": 54,
+      "n_test_configs": 18,
+      "n_eval_episodes": 90,
+      "test_turn_combos": [
+        "LLL",
+        "LLR",
+        "LRR",
+        "LRS",
+        "RRR",
+        "RSS",
+        "SSS"
+      ],
+      "sha256_train": "0e6fd83e93e492e9",
+      "sha256_eval": "1c6558d7943add9b"
+    },
+    "loro_r3": {
+      "n_train_configs": 54,
+      "n_test_configs": 18,
+      "n_eval_episodes": 90,
+      "test_turn_combos": [
+        "LLL",
+        "LLR",
+        "LRR",
+        "LRS",
+        "RRR",
+        "RSS",
+        "SSS"
+      ],
+      "sha256_train": "eccd30bcce82c9d9",
+      "sha256_eval": "37c0f57f4b511f16"
+    },
+    "all": {
+      "n_eval_episodes": 360,
+      "sha256_eval": "74147a45b12b1352"
+    }
+  },
+  "job_hash": "7220615104fe6628",
+  "git_sha": "d92ed2cccb664f31d1abc037d23290c9b162eea6",
+  "git_dirty": false
+}

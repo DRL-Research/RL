@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-night/results/C_objective/return_min__team/seed_6,/Users/gil/PycharmProjects/RL-night/eval_manifests/S/eval_all.csv,trained,5,False,0.0,0.5,0,0.0,360,0.39444444444444443,0.6055555555555555,0.0,26.266666666666666,20.767605633802816,dc74c72d612e1c0d0e86d26fa3ed0d2d010b9f6aa1bcf1a82286b72a0600da83

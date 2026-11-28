@@ -1,0 +1,93 @@
+protocol_version: v1
+defaults:
+  retries: 1
+  layout: S
+jobs:
+- id: train_zero_z
+  exp: E_controls
+  priority: 70
+  seeds: &id001
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team --proto-plan zero
+  eval: all,id
+  eval_arms: trained
+- id: train_random_z
+  exp: E_controls
+  priority: 71
+  seeds: *id001
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team --proto-plan random
+  eval: all,id
+  eval_arms: trained
+- id: master_hides_background
+  exp: E_controls
+  priority: 72
+  seeds: *id001
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team --master-hides-background
+  eval: all,id
+  eval_arms: trained
+- id: d1
+  exp: E_dsweep
+  priority: 75
+  seeds: *id001
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team --embedding-size 1
+  eval: all
+  eval_arms: trained,zero
+- id: d2
+  exp: E_dsweep
+  priority: 76
+  seeds: *id001
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team --embedding-size 2
+  eval: all
+  eval_arms: trained,zero
+- id: d8
+  exp: E_dsweep
+  priority: 77
+  seeds: *id001
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team --embedding-size 8
+  eval: all
+  eval_arms: trained,zero
+- id: d16
+  exp: E_dsweep
+  priority: 78
+  seeds: *id001
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team --embedding-size 16
+  eval: all
+  eval_arms: trained,zero
+- id: d32
+  exp: E_dsweep
+  priority: 79
+  seeds: *id001
+  episodes: 1800
+  expected_hours: 0.25
+  args: --agent-lr 3e-4 --ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward
+    return_min --worker-reward team --embedding-size 32
+  eval: all
+  eval_arms: trained,zero

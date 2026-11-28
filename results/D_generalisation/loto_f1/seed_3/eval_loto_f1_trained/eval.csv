@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-night/results/D_generalisation/loto_f1/seed_3,/Users/gil/PycharmProjects/RL-night/eval_manifests/S/eval_loto_f1.csv,trained,1,False,0.0,0.0,0,0.0,16,0.4375,0.5625,0.0,24.604166666666668,7.857142857142857,464948a60e50328c7fe279996262acaad4b915e9c873725afa63238293e974e5
