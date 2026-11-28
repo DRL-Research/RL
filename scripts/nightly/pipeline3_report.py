@@ -86,7 +86,7 @@ def main():
         L.append("")
         if "escalation" in dec:
             L += [f"Significance escalation: {json.dumps(dec['escalation'])}", ""]
-        rob = [d for d in sorted(os.listdir(os.path.join(v2, "seed_0"))) if d.startswith("robust_")] if os.path.isdir(os.path.join(v2, "seed_0")) else []
+        rob = [d for d in sorted(os.listdir(os.path.join(v2, "seed_0"))) if d.startswith("robust_") and not d.endswith(".log")] if os.path.isdir(os.path.join(v2, "seed_0")) else []
         if rob:
             L += ["## G: robustness of maps_v2 (eval_id, 5 reps)", "", "| condition | SR | 95% CI | n |", "|---|---:|---|---:|",
                   f"| clean | {fmt(seeds_sr(v2, 'eval_id_trained'))} |"]
