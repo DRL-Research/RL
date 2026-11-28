@@ -221,5 +221,16 @@
       "n_eval_episodes": 360,
       "sha256_eval": "e5d0f8ee844e20e0"
     }
+  },
+  "derived": {
+    "tune": {
+      "from": "id_train",
+      "seed": 20261128,
+      "n_train_configs": 36,
+      "n_val_configs": 18,
+      "n_eval_episodes": 90,
+      "sha256_train": "edfde7f2acd26ed1",
+      "sha256_eval": "23e6dab26eb5cf4f"
+    }
   }
 }

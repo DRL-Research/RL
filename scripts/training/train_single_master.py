@@ -206,9 +206,8 @@ def main(argv=None) -> None:
         high_speed_reward=args.high_speed_reward,
     )
     if args.train_manifest:
-        import pandas as pd
-        pool = pd.read_csv(args.train_manifest)["scenario_index"].astype(int).tolist()
-        env_config["scenario_index_pool"] = sorted(set(pool))
+        from src.experiment.scenario_registry import apply_train_manifest
+        apply_train_manifest(env_config, args.train_manifest)
 
     resolved = {"args": vars(args), "git_sha": git_sha(), "env_id": exp.ENV_ID,
                 "hierarchy_mode": exp.HIERARCHY_MODE, "stability": stab.to_dict(),
