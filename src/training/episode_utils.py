@@ -646,6 +646,10 @@ def _run_episode_single(
     emb_dim = int(experiment.EMBEDDING_SIZE)
     warmup_eps = int(getattr(experiment, "WARMUP_EPISODES", 0))
     z_override = getattr(experiment, "PROTO_PLAN_OVERRIDE", None)  # None | 'zero' | 'random'
+    _stab = getattr(experiment, "STAB", None)
+    # --diff-z: reparameterised Master sampling + per-transition (s_t, eps_t, sigma_t) side
+    # store on each Worker buffer. Training only, and only with a real channel.
+    diff_z = bool(getattr(_stab, "diff_z", False)) and training_agent and z_override is None
 
     master_in, ctrl_states, n_bg = _single_master_views(drv, experiment)
     frange = (inner.config.get("observation") or {}).get("features_range") or {}
@@ -676,7 +680,12 @@ def _run_episode_single(
             slots = master_in.reshape(_num_master_slots(experiment), -1).copy()
             slots[:, :4] = _noisy(slots[:, :4], experiment, frange)
             m_in = slots.reshape(-1)
-        z, mv, mlp = master_model.get_proto_action(m_in)
+        dz_row = None
+        if diff_z:
+            z, mv, mlp, dz_s, dz_eps, dz_sig = master_model.get_proto_action_reparam(m_in)
+            dz_row = (dz_s, dz_eps, dz_sig)
+        else:
+            z, mv, mlp = master_model.get_proto_action(m_in)
         z = sanitize_float_vector(z, dim=emb_dim)
         if z_override == "zero":
             z = np.zeros(emb_dim, dtype=np.float32)
@@ -753,6 +762,10 @@ def _run_episode_single(
                     cars_log_probas[car_index],
                 )
                 first_add_agent[car_index] = False
+                if diff_z:
+                    from src.training.training_loop_utils import diffz_store
+                    # z is recomputable only if the Worker saw this step's own z
+                    diffz_store(rollout_buffers[car_index]).append(dz_row if z_rx is z else None)
 
         master_in, ctrl_states, n_bg_now = _single_master_views(drv, experiment)
         if on_step is not None:

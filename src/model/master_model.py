@@ -184,6 +184,8 @@ class MasterModel:
         self.is_frozen = False
         for param in self.model.policy.parameters():
             param.requires_grad = True
+        if getattr(self, "fixed_log_std", False):  # --master-std-schedule: std is not learned
+            self.model.policy.log_std.requires_grad_(False)
         self.model.policy.set_training_mode(True)
         print("[PureSB3Master] UNFROZEN - Training enabled")
 
@@ -243,6 +245,49 @@ class MasterModel:
             log_prob_tensor = dist.log_prob(torch.tensor(action_np, dtype=torch.float32).unsqueeze(0))
 
         return action_np, value_tensor, log_prob_tensor
+
+    def get_proto_action_reparam(self, state_tensor):
+        """
+        --diff-z sampling: z = clip(mu + sigma * eps, -1, 1) with explicit eps ~ N(0, I).
+
+        Same distribution as ``get_proto_action`` (SB3 ``predict`` also clips the Gaussian
+        sample to the Box), and the stored log-prob is likewise that of the clipped z.
+        Returns (z, value, log_prob, obs_used[obs_dim], eps[d], sigma[d]); obs_used is the
+        exact preprocessed Master input, so the update can recompute mu with gradient.
+        Deterministic (frozen / DETERMINISTIC_PROTO) → z = clip(mu), eps = 0.
+        """
+        obs = np.array(state_tensor).flatten()
+        if len(obs) < self.observation_dim:
+            padded_obs = np.zeros(self.observation_dim)
+            padded_obs[:len(obs)] = obs
+            obs = padded_obs
+        elif len(obs) > self.observation_dim:
+            obs = obs[:self.observation_dim]
+        obs = obs.astype(np.float32, copy=False)
+        obs = np.nan_to_num(obs, nan=0.0, posinf=0.0, neginf=0.0)
+        obs = np.clip(obs, -1e3, 1e3)
+        if MasterModel.NORMALIZE_INPUTS:
+            obs = obs.astype(np.float32, copy=True)
+            for start in range(0, min(len(obs), self.observation_dim), 5):
+                obs[start:start + 2] = obs[start:start + 2] / MasterModel.POSITION_SCALE
+                obs[start + 2:start + 4] = obs[start + 2:start + 4] / MasterModel.SPEED_SCALE
+        obs = np.asarray(obs, dtype=np.float32)
+        obs_tensor = torch.tensor(obs, dtype=torch.float32).unsqueeze(0)
+        with torch.no_grad():
+            dist = self.model.policy.get_distribution(obs_tensor)
+            mu = dist.distribution.mean
+            sigma = dist.distribution.stddev
+            if self.is_frozen or MasterModel.DETERMINISTIC_PROTO:
+                eps = torch.zeros_like(mu)
+            else:
+                eps = torch.randn_like(mu)
+            z = torch.clamp(mu + sigma * eps, -1.0, 1.0)
+            z = torch.nan_to_num(z, nan=0.0, posinf=0.0, neginf=0.0)
+            log_prob_tensor = dist.log_prob(z)
+            value_tensor = self.model.policy.predict_values(obs_tensor)
+        return (z.reshape(-1).numpy().astype(np.float32), value_tensor, log_prob_tensor,
+                obs, eps.reshape(-1).numpy().astype(np.float32),
+                sigma.reshape(-1).numpy().astype(np.float32))
 
     def set_logger(self, logger):
         """Set logger for master network"""

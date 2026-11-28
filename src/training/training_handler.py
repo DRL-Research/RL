@@ -151,6 +151,13 @@ def training_loop(experiment, env, agent_model, master_model):
 
         for _ in range(experiment.EPISODES_PER_CYCLE):
             episode_counter += 1
+            if (stab.master_std_schedule is not None
+                    and (episode_counter - 1) % experiment.EPISODE_AMOUNT_FOR_TRAIN == 0):
+                # --master-std-schedule: one std per rollout batch (sampling and its update agree)
+                from src.training.stability import apply_master_std, scheduled_master_std
+                apply_master_std(master_model, scheduled_master_std(
+                    stab, episode_counter - 1,
+                    total_budget - experiment.EPISODE_AMOUNT_FOR_TRAIN + 1))
             print(
                 f"  Episode {episode_counter} / "
                 f"{experiment.EPISODES_PER_CYCLE * experiment.CYCLES}"

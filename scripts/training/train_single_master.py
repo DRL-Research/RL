@@ -106,11 +106,24 @@ def parse_args(argv=None):
                    help="Comma-separated episodes, e.g. 1800,3600: write ckpt_ep<k>/ "
                         "(trained_model_*.pth + config.json) evaluable with eval_job.py --run.")
     s.add_argument("--diag-log", action="store_true", help="Write per-update diagnostics to ppo_diag.csv.")
+    # ── v2 knobs (src/training/stability.py docstring). Defaults = legacy. ──
+    s.add_argument("--separate-clip", action="store_true",
+                   help="Clip the policy(+entropy)-loss gradient and the value-loss gradient "
+                        "separately, each to --max-grad-norm (Worker and Master).")
+    s.add_argument("--master-std-schedule", default="",
+                   help="START:END (std units, e.g. 1.0:0.05): Master std not learned, linear "
+                        "from START at episode 0 to END at the last episode (set per rollout batch).")
+    s.add_argument("--diff-z", action="store_true",
+                   help="Differentiable channel: Worker PPO loss back-propagates into the Master "
+                        "mean network through a reparameterised z (PPO path only).")
+    s.add_argument("--diff-z-master-pg", type=int, choices=(0, 1), default=1,
+                   help="With --diff-z: 0 drops the Master's own policy-gradient term "
+                        "(its value head is still trained).")
     return p.parse_args(argv)
 
 
 def stability_config(args):
-    from src.training.stability import StabilityConfig
+    from src.training.stability import StabilityConfig, parse_std_schedule
     return StabilityConfig(
         lr_schedule=args.lr_schedule, lr_floor=args.lr_floor, reward_scale=args.reward_scale,
         n_epochs=args.n_epochs, clip_range=args.clip_range, target_kl=args.target_kl,
@@ -118,6 +131,10 @@ def stability_config(args):
         save_at=tuple(int(x) for x in str(args.save_at).split(",") if x.strip()),
         worker_sample=args.worker_sample, fix_worker_logprob=args.fix_worker_logprob,
         diag=args.diag_log,
+        separate_clip=bool(args.separate_clip),
+        master_std_schedule=parse_std_schedule(args.master_std_schedule),
+        diff_z=bool(args.diff_z),
+        diff_z_master_pg=bool(args.diff_z_master_pg),
     )
 
 
@@ -190,6 +207,16 @@ def main(argv=None) -> None:
     )
     exp.PROTO_PLAN_OVERRIDE = None if args.proto_plan == "trained" else args.proto_plan
     stab = stability_config(args)
+    warnings = []
+    if stab.diff_z and exp.PROTO_PLAN_OVERRIDE is not None:
+        warnings.append(f"--diff-z ignored: --proto-plan {args.proto_plan} overrides z (no gradient path)")
+        stab.diff_z = False
+    if stab.diff_z and not stab.ppo_mode():
+        raise SystemExit("--diff-z requires the PPO update path (set --n-epochs/--batch-size/--target-kl)")
+    if stab.master_std_schedule is not None and args.master_log_std_init is not None:
+        raise SystemExit("--master-std-schedule and --master-log-std-init are mutually exclusive")
+    for w in warnings:
+        print(f"[warn] {w}")
     exp.STAB = stab
     exp.WORKER_SAMPLE_ACTIONS = bool(args.worker_sample)
     if args.master_log_std_init is not None:
@@ -212,6 +239,8 @@ def main(argv=None) -> None:
     resolved = {"args": vars(args), "git_sha": git_sha(), "env_id": exp.ENV_ID,
                 "hierarchy_mode": exp.HIERARCHY_MODE, "stability": stab.to_dict(),
                 "env_config": env_config}
+    if warnings:
+        resolved["warnings"] = warnings
     with open(os.path.join(out, "config.json"), "w") as f:
         json.dump(resolved, f, indent=2, default=str)
 

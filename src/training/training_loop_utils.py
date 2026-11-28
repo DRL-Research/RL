@@ -220,12 +220,51 @@ def _diag_base(who, policy, obs, returns, adv_raw, rollout_buffer) -> dict:
     return d
 
 
-def _train_agents_ppo_pooled(agent_model, last_agent_obs_list, ld, ent_coef, vf_coef, stab, diag_logger):
+def _separate_step_grads(policy, loss_pi, loss_vf, stab):
+    """--separate-clip for the legacy single-step paths: (pre-clip total, pi, vf) norms."""
+    from src.training.stability import separate_backward
+    params = [p for p in policy.parameters() if p.requires_grad]
+    return separate_backward(loss_pi, loss_vf, [params], stab.max_grad_norm)[0]
+
+
+def diffz_store(buf):
+    """Per-transition (master_in, eps, sigma) side store of a Worker buffer (--diff-z)."""
+    st = getattr(buf, "_diffz", None)
+    if st is None:
+        st = buf._diffz = []
+    return st
+
+
+def _diffz_context(master_model, bufs_used, n_rows, stab, obs_dim):
+    """Build a DiffZ for the pooled batch, or None (with a printed reason)."""
+    from src.training.stability import DiffZ
+    if master_model is None or getattr(master_model, "is_frozen", False):
+        return None
+    rows = []
+    for buf in bufs_used:
+        p = int(buf.buffer_size if buf.full else buf.pos)
+        st = diffz_store(buf)
+        if len(st) != p or any(r is None for r in st):
+            print(f"[diff-z] skipped: side store {len(st)} != buffer rows {p}")
+            return None
+        rows.extend(st)
+    if len(rows) != n_rows:
+        return None
+    s = torch.as_tensor(np.stack([r[0] for r in rows]), dtype=torch.float32)
+    eps = torch.as_tensor(np.stack([r[1] for r in rows]), dtype=torch.float32)
+    sig = torch.as_tensor(np.stack([r[2] for r in rows]), dtype=torch.float32)
+    d = eps.shape[1]
+    return DiffZ(master_model.model.policy, s, eps, sig, slice(obs_dim - d, obs_dim), stab.max_grad_norm)
+
+
+def _train_agents_ppo_pooled(agent_model, last_agent_obs_list, ld, ent_coef, vf_coef, stab, diag_logger,
+                             master_model=None):
     """PPO-clip over the union of all Worker buffers (each with its own GAE / bootstrap)."""
     from src.project_globals import rollout_buffers
     from src.training.stability import ppo_update
 
     parts = []
+    bufs_used = []
     obs_space = getattr(agent_model.policy, "observation_space", None)
     odim = int(obs_space.shape[0]) if obs_space is not None and hasattr(obs_space, "shape") else None
     for i, buf in enumerate(rollout_buffers):
@@ -238,6 +277,7 @@ def _train_agents_ppo_pooled(agent_model, last_agent_obs_list, ld, ent_coef, vf_
         _scale_buffer_rewards(buf, stab.reward_scale)
         _compute_returns_partial(buf, last_value, ld)
         parts.append(_flat_partial(buf))
+        bufs_used.append(buf)
     result = None
     if parts:
         obs, act, old_lp, adv, ret = (torch.cat([p[k] for p in parts]) for k in range(5))
@@ -245,12 +285,16 @@ def _train_agents_ppo_pooled(agent_model, last_agent_obs_list, ld, ent_coef, vf_
         if diag_logger is not None:
             diag = _diag_base("agent", agent_model.policy, obs, ret, adv, rollout_buffers[0])
             diag["n_samples"] = int(obs.shape[0])
+        diffz = (_diffz_context(master_model, bufs_used, int(obs.shape[0]), stab, int(obs.shape[1]))
+                 if stab.diff_z else None)
         result = ppo_update(agent_model.policy, obs, act, old_lp, adv, ret,
-                            ent_coef=ent_coef, vf_coef=vf_coef, stab=stab, diag=diag)
+                            ent_coef=ent_coef, vf_coef=vf_coef, stab=stab, diag=diag, diffz=diffz)
         if diag_logger is not None:
             diag_logger.add(diag)
     for buf in rollout_buffers:
         buf.reset()
+        if getattr(buf, "_diffz", None) is not None:
+            buf._diffz.clear()
     return result
 
 
@@ -366,7 +410,8 @@ def train_shared_master_on_buffer(
             obs, act, old_lp, adv, ret = _flat_partial(rollout_buffer)
             diag = _diag_base("master", policy, obs, ret, adv, rollout_buffer) if diag_logger else None
             r = ppo_update(policy, obs, act, old_lp, adv, ret, ent_coef=ent_coef, vf_coef=vf_coef,
-                           stab=stab, diag=diag)
+                           stab=stab, diag=diag,
+                           use_pg=not (stab.diff_z and not stab.diff_z_master_pg))
             if diag_logger:
                 diag_logger.add(diag)
             rollout_buffer.reset()
@@ -420,10 +465,14 @@ def train_shared_master_on_buffer(
             loss = policy_loss + vf_coef * value_loss + ent_coef * entropy_loss
             optimizer.zero_grad()
             if torch.isfinite(loss).all():
-                loss.backward()
-                if diag_logger is not None:
-                    gpi, gvf = head_grad_norms(policy)
-                gn = torch.nn.utils.clip_grad_norm_(policy.parameters(), stab.max_grad_norm)
+                if stab.separate_clip:
+                    gn, gpi, gvf = _separate_step_grads(policy, policy_loss + ent_coef * entropy_loss,
+                                                        vf_coef * value_loss, stab)
+                else:
+                    loss.backward()
+                    if diag_logger is not None:
+                        gpi, gvf = head_grad_norms(policy)
+                    gn = torch.nn.utils.clip_grad_norm_(policy.parameters(), stab.max_grad_norm)
                 optimizer.step()
                 policy_loss_val = policy_loss.item()
                 value_loss_val = value_loss.item()
@@ -456,6 +505,7 @@ def train_agents_with_bootstrap(
     vf_coef: float = 0.5,
     stab=None,
     diag_logger=None,
+    master_model=None,
 ):
     """Train each agent buffer using its own bootstrap observation."""
     from src.project_globals import rollout_buffers
@@ -465,7 +515,9 @@ def train_agents_with_bootstrap(
     ld = np.asarray(last_done if last_done is not None else np.array([1.0]), dtype=np.float32)
     if stab.ppo_mode():
         return _train_agents_ppo_pooled(agent_model, last_agent_obs_list, ld, ent_coef, vf_coef,
-                                        stab, diag_logger)
+                                        stab, diag_logger, master_model=master_model)
+    if stab.diff_z:
+        raise ValueError("--diff-z requires the PPO update path (--n-epochs/--batch-size/--target-kl)")
     agg_policy = agg_value = agg_total = []
     for i, current_rollout_buffer in enumerate(rollout_buffers):
         policy_loss_val = value_loss_val = total_loss_val = None
@@ -539,10 +591,14 @@ def train_agents_with_bootstrap(
                 loss = policy_loss + vf_coef * value_loss + ent_coef * entropy_loss
                 optimizer.zero_grad()
                 if torch.isfinite(loss).all():
-                    loss.backward()
-                    if diag_logger is not None:
-                        gpi, gvf = head_grad_norms(policy)
-                    gn = torch.nn.utils.clip_grad_norm_(policy.parameters(), stab.max_grad_norm)
+                    if stab.separate_clip:
+                        gn, gpi, gvf = _separate_step_grads(policy, policy_loss + ent_coef * entropy_loss,
+                                                            vf_coef * value_loss, stab)
+                    else:
+                        loss.backward()
+                        if diag_logger is not None:
+                            gpi, gvf = head_grad_norms(policy)
+                        gn = torch.nn.utils.clip_grad_norm_(policy.parameters(), stab.max_grad_norm)
                     optimizer.step()
                     policy_loss_val = policy_loss.item()
                     value_loss_val = value_loss.item()
@@ -840,7 +896,7 @@ def perform_training_phase(
     if (train_both or training_agent) and last_agent_obs_8d is not None:
         agent_losses = train_agents_with_bootstrap(
             agent_model, last_agent_obs_8d, last_done=ld, ent_coef=ent_coef, vf_coef=vf_coef,
-            stab=stab, diag_logger=diag_logger,
+            stab=stab, diag_logger=diag_logger, master_model=master_model,
         )
 
     try:
