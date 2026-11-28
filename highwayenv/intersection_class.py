@@ -15,6 +15,7 @@ from src.experiment.experiment_config import Experiment
 from src.experiment.scenarios import (
     base_complete_scenarios_6_cars,
     base_complete_scenarios_3_cars,
+    conflict_scenarios_3_cars,
     conflict_base_scenarios,
     EXCLUDED_SCENARIO_INDICES,
     HELD_OUT_SCENARIO_INDICES,
@@ -219,6 +220,9 @@ class IntersectionEnv(AbstractEnv):
         scenario_set = self.config.get("scenario_set", "6_cars")
         if scenario_set == "3_cars":
             base_complete_scenarios = base_complete_scenarios_3_cars
+        elif scenario_set == "3_cars_conflict":
+            # Layout "SC": conflict-requiring 3-car pool (scripts/build_conflict_pool.py).
+            base_complete_scenarios = conflict_scenarios_3_cars
         else:
             base_complete_scenarios = base_complete_scenarios_6_cars
 
@@ -249,7 +253,7 @@ class IntersectionEnv(AbstractEnv):
         # Build the active training pools
         # The exclusion / held-out / conflict index sets refer to the 6-car pool;
         # the 3-car (paper) pool keeps all 72 configs and has no conflict pool.
-        if scenario_set == "3_cars":
+        if scenario_set in ("3_cars", "3_cars_conflict"):
             all_conflict = []
             _training_excluded = frozenset()
         else:
@@ -286,7 +290,7 @@ class IntersectionEnv(AbstractEnv):
             else:
                 chosen_scenario = random.choice(custom_regular)
         elif use_held_out:
-            if scenario_set == "3_cars":
+            if scenario_set in ("3_cars", "3_cars_conflict"):
                 raise ValueError(
                     "use_held_out_scenarios indexes the 6-car pool; for the 3-car pool "
                     "pass split manifests via custom_regular_scenarios instead."

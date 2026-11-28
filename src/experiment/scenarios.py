@@ -419,6 +419,110 @@ base_complete_scenarios_3_cars = [
 ]
 
 
+# ── Layout "SC": conflict-requiring 3-car pool (scenario_set "3_cars_conflict") ──
+# Same structure as base_complete_scenarios_3_cars (3 controlled + 2 constant-speed
+# background cars, ×4 rotations in IntersectionEnv), but every template was
+# generated and filtered by scripts/build_conflict_pool.py so that always-go
+# crashes, always-yield fails, and at least 3 open-loop delay plans (vehicle i
+# yields k_i in {0,1,2,3,4,6} steps, then goes) succeed. Per-template statistics
+# (successful plans, best plan, team time) are in eval_manifests/SC/pool_build.json.
+# Background cars drive straight through (kinematic Vehicle, route unused), so
+# their destination is written as the straight-through exit.
+# DO NOT EDIT BY HAND: regenerate with the script (scenario ids depend on order).
+conflict_scenarios_3_cars = [
+    # SC:00  LLL (LLL)  cc_conflict=True  delay plans solving it (r0/r1): 92/216 best (1, 0, 0) T=8 / 92/216 best (1, 0, 0) T=8
+    {
+        "agents": [(('o2', 'ir2', 0), 'o1', -5), (('o1', 'ir1', 0), 'o0', -15), (('o2', 'ir2', 0), 'o1', -35)],
+        "static": [(('o2', 'ir2', 0), 'o0', -60), (('o1', 'ir1', 0), 'o3', -50)],
+    },
+    # SC:01  LLL (LLL)  cc_conflict=True  delay plans solving it (r0/r1): 35/216 best (1, 0, 0) T=7 / 28/216 best (1, 0, 0) T=7
+    {
+        "agents": [(('o0', 'ir0', 0), 'o3', -20), (('o2', 'ir2', 0), 'o1', -25), (('o1', 'ir1', 0), 'o0', -5)],
+        "static": [(('o3', 'ir3', 0), 'o1', -30), (('o1', 'ir1', 0), 'o3', -20)],
+    },
+    # SC:02  LLR (LLR)  cc_conflict=True  delay plans solving it (r0/r1): 42/216 best (0, 1, 0) T=7 / 36/216 best (0, 1, 0) T=7
+    {
+        "agents": [(('o2', 'ir2', 0), 'o1', -15), (('o3', 'ir3', 0), 'o2', -10), (('o2', 'ir2', 0), 'o3', -30)],
+        "static": [(('o0', 'ir0', 0), 'o2', -20), (('o3', 'ir3', 0), 'o1', -30)],
+    },
+    # SC:03  LRL (LLR)  cc_conflict=True  delay plans solving it (r0/r1): 44/216 best (1, 0, 0) T=7 / 36/216 best (1, 0, 0) T=7
+    {
+        "agents": [(('o3', 'ir3', 0), 'o2', 0), (('o2', 'ir2', 0), 'o3', -20), (('o0', 'ir0', 0), 'o3', 0)],
+        "static": [(('o0', 'ir0', 0), 'o2', -20), (('o2', 'ir2', 0), 'o0', -40)],
+    },
+    # SC:04  SLL (LLS)  cc_conflict=True  delay plans solving it (r0/r1): 51/216 best (0, 0, 1) T=7 / 66/216 best (0, 0, 1) T=7
+    {
+        "agents": [(('o3', 'ir3', 0), 'o1', -30), (('o3', 'ir3', 0), 'o2', 0), (('o2', 'ir2', 0), 'o1', -15)],
+        "static": [(('o0', 'ir0', 0), 'o2', -50), (('o2', 'ir2', 0), 'o0', -30)],
+    },
+    # SC:05  SLL (LLS)  cc_conflict=True  delay plans solving it (r0/r1): 48/216 best (0, 1, 0) T=7 / 48/216 best (0, 1, 0) T=7
+    {
+        "agents": [(('o2', 'ir2', 0), 'o0', -30), (('o3', 'ir3', 0), 'o2', -15), (('o1', 'ir1', 0), 'o0', -5)],
+        "static": [(('o3', 'ir3', 0), 'o1', -40), (('o2', 'ir2', 0), 'o0', -50)],
+    },
+    # SC:06  RRL (LRR)  cc_conflict=True  delay plans solving it (r0/r1): 36/216 best (0, 0, 1) T=8 / 30/216 best (0, 0, 1) T=8
+    {
+        "agents": [(('o0', 'ir0', 0), 'o1', -10), (('o2', 'ir2', 0), 'o3', -35), (('o3', 'ir3', 0), 'o2', -35)],
+        "static": [(('o1', 'ir1', 0), 'o3', -30), (('o0', 'ir0', 0), 'o2', -30)],
+    },
+    # SC:07  RLR (LRR)  cc_conflict=True  delay plans solving it (r0/r1): 50/216 best (0, 1, 0) T=7 / 50/216 best (0, 1, 0) T=7
+    {
+        "agents": [(('o3', 'ir3', 0), 'o0', -40), (('o2', 'ir2', 0), 'o1', -10), (('o1', 'ir1', 0), 'o2', -25)],
+        "static": [(('o2', 'ir2', 0), 'o0', -60), (('o1', 'ir1', 0), 'o3', -40)],
+    },
+    # SC:08  RSL (LRS)  cc_conflict=True  delay plans solving it (r0/r1): 54/216 best (0, 0, 1) T=7 / 45/216 best (0, 0, 1) T=7
+    {
+        "agents": [(('o1', 'ir1', 0), 'o2', -35), (('o0', 'ir0', 0), 'o2', -25), (('o2', 'ir2', 0), 'o1', -10)],
+        "static": [(('o2', 'ir2', 0), 'o0', -40), (('o1', 'ir1', 0), 'o3', -50)],
+    },
+    # SC:09  LRS (LRS)  cc_conflict=True  delay plans solving it (r0/r1): 34/216 best (0, 1, 0) T=8 / 29/216 best (0, 1, 0) T=8
+    {
+        "agents": [(('o1', 'ir1', 0), 'o0', 0), (('o0', 'ir0', 0), 'o1', -20), (('o1', 'ir1', 0), 'o3', -35)],
+        "static": [(('o3', 'ir3', 0), 'o1', -20), (('o1', 'ir1', 0), 'o3', -50)],
+    },
+    # SC:10  LSS (LSS)  cc_conflict=True  delay plans solving it (r0/r1): 36/216 best (1, 0, 0) T=7 / 36/216 best (1, 0, 0) T=7
+    {
+        "agents": [(('o2', 'ir2', 0), 'o1', -15), (('o0', 'ir0', 0), 'o2', -5), (('o1', 'ir1', 0), 'o3', -30)],
+        "static": [(('o0', 'ir0', 0), 'o2', -20), (('o2', 'ir2', 0), 'o0', -40)],
+    },
+    # SC:11  SSL (LSS)  cc_conflict=True  delay plans solving it (r0/r1): 53/216 best (0, 0, 1) T=7 / 44/216 best (0, 0, 1) T=7
+    {
+        "agents": [(('o2', 'ir2', 0), 'o0', -40), (('o2', 'ir2', 0), 'o0', 0), (('o3', 'ir3', 0), 'o2', -20)],
+        "static": [(('o0', 'ir0', 0), 'o2', -50), (('o3', 'ir3', 0), 'o1', -40)],
+    },
+    # SC:12  RRR (RRR)  cc_conflict=True  delay plans solving it (r0/r1): 88/216 best (1, 0, 0) T=8 / 87/216 best (1, 0, 0) T=8
+    {
+        "agents": [(('o3', 'ir3', 0), 'o0', -5), (('o0', 'ir0', 0), 'o1', -5), (('o3', 'ir3', 0), 'o0', -35)],
+        "static": [(('o3', 'ir3', 0), 'o1', -60), (('o1', 'ir1', 0), 'o3', -30)],
+    },
+    # SC:13  RRR (RRR)  cc_conflict=False  delay plans solving it (r0/r1): 36/216 best (0, 0, 1) T=9 / 29/216 best (0, 0, 1) T=9
+    {
+        "agents": [(('o3', 'ir3', 0), 'o0', -35), (('o0', 'ir0', 0), 'o1', -30), (('o2', 'ir2', 0), 'o3', -25)],
+        "static": [(('o1', 'ir1', 0), 'o3', -30), (('o2', 'ir2', 0), 'o0', -10)],
+    },
+    # SC:14  SRR (RRS)  cc_conflict=True  delay plans solving it (r0/r1): 30/216 best (0, 0, 1) T=7 / 40/216 best (0, 0, 1) T=7
+    {
+        "agents": [(('o1', 'ir1', 0), 'o3', 0), (('o3', 'ir3', 0), 'o0', -30), (('o0', 'ir0', 0), 'o1', -10)],
+        "static": [(('o3', 'ir3', 0), 'o1', -60), (('o0', 'ir0', 0), 'o2', -30)],
+    },
+    # SC:15  RRS (RRS)  cc_conflict=True  delay plans solving it (r0/r1): 31/216 best (0, 0, 1) T=7 / 49/216 best (0, 0, 1) T=7
+    {
+        "agents": [(('o3', 'ir3', 0), 'o0', -35), (('o0', 'ir0', 0), 'o1', -15), (('o1', 'ir1', 0), 'o3', -5)],
+        "static": [(('o2', 'ir2', 0), 'o0', -60), (('o0', 'ir0', 0), 'o2', -30)],
+    },
+    # SC:16  SSR (RSS)  cc_conflict=True  delay plans solving it (r0/r1): 45/216 best (0, 0, 1) T=7 / 46/216 best (0, 0, 1) T=7
+    {
+        "agents": [(('o3', 'ir3', 0), 'o1', 0), (('o0', 'ir0', 0), 'o2', -25), (('o2', 'ir2', 0), 'o3', -10)],
+        "static": [(('o0', 'ir0', 0), 'o2', -60), (('o0', 'ir0', 0), 'o2', -40)],
+    },
+    # SC:17  SSS (SSS)  cc_conflict=False  delay plans solving it (r0/r1): 55/216 best (0, 4, 0) T=13 / 42/216 best (1, 0, 0) T=13
+    {
+        "agents": [(('o0', 'ir0', 0), 'o2', -35), (('o3', 'ir3', 0), 'o1', -25), (('o2', 'ir2', 0), 'o0', -25)],
+        "static": [(('o0', 'ir0', 0), 'o2', -10), (('o3', 'ir3', 0), 'o1', -10)],
+    },
+]
+
+
 
 
 base_complete_scenarios_2_cars = [

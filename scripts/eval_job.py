@@ -52,6 +52,7 @@ from highwayenv.utils import patch_intersection_env, register_intersection_env
 from src import project_globals
 from src.experiment import scenarios_config as sc
 from src.experiment.experiment_config import Experiment
+from src.experiment.scenario_registry import scenario_set_for_layout
 from src.model.model_handler import load_models
 from src.training.episode_utils import _unwrap_driver, process_episode
 from src.training.general_utils import initialize_models
@@ -231,6 +232,7 @@ def run_baseline(args, cfg: dict, run_dir: str, out: str) -> dict:
         random.seed(seed)
         np.random.seed(seed)
         torch.manual_seed(seed)
+        inner.config["scenario_set"] = scenario_set_for_layout(m.layout)  # S -> 3_cars, SC -> 3_cars_conflict
         inner.config["force_scenario_index"] = int(m.scenario_index)
         probe = EpisodeProbe(N_CTRL)
         t0 = time.time()
@@ -305,6 +307,7 @@ def run(args) -> dict:
         random.seed(seed)
         np.random.seed(seed)
         torch.manual_seed(seed)
+        inner.config["scenario_set"] = scenario_set_for_layout(m.layout)  # S -> 3_cars, SC -> 3_cars_conflict
         inner.config["force_scenario_index"] = int(m.scenario_index)
         probe = EpisodeProbe(int(exp.CARS_AMOUNT))
         t0 = time.time()

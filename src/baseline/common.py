@@ -40,9 +40,9 @@ def env_config_from_args(a: dict, train_manifest: str = "") -> dict:
         starvation_reward=a.get("starvation_reward", -5), high_speed_reward=a.get("high_speed_reward", 5),
     )
     if train_manifest:
-        import pandas as pd
-        pool = pd.read_csv(train_manifest)["scenario_index"].astype(int).tolist()
-        cfg["scenario_index_pool"] = sorted(set(pool))
+        # Sets scenario_index_pool AND the manifest layout's scenario_set (S / SC).
+        from src.experiment.scenario_registry import apply_train_manifest
+        apply_train_manifest(cfg, train_manifest)
     return cfg
 
 

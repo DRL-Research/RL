@@ -84,7 +84,15 @@ def main(argv=None) -> int:
                  "--out", out, "--seed", str(a.seed), "--episodes", str(a.episodes)]
     if a.train_split:
         train_cmd += ["--train-manifest", os.path.join(man_dir, f"{a.train_split}_train.csv")]
+    elif a.layout != "S":
+        # The trainers' default pool is layout S; any other layout trains on all its configs.
+        train_cmd += ["--train-manifest", os.path.join(man_dir, "configs.csv")]
     train_cmd += extra
+    if a.layout != "S" and trainer == "maps" and "apply_train_manifest" not in open(train_cmd[1]).read():
+        # Without it the trainer would sample the manifest's indices from the S pool.
+        print(f"[error] {script} does not apply the manifest's scenario_set (layout {a.layout}); "
+              "use src.experiment.scenario_registry.apply_train_manifest there")
+        return 2
     evals = [(split, arm) for split in a.eval.split(",") if split for arm in a.eval_arms.split(",") if arm]
     if trainer == "baseline":
         evals = [(split, arm) for split, arm in evals if arm == "trained"]  # no z channel to intervene on

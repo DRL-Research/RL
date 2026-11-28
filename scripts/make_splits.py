@@ -6,12 +6,13 @@ protocol version (re-running with the same --seed reproduces them bit-for-bit).
 
   python scripts/make_splits.py --seed 20261127 --out eval_manifests
 
-Splits written per layout (only "S" is ported so far):
+Splits written per layout ("S", and "SC" = conflict pool; --layouts S,SC):
   id         80/20 config-level, stratified by turn combination. Rotations of one
              base may sit on both sides → this is the IN-DISTRIBUTION split.
   lobo_f{k}  leave-bases-out: 6 folds of 3 base templates each; all 4 rotations
              of a base stay together, so test templates are never seen in training.
-  loto_f{k}  leave-turn-combination-out, 4 folds of whole turn classes.
+  loto_f{k}  leave-turn-combination-out, 4 folds of whole turn classes
+             (S: hand-chosen LOTO_FOLDS_S; other layouts: greedy size-balanced).
   loro_r{r}  leave-one-rotation-out.
 For every split: <split>_train.csv (configs to sample during training) and
 eval_<split>.csv (test configs × reps with paired env seeds).
@@ -38,6 +39,21 @@ from src.experiment.scenario_registry import list_configs
 # Turn-class folds for S, chosen to balance size (configs): 32 / 16 / 12 / 12.
 LOTO_FOLDS_S = [["SSS"], ["RRR"], ["LRS", "RSS"], ["LLL", "LLR", "LRR"]]
 N_LOBO_FOLDS = 6
+N_LOTO_FOLDS = 4
+
+
+def _balanced_loto_folds(cfgs, n_folds: int = N_LOTO_FOLDS) -> list:
+    """Whole turn classes into n_folds folds, greedily balanced by #configs
+    (largest class first into the currently smallest fold; ties by name)."""
+    sizes = defaultdict(int)
+    for c in cfgs:
+        sizes[c.turn_combo] += 1
+    folds, load = [[] for _ in range(n_folds)], [0] * n_folds
+    for combo in sorted(sizes, key=lambda k: (-sizes[k], k)):
+        f = min(range(n_folds), key=lambda i: (load[i], i))
+        folds[f].append(combo)
+        load[f] += sizes[combo]
+    return [sorted(f) for f in folds if f]
 
 
 def _write(df: pd.DataFrame, path: str) -> str:
@@ -86,8 +102,9 @@ def make_layout(layout: str, seed: int, reps: int, out_dir: str) -> dict:
         train = [c for c in cfgs if c.base_idx not in fold]
         splits[f"lobo_f{k}"] = (train, test)
 
-    if layout == "S":
-        for k, classes in enumerate(LOTO_FOLDS_S):
+    if True:  # (was S-only; S keeps its hand-chosen folds, other layouts get balanced ones)
+        loto = LOTO_FOLDS_S if layout == "S" else _balanced_loto_folds(cfgs)
+        for k, classes in enumerate(loto):
             test = [c for c in cfgs if c.turn_combo in classes]
             train = [c for c in cfgs if c.turn_combo not in classes]
             splits[f"loto_f{k}"] = (train, test)

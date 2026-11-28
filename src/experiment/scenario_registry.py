@@ -7,8 +7,15 @@ depend on list position, plus the index the env accepts as
 job (scripts/eval_job.py) only ever refer to configs through this registry.
 
 Layouts covered so far: ``S`` (single intersection, 3 controlled + 2
-background, 18 base × 4 rotations = 72). Roundabout / double intersection are
-TODO (their env classes still use the 6-car pools).
+background, 18 base × 4 rotations = 72) and ``SC`` (same env / structure, the
+conflict-requiring pool ``conflict_scenarios_3_cars`` built by
+scripts/build_conflict_pool.py, env ``scenario_set="3_cars_conflict"``).
+Roundabout / double intersection are TODO (their env classes still use the
+6-car pools).
+
+A layout's configs only exist in the env under its ``scenario_set``: an env
+config must carry ``scenario_set_for_layout(layout)`` (eval_job.py sets it per
+manifest row; trainers use ``apply_train_manifest``).
 """
 
 from __future__ import annotations
@@ -17,10 +24,22 @@ import zlib
 from dataclasses import dataclass, asdict
 from typing import List
 
-from src.experiment.scenarios import base_complete_scenarios_3_cars
+from src.experiment.scenarios import base_complete_scenarios_3_cars, conflict_scenarios_3_cars
 
 ROTATIONS = 4
 TURN_CODE = {"left": "L", "straight": "S", "right": "R", "same_arm": "U"}
+
+# layout -> (env scenario_set, base template list)
+LAYOUTS = {
+    "S": ("3_cars", base_complete_scenarios_3_cars),
+    "SC": ("3_cars_conflict", conflict_scenarios_3_cars),
+}
+
+
+def scenario_set_for_layout(layout: str) -> str:
+    if layout not in LAYOUTS:
+        raise NotImplementedError(f"layout {layout!r} not ported to the 3-car protocol yet")
+    return LAYOUTS[layout][0]
 
 
 def turn_label(start_lane: tuple, destination: str) -> str:
@@ -57,16 +76,15 @@ class ScenarioConfig:
 
 
 def list_configs(layout: str = "S") -> List[ScenarioConfig]:
-    if layout != "S":
-        raise NotImplementedError(f"layout {layout!r} not ported to the 3-car protocol yet")
+    scenario_set_for_layout(layout)  # raises for unknown layouts
     out = []
-    for b, base in enumerate(base_complete_scenarios_3_cars):
+    for b, base in enumerate(LAYOUTS[layout][1]):
         # Turn labels are rotation invariant, so compute them on the base scenario.
         turns = "".join(TURN_CODE[turn_label(lane, dest)] for lane, dest, _ in base["agents"])
         offsets = "|".join(str(off) for _, _, off in base["agents"])
         for r in range(ROTATIONS):
             out.append(ScenarioConfig(
-                layout="S",
+                layout=layout,
                 # IntersectionEnv builds all_scenarios as [base, rot1, rot2, rot3] per base.
                 scenario_index=b * ROTATIONS + r,
                 base_idx=b,
@@ -82,3 +100,22 @@ def list_configs(layout: str = "S") -> List[ScenarioConfig]:
 
 def by_id(layout: str = "S") -> dict:
     return {c.scenario_id: c for c in list_configs(layout)}
+
+
+def manifest_layout(manifest_path: str) -> str:
+    """The single layout a manifest (train or eval csv) refers to."""
+    import pandas as pd
+    layouts = sorted(set(pd.read_csv(manifest_path)["layout"].astype(str)))
+    if len(layouts) != 1:
+        raise ValueError(f"{manifest_path}: expected one layout, got {layouts}")
+    return layouts[0]
+
+
+def apply_train_manifest(env_config: dict, manifest_path: str) -> dict:
+    """Restrict an env config to a manifest's configs: sets ``scenario_index_pool``
+    and the layout's ``scenario_set`` (indices are only meaningful within it)."""
+    import pandas as pd
+    pool = pd.read_csv(manifest_path)["scenario_index"].astype(int).tolist()
+    env_config["scenario_index_pool"] = sorted(set(pool))
+    env_config["scenario_set"] = scenario_set_for_layout(manifest_layout(manifest_path))
+    return env_config
