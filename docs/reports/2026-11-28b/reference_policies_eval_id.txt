@@ -1,0 +1,18 @@
+Successfully patched MultiAgentIntersectionEnv._agent_rewards method
+Adding missing reward_speed_range parameter to environment config
+Successfully patched MultiAgentIntersectionEnv._agent_rewards method
+Adding missing reward_speed_range parameter to environment config
+Successfully patched MultiAgentIntersectionEnv._agent_rewards method
+Adding missing reward_speed_range parameter to environment config
+Successfully patched MultiAgentIntersectionEnv._agent_rewards method
+Adding missing reward_speed_range parameter to environment config
+Successfully patched MultiAgentIntersectionEnv._agent_rewards method
+Adding missing reward_speed_range parameter to environment config
+random success per rep: [0.333, 0.444, 0.389, 0.333, 0.333] (sd 0.050)
+               n  success  collision  timeout  team_time
+policy                                                  
+always_go     18    0.000      1.000      0.0        NaN
+always_yield  18    0.000      1.000      0.0        NaN
+idm           18    0.722      0.278      0.0      8.077
+oracle_plan   18    1.000      0.000      0.0      7.556
+random        90    0.367      0.633      0.0     14.000

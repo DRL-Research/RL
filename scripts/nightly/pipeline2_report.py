@@ -85,7 +85,7 @@ def main():
         if not rows:
             continue
         L += [f"## F: final comparison, {title}", "",
-              "Seeds 0-15 (IDM is deterministic: 1 run). CI = 95% percentile bootstrap over seeds.", "",
+              "Training seeds as listed in column n (IDM is deterministic: 1 run). CI = 95% percentile bootstrap over seeds.", "",
               "| method | n | SR | 95% CI | std | seeds < 0.5 | min | max |", "|---|---:|---:|---|---:|---:|---:|---:|"]
         for a, n, m, lo, hi, s, k, mn, mx in rows:
             L.append(f"| {a} | {n} | {m:.3f} | [{lo:.3f}, {hi:.3f}] | {s:.3f} | {k} | {mn:.2f} | {mx:.2f} |")
