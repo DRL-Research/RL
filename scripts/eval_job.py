@@ -12,6 +12,19 @@ row of an eval manifest, and writes one row per episode:
   python scripts/eval_job.py --run runs/maps_s1 --manifest eval_manifests/S/eval_all.csv \\
       --out runs/maps_s1/eval_all [--proto-plan zero]
 
+Baselines (src/baseline/, trained by scripts/training/train_baseline.py) are
+detected from ``method`` in the run's config.json and evaluated with the same
+manifest loop, seeds, EpisodeProbe and output files (greedy policy):
+
+  python scripts/eval_job.py --run runs/mappo_s0 --manifest eval_manifests/S/eval_all.csv --out runs/mappo_s0/eval_all
+  python scripts/eval_job.py --method idm --run runs/idm --manifest ... --out runs/idm/eval_all   # eval-only rule
+
+--proto-plan defaults to ``auto`` = the channel the run was TRAINED with
+(config.json args.proto_plan: trained / zero / random); an explicit value
+overrides it. (Before this fix the default was ``trained``, so runs trained with
+--proto-plan zero/random were evaluated with the Master's z.) The ``arm`` column
+and eval.csv ``proto_plan`` record the resolved channel.
+
 The paired design comes from the manifest: every method and training seed sees
 the same (scenario_id, rep, env_seed) rows.
 """
@@ -101,6 +114,138 @@ def build_experiment(cfg: dict) -> tuple[Experiment, dict]:
     return exp, env_config
 
 
+def episode_row(args, cfg, m, k, seed, method, arm, n, info, steps, reward, crashed, probe, t_max, t0, sha,
+                eval_sha) -> dict:
+    """One episodes.csv row (shared by MAPS and the baselines; column order is part of the hash)."""
+    success = int(info["arrived"] == n)
+    collision = int(bool(crashed))
+    arr = [s if s is not None else t_max for s in probe.arrival_step]
+    return {
+        "eval_flag": 1, "method": method, "arm": arm, "layout": m.layout,
+        "split": os.path.basename(args.manifest).replace("eval_", "").replace(".csv", ""),
+        "train_seed": cfg["args"]["seed"], "episode_idx": k, "scenario_id": m.scenario_id,
+        "scenario_index": int(m.scenario_index), "turn_combo": m.turn_combo, "rep": int(m.rep),
+        "env_seed": seed, "success": success, "collision": collision,
+        "timeout": int(not success and not collision), "n_controlled": n,
+        "n_background": int(info["static_placed"]), "n_background_observed": int(info["n_background_observed"]),
+        "steps": int(steps), "episode_reward": float(reward),
+        "per_vehicle_arrival_step": json.dumps(probe.arrival_step),
+        # censored at T_max for vehicles that never arrived (crash or timeout)
+        "censored_travel_time": float(np.mean(arr)),
+        "time_all_arrived": float(max(arr)) if success else float(t_max),
+        "worst_vehicle_delay": float(max(arr)),
+        "min_gap": probe.min_gap if np.isfinite(probe.min_gap) else None,
+        "min_ttc": probe.min_ttc if np.isfinite(probe.min_ttc) else None,
+        "collision_pair_type": probe.collision_pair, "collision_step": probe.crash_step,
+        # baselines have no channel: z_trace holds empty vectors -> None
+        "z_mean_abs": float(np.mean(np.abs(probe.z_trace))) if probe.z_trace and np.size(probe.z_trace) else None,
+        "obs_noise_pos": args.obs_noise_pos, "obs_noise_vel": args.obs_noise_vel,
+        "z_latency": args.z_latency, "z_loss_p": args.z_loss_p,
+        "z_packets_lost": int(info.get("z_packets_lost", 0)),
+        "wallclock_s": round(time.time() - t0, 3), "train_git_sha": sha, "eval_git_sha": eval_sha,
+    }
+
+
+def finalize(rows, out, args, run_dir, proto_plan, reps) -> dict:
+    df = pd.DataFrame(rows)
+    ep_path = os.path.join(out, "episodes.csv")
+    df.to_csv(ep_path, index=False)
+    # Determinism fingerprint: everything except wall-clock timing.
+    digest = hashlib.sha256(
+        df.drop(columns=["wallclock_s"]).to_csv(index=False).encode()
+    ).hexdigest()
+    summary = {
+        "run": run_dir, "manifest": os.path.abspath(args.manifest), "proto_plan": proto_plan, "reps": reps, "master_sampled": bool(args.master_sampled),
+        "obs_noise_pos": args.obs_noise_pos, "obs_noise_vel": args.obs_noise_vel,
+        "z_latency": args.z_latency, "z_loss_p": args.z_loss_p,
+        "n_episodes": len(df), "success_rate": float(df.success.mean()),
+        "collision_rate": float(df.collision.mean()), "timeout_rate": float(df.timeout.mean()),
+        "censored_travel_time": float(df.censored_travel_time.mean()),
+        "joint_solved_travel_time": float(df.loc[df.success == 1, "time_all_arrived"].mean())
+        if df.success.any() else None,
+        "episodes_sha256": digest,
+    }
+    pd.DataFrame([summary]).to_csv(os.path.join(out, "eval.csv"), index=False)
+    with open(os.path.join(out, "DONE"), "w") as f:
+        f.write(digest + "\n")
+    print(json.dumps(summary))
+    return summary
+
+
+def load_run_config(run_dir: str, method: str = "") -> dict:
+    """config.json of a run; for an eval-only rule (--method idm) a minimal one is created."""
+    path = os.path.join(run_dir, "config.json")
+    if not os.path.exists(path):
+        if method != "idm":
+            raise SystemExit(f"{path} not found")
+        os.makedirs(run_dir, exist_ok=True)
+        cfg = {"method": "idm", "args": {"seed": 0, "method": "idm"}, "hierarchy_mode": "baseline",
+               "env_id": "RELintersection-v0"}
+        with open(path, "w") as f:
+            json.dump(cfg, f, indent=2)
+    cfg = json.load(open(path))
+    if method:
+        if cfg.get("method", "maps") != method:
+            raise SystemExit(f"--method {method} but {path} says {cfg.get('method', 'maps')}")
+    return cfg
+
+
+def resolve_proto_plan(requested: str, cfg: dict) -> str:
+    """auto -> the channel the run was trained with (older runs without the key: trained)."""
+    if requested != "auto":
+        return requested
+    return cfg.get("args", {}).get("proto_plan", "trained") or "trained"
+
+
+def _git_head() -> str:
+    try:
+        return subprocess.check_output(["git", "-C", _REPO, "rev-parse", "HEAD"], text=True).strip()
+    except Exception:
+        return "unknown"
+
+
+def run_baseline(args, cfg: dict, run_dir: str, out: str) -> dict:
+    """Same manifest loop / seeds / probe / outputs as MAPS, with a baseline's greedy policy."""
+    from src.baseline.common import N_CTRL, BaselineEnv, env_config_from_args, load_policy, run_episode
+
+    method = cfg["method"]
+    if args.proto_plan not in ("auto", "trained") or args.master_sampled or args.z_latency or args.z_loss_p:
+        raise SystemExit(f"{method}: proto-plan / z-channel interventions do not apply to baselines")
+    torch.set_num_threads(1)
+    a = cfg.get("args", {})
+    env = BaselineEnv(env_config_from_args(a), sees_background=not a.get("hide_background", False))
+    torch.manual_seed(0)
+    policy = load_policy(run_dir, cfg)
+    inner = env.inner
+    manifest = pd.read_csv(args.manifest)
+    stochastic = args.obs_noise_pos > 0 or args.obs_noise_vel > 0
+    reps = args.reps if args.reps else (5 if stochastic else 1)
+    manifest = manifest[manifest["rep"] < reps].reset_index(drop=True)
+    if args.limit:
+        manifest = manifest.head(args.limit)
+    sha, eval_sha = cfg.get("git_sha", "unknown"), _git_head()
+    t_max = int(env.config.get("duration", 50))
+    rows = []
+    for k, m in enumerate(manifest.itertuples(index=False)):
+        seed = int(m.env_seed)
+        random.seed(seed)
+        np.random.seed(seed)
+        torch.manual_seed(seed)
+        inner.config["force_scenario_index"] = int(m.scenario_index)
+        probe = EpisodeProbe(N_CTRL)
+        t0 = time.time()
+        reward, _, steps, crashed, _, _, info = run_episode(
+            env, policy, team_mode=a.get("team_reward", "return_min"),
+            softmin_beta=a.get("softmin_beta", 0.05), cvar_alpha=a.get("cvar_alpha", 0.34),
+            obs_noise_pos=args.obs_noise_pos, obs_noise_vel=args.obs_noise_vel, on_step=probe)
+        if info["scenario_index"] != int(m.scenario_index):
+            raise RuntimeError(f"env played {info['scenario_index']}, manifest asked {m.scenario_index}")
+        rows.append(episode_row(args, cfg, m, k, seed, method, "trained", N_CTRL, info, steps, reward, crashed,
+                                probe, t_max, t0, sha, eval_sha))
+    env.close()
+    return finalize(rows, out, args, run_dir, "na", reps)
+
+
 def run(args) -> dict:
     out = os.path.abspath(args.out)
     if os.path.exists(os.path.join(out, "DONE")) and not args.force:
@@ -108,19 +253,23 @@ def run(args) -> dict:
         return {}
     os.makedirs(out, exist_ok=True)
     run_dir = os.path.abspath(args.run)
-    cfg = json.load(open(os.path.join(run_dir, "config.json")))
+    cfg = load_run_config(run_dir, args.method)
+    method = cfg.get("method", "maps")
+    if method != "maps":
+        return run_baseline(args, cfg, run_dir, out)
     if cfg.get("hierarchy_mode") != "single":
         raise SystemExit("eval_job.py currently supports single-Master runs only")
+    proto_plan = resolve_proto_plan(args.proto_plan, cfg)
 
     patch_intersection_env()
     register_intersection_env()
     project_globals.reset_globals()
     exp, env_config = build_experiment(cfg)
     exp.EXPERIMENT_PATH = out
-    exp.PROTO_PLAN_OVERRIDE = None if args.proto_plan == "trained" else args.proto_plan
+    exp.PROTO_PLAN_OVERRIDE = None if proto_plan == "trained" else proto_plan
     exp.OBS_NOISE_POS, exp.OBS_NOISE_VEL = args.obs_noise_pos, args.obs_noise_vel
     exp.Z_LATENCY, exp.Z_LOSS_P = args.z_latency, args.z_loss_p
-    stochastic = (args.proto_plan == "random" or args.master_sampled or args.obs_noise_pos > 0 or args.obs_noise_vel > 0
+    stochastic = (proto_plan == "random" or args.master_sampled or args.obs_noise_pos > 0 or args.obs_noise_vel > 0
                   or args.z_loss_p > 0)
 
     torch.manual_seed(0)
@@ -166,56 +315,9 @@ def run(args) -> dict:
         )
         if info["scenario_index"] != int(m.scenario_index):
             raise RuntimeError(f"env played {info['scenario_index']}, manifest asked {m.scenario_index}")
-        n = int(exp.CARS_AMOUNT)
-        success = int(info["arrived"] == n)
-        collision = int(bool(crashed))
-        arr = [s if s is not None else t_max for s in probe.arrival_step]
-        rows.append({
-            "eval_flag": 1, "method": "maps", "arm": args.proto_plan, "layout": m.layout,
-            "split": os.path.basename(args.manifest).replace("eval_", "").replace(".csv", ""),
-            "train_seed": cfg["args"]["seed"], "episode_idx": k, "scenario_id": m.scenario_id,
-            "scenario_index": int(m.scenario_index), "turn_combo": m.turn_combo, "rep": int(m.rep),
-            "env_seed": seed, "success": success, "collision": collision,
-            "timeout": int(not success and not collision), "n_controlled": n,
-            "n_background": int(info["static_placed"]), "n_background_observed": int(info["n_background_observed"]),
-            "steps": int(steps), "episode_reward": float(reward),
-            "per_vehicle_arrival_step": json.dumps(probe.arrival_step),
-            # censored at T_max for vehicles that never arrived (crash or timeout)
-            "censored_travel_time": float(np.mean(arr)),
-            "time_all_arrived": float(max(arr)) if success else float(t_max),
-            "worst_vehicle_delay": float(max(arr)),
-            "min_gap": probe.min_gap if np.isfinite(probe.min_gap) else None,
-            "min_ttc": probe.min_ttc if np.isfinite(probe.min_ttc) else None,
-            "collision_pair_type": probe.collision_pair, "collision_step": probe.crash_step,
-            "z_mean_abs": float(np.mean(np.abs(probe.z_trace))) if probe.z_trace else None,
-            "obs_noise_pos": args.obs_noise_pos, "obs_noise_vel": args.obs_noise_vel,
-            "z_latency": args.z_latency, "z_loss_p": args.z_loss_p,
-            "z_packets_lost": int(info.get("z_packets_lost", 0)),
-            "wallclock_s": round(time.time() - t0, 3), "train_git_sha": sha, "eval_git_sha": eval_sha,
-        })
-    df = pd.DataFrame(rows)
-    ep_path = os.path.join(out, "episodes.csv")
-    df.to_csv(ep_path, index=False)
-    # Determinism fingerprint: everything except wall-clock timing.
-    digest = hashlib.sha256(
-        df.drop(columns=["wallclock_s"]).to_csv(index=False).encode()
-    ).hexdigest()
-    summary = {
-        "run": run_dir, "manifest": os.path.abspath(args.manifest), "proto_plan": args.proto_plan, "reps": reps, "master_sampled": bool(args.master_sampled),
-        "obs_noise_pos": args.obs_noise_pos, "obs_noise_vel": args.obs_noise_vel,
-        "z_latency": args.z_latency, "z_loss_p": args.z_loss_p,
-        "n_episodes": len(df), "success_rate": float(df.success.mean()),
-        "collision_rate": float(df.collision.mean()), "timeout_rate": float(df.timeout.mean()),
-        "censored_travel_time": float(df.censored_travel_time.mean()),
-        "joint_solved_travel_time": float(df.loc[df.success == 1, "time_all_arrived"].mean())
-        if df.success.any() else None,
-        "episodes_sha256": digest,
-    }
-    pd.DataFrame([summary]).to_csv(os.path.join(out, "eval.csv"), index=False)
-    with open(os.path.join(out, "DONE"), "w") as f:
-        f.write(digest + "\n")
-    print(json.dumps(summary))
-    return summary
+        rows.append(episode_row(args, cfg, m, k, seed, "maps", proto_plan, int(exp.CARS_AMOUNT), info, steps,
+                                reward, crashed, probe, t_max, t0, sha, eval_sha))
+    return finalize(rows, out, args, run_dir, proto_plan, reps)
 
 
 def main(argv=None) -> None:
@@ -223,8 +325,12 @@ def main(argv=None) -> None:
     p.add_argument("--run", required=True, help="Training run dir (has config.json + trained_model_*.pth)")
     p.add_argument("--manifest", required=True)
     p.add_argument("--out", required=True)
-    p.add_argument("--proto-plan", choices=("trained", "zero", "random"), default="trained",
-                   help="Eval-time channel intervention (paper Table 3a).")
+    p.add_argument("--proto-plan", choices=("auto", "trained", "zero", "random"), default="auto",
+                   help="Eval-time channel intervention (paper Table 3a). auto = as trained "
+                        "(config.json args.proto_plan).")
+    p.add_argument("--method", default="",
+                   help="Override / supply the method (e.g. idm for an eval-only rule; a minimal "
+                        "config.json is created in --run if missing). Default: config.json 'method' or maps.")
     p.add_argument("--obs-noise-pos", type=float, default=0.0, help="Gaussian position noise σ (m).")
     p.add_argument("--obs-noise-vel", type=float, default=0.0, help="Gaussian velocity noise σ (m/s).")
     p.add_argument("--z-latency", type=int, default=0, help="Workers receive z from k steps ago.")

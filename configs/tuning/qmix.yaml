@@ -1,0 +1,38 @@
+# Equal-budget tuning grid for qmix (scheduler queue format).
+#   python scripts/nightly/scheduler.py --queue configs/tuning/qmix.yaml --ncores 8 --window-hours 10
+# Budget per config = the main-run budget (1800 env episodes, team reward return_min).
+# Tuning seeds 100-101 are disjoint from the reporting seeds (0-9); select the config with
+# the best mean eval_all SR (tie-break: lower censored travel time), then run seeds 0-9 with it.
+protocol_version: v1
+defaults: {episodes: 1800, retries: 1, expected_hours: 0.3, layout: S, eval: all, eval_arms: trained}
+jobs:
+  - id: qmix__lr0.0001__eps_decay_episodes450
+    exp: TUNE_qmix
+    priority: 50
+    seeds: [100, 101]
+    args: "--method qmix --lr 0.0001 --eps-decay-episodes 450"
+  - id: qmix__lr0.0001__eps_decay_episodes900
+    exp: TUNE_qmix
+    priority: 50
+    seeds: [100, 101]
+    args: "--method qmix --lr 0.0001 --eps-decay-episodes 900"
+  - id: qmix__lr0.0005__eps_decay_episodes450
+    exp: TUNE_qmix
+    priority: 50
+    seeds: [100, 101]
+    args: "--method qmix --lr 0.0005 --eps-decay-episodes 450"
+  - id: qmix__lr0.0005__eps_decay_episodes900
+    exp: TUNE_qmix
+    priority: 50
+    seeds: [100, 101]
+    args: "--method qmix --lr 0.0005 --eps-decay-episodes 900"
+  - id: qmix__lr0.001__eps_decay_episodes450
+    exp: TUNE_qmix
+    priority: 50
+    seeds: [100, 101]
+    args: "--method qmix --lr 0.001 --eps-decay-episodes 450"
+  - id: qmix__lr0.001__eps_decay_episodes900
+    exp: TUNE_qmix
+    priority: 50
+    seeds: [100, 101]
+    args: "--method qmix --lr 0.001 --eps-decay-episodes 900"

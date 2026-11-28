@@ -1,0 +1,164 @@
+"""
+Train a baseline under the MAPS resubmission protocol: same env, 72-config pool
+(or --train-manifest), episode budget counted in env episodes, team reward
+(MAPS* ``return_min`` by default), seeds; outputs evaluable by scripts/eval_job.py.
+
+  python scripts/training/train_baseline.py --method mappo --out runs/mappo_s0 --seed 0 --episodes 1800
+  python scripts/training/train_baseline.py --method idm   --out runs/idm_s0  --seed 0   # eval-only rule
+
+Writes config.json (incl. ``method`` and git SHA), episode_metrics.csv (MAPS columns),
+summary.json, model.pt (learned methods), DONE.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_REPO = os.path.abspath(os.path.join(_HERE, os.pardir, os.pardir))
+if _REPO not in sys.path:
+    sys.path.insert(0, _REPO)
+
+import numpy as np
+import torch
+
+from src.baseline import METHODS
+from src.baseline.common import ENV_ID, BaselineEnv, build_learner, env_config_from_args, git_sha, run_episode, \
+    seed_everything
+
+# Per-method defaults (applied when the flag is not given on the command line).
+METHOD_DEFAULTS = {
+    "central_ppo": {"lr": 3e-4, "ent_coef": 0.05},
+    "mappo": {"lr": 3e-4, "ent_coef": 0.05},
+    "ippo": {"lr": 3e-4, "ent_coef": 0.05},
+    "uncompressed": {"lr": 3e-4, "ent_coef": 0.05},
+    "qmix": {"lr": 5e-4, "hidden": "128,128"},
+    "vdn": {"lr": 5e-4, "hidden": "128,128"},
+    "idm": {},
+}
+COMMON_DEFAULTS = {"lr": 3e-4, "ent_coef": 0.05, "hidden": "256,256"}
+
+
+def parse_args(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--method", required=True, choices=METHODS)
+    p.add_argument("--out", required=True)
+    p.add_argument("--seed", type=int, required=True)
+    p.add_argument("--episodes", type=int, default=1800, help="Training budget in env episodes.")
+    p.add_argument("--train-manifest", default="")
+    p.add_argument("--team-reward", default="return_min",
+                   choices=("step_min", "mean", "return_min", "softmin", "cvar"),
+                   help="Team reward aggregation (src/training/team_reward.py); MAPS* uses return_min.")
+    p.add_argument("--softmin-beta", type=float, default=0.05)
+    p.add_argument("--cvar-alpha", type=float, default=0.34)
+    p.add_argument("--agent-reward", choices=("team", "own"), default="team",
+                   help="Agent-level PPO (ippo/mappo/uncompressed): team signal or own env reward.")
+    p.add_argument("--reward-scale", type=float, default=0.01,
+                   help="Positive constant applied to the learning signal (objective unchanged).")
+    p.add_argument("--hide-background", action="store_true",
+                   help="Global state holds controlled vehicles only (= --master-hides-background).")
+    p.add_argument("--agent-id", action="store_true", help="Append a one-hot vehicle id to local obs.")
+    p.add_argument("--hidden", default=None, help="MLP hidden sizes, e.g. 256,256")
+    p.add_argument("--lr", type=float, default=None)
+    p.add_argument("--gamma", type=float, default=0.99)
+    # PPO
+    p.add_argument("--ent-coef", type=float, default=None)
+    p.add_argument("--gae-lambda", type=float, default=0.95)
+    p.add_argument("--clip", type=float, default=0.2)
+    p.add_argument("--n-epochs", type=int, default=5)
+    p.add_argument("--minibatch", type=int, default=128)
+    p.add_argument("--batch-episodes", type=int, default=3, help="Episodes per PPO update (MAPS: 3).")
+    p.add_argument("--max-grad-norm", type=float, default=0.5)
+    # QMIX / VDN
+    p.add_argument("--eps-decay-episodes", type=int, default=900)
+    p.add_argument("--eps-final", type=float, default=0.05)
+    p.add_argument("--q-batch", type=int, default=128, help="Transitions per TD update.")
+    p.add_argument("--updates-per-episode", type=int, default=2)
+    p.add_argument("--learning-starts", type=int, default=20)
+    p.add_argument("--target-update-episodes", type=int, default=50)
+    p.add_argument("--buffer-transitions", type=int, default=100_000)
+    p.add_argument("--mixer-embed", type=int, default=32)
+    p.add_argument("--q-grad-clip", type=float, default=10.0)
+    p.add_argument("--no-double-q", action="store_true")
+    # IDM
+    p.add_argument("--idm-headway", type=float, default=1.5)
+    p.add_argument("--idm-radius", type=float, default=50.0)
+    p.add_argument("--idm-box", type=float, default=10.0)
+    # env reward (identical defaults to train_single_master.py)
+    p.add_argument("--collision-reward", type=float, default=-300)
+    p.add_argument("--arrived-reward", type=float, default=50)
+    p.add_argument("--starvation-reward", type=float, default=-5)
+    p.add_argument("--high-speed-reward", type=float, default=5)
+    p.add_argument("--log-every", type=int, default=100)
+    args = p.parse_args(argv)
+    for k, v in {**COMMON_DEFAULTS, **METHOD_DEFAULTS[args.method]}.items():
+        if getattr(args, k) is None:
+            setattr(args, k, v)
+    return args
+
+
+def main(argv=None) -> None:
+    args = parse_args(argv)
+    torch.set_num_threads(1)
+    out = os.path.abspath(args.out)
+    if os.path.exists(os.path.join(out, "DONE")):
+        print(f"[skip] {out} already has DONE")
+        return
+    os.makedirs(out, exist_ok=True)
+    seed_everything(args.seed)
+    a = vars(args)
+    env_config = env_config_from_args(a, args.train_manifest)
+    learner = build_learner(args.method, a)
+    resolved = {"method": args.method, "args": a, "git_sha": git_sha(), "env_id": ENV_ID,
+                "hierarchy_mode": "baseline", "env_config": env_config,
+                "param_counts": learner.param_counts()}
+    with open(os.path.join(out, "config.json"), "w") as f:
+        json.dump(resolved, f, indent=2, default=str)
+
+    t0 = time.time()
+    rows, arr = [], []
+    if args.method != "idm":
+        env = BaselineEnv(env_config, sees_background=not args.hide_background)
+        last = None
+        for ep in range(1, args.episodes + 1):
+            reward, _, steps, crashed, arrival, traj, info = run_episode(
+                env, learner.act, team_mode=args.team_reward, softmin_beta=args.softmin_beta,
+                cvar_alpha=args.cvar_alpha)
+            stats = learner.observe(traj)
+            last = stats or last
+            rows.append(f"{ep},{reward:.6f},{arrival:.6f},{int(crashed)},{info['scenario_index']},"
+                        f"{info['static_placed']},{info['n_background_observed']},{steps},"
+                        f"{int(info['truncated'])},{info['arrived']},{info['team_return']:.6f}")
+            arr.append(arrival)
+            if args.log_every and ep % args.log_every == 0:
+                print(f"[{args.method}] ep {ep} arrival(last {args.log_every})="
+                      f"{np.mean(arr[-args.log_every:]):.1f}% {json.dumps(last)} t={time.time() - t0:.0f}s",
+                      flush=True)
+        learner.finish()
+        env.close()
+        torch.save(learner.state_dict(), os.path.join(out, "model.pt"))
+    with open(os.path.join(out, "episode_metrics.csv"), "w") as f:
+        f.write("episode,reward,arrival_pct,collision,scenario_index,static_placed,n_background_observed,"
+                "steps,truncated,arrived,team_return\n")
+        f.write("\n".join(rows) + ("\n" if rows else ""))
+    cols = [r.split(",") for r in rows]
+    summary = {
+        "method": args.method,
+        "episodes": len(arr),
+        "training_collisions": int(sum(int(c[3]) for c in cols)),
+        "arrival_rate_avg_pct": float(np.mean(arr)) if arr else None,
+        "arrival_rate_last50_pct": float(np.mean(arr[-50:])) if arr else None,
+        "wallclock_min": round((time.time() - t0) / 60, 2),
+    }
+    with open(os.path.join(out, "summary.json"), "w") as f:
+        json.dump(summary, f, indent=2)
+    open(os.path.join(out, "DONE"), "w").close()
+    print(json.dumps(summary))
+
+
+if __name__ == "__main__":
+    main()

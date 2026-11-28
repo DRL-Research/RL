@@ -1,0 +1,38 @@
+# Equal-budget tuning grid for central_ppo (scheduler queue format).
+#   python scripts/nightly/scheduler.py --queue configs/tuning/central_ppo.yaml --ncores 8 --window-hours 10
+# Budget per config = the main-run budget (1800 env episodes, team reward return_min).
+# Tuning seeds 100-101 are disjoint from the reporting seeds (0-9); select the config with
+# the best mean eval_all SR (tie-break: lower censored travel time), then run seeds 0-9 with it.
+protocol_version: v1
+defaults: {episodes: 1800, retries: 1, expected_hours: 0.3, layout: S, eval: all, eval_arms: trained}
+jobs:
+  - id: central_ppo__lr0.0001__ent_coef0.01
+    exp: TUNE_central_ppo
+    priority: 50
+    seeds: [100, 101]
+    args: "--method central_ppo --lr 0.0001 --ent-coef 0.01"
+  - id: central_ppo__lr0.0001__ent_coef0.05
+    exp: TUNE_central_ppo
+    priority: 50
+    seeds: [100, 101]
+    args: "--method central_ppo --lr 0.0001 --ent-coef 0.05"
+  - id: central_ppo__lr0.0003__ent_coef0.01
+    exp: TUNE_central_ppo
+    priority: 50
+    seeds: [100, 101]
+    args: "--method central_ppo --lr 0.0003 --ent-coef 0.01"
+  - id: central_ppo__lr0.0003__ent_coef0.05
+    exp: TUNE_central_ppo
+    priority: 50
+    seeds: [100, 101]
+    args: "--method central_ppo --lr 0.0003 --ent-coef 0.05"
+  - id: central_ppo__lr0.001__ent_coef0.01
+    exp: TUNE_central_ppo
+    priority: 50
+    seeds: [100, 101]
+    args: "--method central_ppo --lr 0.001 --ent-coef 0.01"
+  - id: central_ppo__lr0.001__ent_coef0.05
+    exp: TUNE_central_ppo
+    priority: 50
+    seeds: [100, 101]
+    args: "--method central_ppo --lr 0.001 --ent-coef 0.05"

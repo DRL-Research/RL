@@ -1,0 +1,29 @@
+# Equal-budget tuning grid for idm (scheduler queue format).
+#   python scripts/nightly/scheduler.py --queue configs/tuning/idm.yaml --ncores 8 --window-hours 10
+# IDM is eval-only (no training; --episodes is ignored).
+# Budget per config = the main-run budget (1800 env episodes, team reward return_min).
+# Tuning seeds 100-101 are disjoint from the reporting seeds (0-9); select the config with
+# the best mean eval_all SR (tie-break: lower censored travel time), then run seeds 0-9 with it.
+protocol_version: v1
+defaults: {episodes: 1800, retries: 1, expected_hours: 0.05, layout: S, eval: all, eval_arms: trained}
+jobs:
+  - id: idm__headway0.5
+    exp: TUNE_idm
+    priority: 40
+    seeds: [100]
+    args: "--method idm --idm-headway 0.5"
+  - id: idm__headway1
+    exp: TUNE_idm
+    priority: 40
+    seeds: [100]
+    args: "--method idm --idm-headway 1"
+  - id: idm__headway1.5
+    exp: TUNE_idm
+    priority: 40
+    seeds: [100]
+    args: "--method idm --idm-headway 1.5"
+  - id: idm__headway2.5
+    exp: TUNE_idm
+    priority: 40
+    seeds: [100]
+    args: "--method idm --idm-headway 2.5"

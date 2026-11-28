@@ -1,0 +1,245 @@
+"""
+Shared env harness for the baselines.
+
+The episode loop below mirrors ``src.training.episode_utils._run_episode_single``
+step for step (same reset, same simulator-built views, same ``hw.step`` call with
+a tuple of 0/1 actions, same crash / arrival bookkeeping and the same
+``TeamReward`` aggregation), so a baseline and MAPS see the identical MDP. Only
+the decision rule differs.
+
+Action per controlled vehicle (``highwayenv/custom_action.py``): 0 = SLOWER
+(yield), 1 = FASTER (go), applied through ``CustomMultiAgentAction`` as a tuple.
+"""
+
+from __future__ import annotations
+
+import os
+import random
+import subprocess
+import types
+
+import numpy as np
+import torch
+import torch.nn as nn
+
+_REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir, os.pardir))
+
+N_CTRL = 3
+N_SLOTS = 5
+STATE_DIM = 4
+GLOBAL_DIM = N_SLOTS * (STATE_DIM + 1)   # 25, identical to the MAPS Master input
+ENV_ID = "RELintersection-v0"
+
+
+# ── env ──────────────────────────────────────────────────────────────────────
+
+def env_config_from_args(a: dict, train_manifest: str = "") -> dict:
+    from src.experiment import scenarios_config as sc
+    cfg = sc.make_env_config_exp5(
+        collision_reward=a.get("collision_reward", -300), arrived_reward=a.get("arrived_reward", 50),
+        starvation_reward=a.get("starvation_reward", -5), high_speed_reward=a.get("high_speed_reward", 5),
+    )
+    if train_manifest:
+        import pandas as pd
+        pool = pd.read_csv(train_manifest)["scenario_index"].astype(int).tolist()
+        cfg["scenario_index_pool"] = sorted(set(pool))
+    return cfg
+
+
+class BaselineEnv:
+    """The MAPS env without the MAPS models: gym.make exactly as ``Driver`` does."""
+
+    def __init__(self, env_config: dict, sees_background: bool = True):
+        import gymnasium as gym
+        from highwayenv.utils import patch_intersection_env, register_intersection_env
+        from src import project_globals
+
+        patch_intersection_env()
+        register_intersection_env()
+        project_globals.reset_globals()
+        self.config = env_config
+        self.highway_env = gym.make(ENV_ID, render_mode=None, config=env_config)
+        # Duck-typed stand-in for the Experiment fields the MAPS view builders read.
+        self.view_cfg = types.SimpleNamespace(
+            CARS_AMOUNT=N_CTRL, MASTER_SEES_BACKGROUND=bool(sees_background),
+            NUM_MASTER_SLOTS=N_SLOTS, AGENT_STATE_SIZE=STATE_DIM,
+        )
+
+    def _get_unwrapped_env(self):  # same contract as Driver._get_unwrapped_env
+        env = self.highway_env
+        while hasattr(env, "env") and not hasattr(env, "controlled_vehicles"):
+            env = env.env
+        return env
+
+    @property
+    def inner(self):
+        return self._get_unwrapped_env()
+
+    def views(self):
+        from src.training.episode_utils import _single_master_views
+        return _single_master_views(self, self.view_cfg)
+
+    def close(self):
+        try:
+            self.highway_env.close()
+        except Exception:
+            pass
+
+
+def run_episode(env: BaselineEnv, act_fn, *, team_mode: str = "return_min", softmin_beta: float = 0.05,
+                cvar_alpha: float = 0.34, obs_noise_pos: float = 0.0, obs_noise_vel: float = 0.0,
+                on_step=None):
+    """
+    One episode. ``act_fn(global_state[25], ctrl_states[3,4], active[3]) -> 3 ints``.
+
+    Returns (env_reward_sum, actions, steps, crashed, arrival_pct, traj, info) where
+    ``traj`` holds what learners need (arrays over T steps) and ``info`` has the
+    same keys as the MAPS episode info.
+    """
+    from src import project_globals
+    from src.training.episode_utils import _noisy, _sync_arrival_flags_length
+    from src.training.team_reward import TeamReward
+
+    hw, inner = env.highway_env, env.inner
+    hw.reset()
+    _sync_arrival_flags_length(env.view_cfg)
+    frange = (inner.config.get("observation") or {}).get("features_range") or {}
+    gs, ctrl, n_bg = env.views()
+    noisy = obs_noise_pos > 0 or obs_noise_vel > 0
+    noise_cfg = types.SimpleNamespace(OBS_NOISE_POS=obs_noise_pos, OBS_NOISE_VEL=obs_noise_vel)
+    team = TeamReward(team_mode, N_CTRL, beta=softmin_beta, alpha=cvar_alpha)
+
+    T = {k: [] for k in ("gs", "ctrl", "act", "active", "team_r", "per_vehicle", "next_gs", "next_ctrl",
+                         "next_active")}
+    ep_reward, actions_log, steps, crashed = 0.0, [], 0, False
+    done = truncated = False
+    while not done and not truncated:
+        steps += 1
+        g_obs, c_obs = gs, ctrl
+        if noisy:  # same two independent draws as the MAPS loop (Master slots, then Workers)
+            slots = gs.reshape(N_SLOTS, -1).copy()
+            slots[:, :4] = _noisy(slots[:, :4], noise_cfg, frange)
+            g_obs = slots.reshape(-1)
+            c_obs = _noisy(ctrl, noise_cfg, frange)
+        arrived_before = list(project_globals.after_is_arrived_flags)
+        active = np.array([not f for f in arrived_before[:N_CTRL]], dtype=bool)
+        acts = tuple(int(a) for a in act_fn(g_obs, c_obs, active))
+        _, reward, done, truncated, step_info = hw.step(acts)
+        reward = float(reward)
+        ep_reward += reward
+        actions_log.append(acts)
+        if done and any(getattr(v, "crashed", False) for v in inner.controlled_vehicles):
+            crashed = True
+        _sync_arrival_flags_length(env.view_cfg)
+        per_vehicle = list(step_info.get("agents_rewards") or [reward] * N_CTRL)[:N_CTRL]
+        team_r = team.step(per_vehicle, active, reward)
+
+        T["gs"].append(g_obs); T["ctrl"].append(c_obs); T["act"].append(acts); T["active"].append(active)
+        T["team_r"].append(team_r); T["per_vehicle"].append(per_vehicle)
+        gs, ctrl, _ = env.views()
+        T["next_gs"].append(gs); T["next_ctrl"].append(ctrl)
+        T["next_active"].append(np.array([not f for f in project_globals.after_is_arrived_flags[:N_CTRL]]))
+        if on_step is not None:
+            on_step(inner, steps, np.zeros(0, dtype=np.float32), acts, step_info)
+
+    arrived = sum(1 for v in inner.controlled_vehicles if getattr(v, "is_arrived", False))
+    traj = {k: np.asarray(v, dtype=np.float32 if k not in ("act", "active", "next_active") else None)
+            for k, v in T.items()}
+    traj["act"] = traj["act"].astype(np.int64)
+    traj["active"] = traj["active"].astype(bool)
+    traj["next_active"] = traj["next_active"].astype(bool)
+    traj["done"] = bool(done)                       # termination: crash or all arrived (no bootstrap)
+    traj["truncated"] = bool(truncated and not done)  # time limit (bootstrapped)
+    info = {
+        "scenario_index": int(getattr(inner, "last_scenario_index", -1)),
+        "static_placed": int(getattr(inner, "last_static_placed", -1)),
+        "n_background_observed": int(n_bg),
+        "steps": int(steps),
+        "truncated": traj["truncated"],
+        "arrived": int(arrived),
+        "team_return": float(sum(T["team_r"])),
+        "z_packets_lost": 0,
+    }
+    return ep_reward, actions_log, steps, crashed, 100.0 * arrived / N_CTRL, traj, info
+
+
+# ── observations ─────────────────────────────────────────────────────────────
+
+def local_obs(gs: np.ndarray, ctrl: np.ndarray, kind: str, agent_id: bool) -> np.ndarray:
+    """Per-agent actor input, shape (3, d).
+
+    kind='local'   : own [x, y, vx, vy] (= MAPS Worker input without z)
+    kind='full'    : own state ++ 25-D global state (the 'uncompressed' baseline)
+    """
+    ctrl = np.asarray(ctrl, dtype=np.float32).reshape(N_CTRL, STATE_DIM)
+    parts = [ctrl]
+    if kind == "full":
+        parts.append(np.repeat(np.asarray(gs, dtype=np.float32).reshape(1, -1), N_CTRL, axis=0))
+    elif kind != "local":
+        raise ValueError(kind)
+    if agent_id:
+        parts.append(np.eye(N_CTRL, dtype=np.float32))
+    return np.concatenate(parts, axis=1)
+
+
+def local_obs_dim(kind: str, agent_id: bool) -> int:
+    return STATE_DIM + (GLOBAL_DIM if kind == "full" else 0) + (N_CTRL if agent_id else 0)
+
+
+def batch_local_obs(gs: np.ndarray, ctrl: np.ndarray, kind: str, agent_id: bool) -> np.ndarray:
+    """Vectorised local_obs over T steps: (T,25),(T,3,4) -> (T,3,d)."""
+    return np.stack([local_obs(g, c, kind, agent_id) for g, c in zip(gs, ctrl)]) if len(gs) else \
+        np.zeros((0, N_CTRL, local_obs_dim(kind, agent_id)), np.float32)
+
+
+# ── nets / io ────────────────────────────────────────────────────────────────
+
+def mlp(inp: int, hidden: list[int], out: int, act=nn.ReLU) -> nn.Sequential:
+    layers, d = [], inp
+    for h in hidden:
+        layers += [nn.Linear(d, h), act()]
+        d = h
+    layers.append(nn.Linear(d, out))
+    return nn.Sequential(*layers)
+
+
+def n_params(*modules) -> int:
+    return int(sum(p.numel() for m in modules for p in m.parameters()))
+
+
+def seed_everything(seed: int) -> None:
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+
+def git_sha() -> str:
+    try:
+        sha = subprocess.check_output(["git", "-C", _REPO, "rev-parse", "HEAD"], text=True).strip()
+        dirty = subprocess.call(["git", "-C", _REPO, "diff", "--quiet"]) != 0
+        return sha + ("-dirty" if dirty else "")
+    except Exception:
+        return "unknown"
+
+
+def build_learner(method: str, a: dict):
+    """Learner object for ``method`` from a resolved args dict (config.json 'args')."""
+    if method == "idm":
+        from src.baseline.idm import IDMPolicy
+        return IDMPolicy.from_args(a)
+    if method in ("qmix", "vdn"):
+        from src.baseline.qmix import QMixLearner
+        return QMixLearner(method, a)
+    from src.baseline.ppo import PPOLearner
+    return PPOLearner(method, a)
+
+
+def load_policy(run_dir: str, cfg: dict):
+    """Deterministic policy for eval: returns act_fn(gs, ctrl, active) -> actions."""
+    method = cfg["method"]
+    learner = build_learner(method, cfg.get("args", {}))
+    if method != "idm":
+        state = torch.load(os.path.join(run_dir, "model.pt"), map_location="cpu", weights_only=True)
+        learner.load_state_dict(state)
+    learner.eval_mode()
+    return learner.greedy_act

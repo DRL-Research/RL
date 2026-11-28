@@ -5,7 +5,16 @@ on one or more frozen manifests, in one run directory.
   python scripts/run_job.py --out results/WPF/return_min/S/seed_3 --seed 3 \\
       --eval all,id --eval-arms trained,zero -- --master-reward return_min
 
-Everything after ``--`` is passed to scripts/training/train_single_master.py.
+Everything after ``--`` is passed to the trainer: scripts/training/train_single_master.py
+(MAPS, default) or scripts/training/train_baseline.py (``--trainer baseline``, or
+automatically when the passthrough args contain ``--method``):
+
+  python scripts/run_job.py --out results/BL/mappo/seed_0 --seed 0 --eval all,id -- --method mappo
+  python scripts/run_job.py --out results/BL/idm/seed_0 --seed 0 --eval all,id -- --method idm  # eval-only
+
+Eval arm ``trained`` runs eval_job.py with ``--proto-plan auto``, i.e. the channel
+the run was trained with (a ``--proto-plan zero`` run is evaluated with z = 0).
+Baselines only have the ``trained`` arm.
 
 Idempotency: the resolved job is hashed into <out>/job.json. If <out>/DONE exists
 and the hash matches, the job is skipped (exit 0). If the hash differs the job
@@ -60,20 +69,30 @@ def main(argv=None) -> int:
     p.add_argument("--train-split", default="", help="e.g. id, lobo_f0 (default: all 72 configs)")
     p.add_argument("--eval", default="all", help="comma list of eval manifests: all,id,lobo_f0,...")
     p.add_argument("--eval-arms", default="trained", help="comma list of proto-plan arms for eval")
+    p.add_argument("--trainer", choices=("auto", "maps", "baseline"), default="auto",
+                   help="auto: baseline if the passthrough args contain --method, else maps")
     a = p.parse_args(argv)
+    trainer = a.trainer
+    if trainer == "auto":
+        trainer = "baseline" if any(x == "--method" or x.startswith("--method=") for x in extra) else "maps"
 
     out = os.path.abspath(a.out)
     os.makedirs(out, exist_ok=True)
     man_dir = os.path.join(_REPO, "eval_manifests", a.layout)
-    train_cmd = [PY, os.path.join(_REPO, "scripts/training/train_single_master.py"),
+    script = "train_baseline.py" if trainer == "baseline" else "train_single_master.py"
+    train_cmd = [PY, os.path.join(_REPO, "scripts/training", script),
                  "--out", out, "--seed", str(a.seed), "--episodes", str(a.episodes)]
     if a.train_split:
         train_cmd += ["--train-manifest", os.path.join(man_dir, f"{a.train_split}_train.csv")]
     train_cmd += extra
     evals = [(split, arm) for split in a.eval.split(",") if split for arm in a.eval_arms.split(",") if arm]
+    if trainer == "baseline":
+        evals = [(split, arm) for split, arm in evals if arm == "trained"]  # no z channel to intervene on
 
     job = {"train_args": train_cmd[2:], "evals": evals, "layout": a.layout,
            "manifest_index": json.load(open(os.path.join(man_dir, "INDEX.json")))["splits"]}
+    if trainer == "baseline":
+        job["trainer"] = "baseline"  # only added for baselines so MAPS job hashes are unchanged
     job_hash = _hash({k: v for k, v in job.items()})
     job_path, done_path = os.path.join(out, "job.json"), os.path.join(out, "JOB_DONE")
     if os.path.exists(job_path):
@@ -99,7 +118,7 @@ def main(argv=None) -> int:
         ev_out = os.path.join(out, f"eval_{split}_{arm}")
         rc = _run([PY, os.path.join(_REPO, "scripts/eval_job.py"), "--run", out,
                    "--manifest", os.path.join(man_dir, f"eval_{split}.csv"),
-                   "--out", ev_out, "--proto-plan", arm], log)
+                   "--out", ev_out, "--proto-plan", "auto" if arm == "trained" else arm], log)
         if rc != 0:
             return rc
     open(done_path, "w").write(job_hash + "\n")
