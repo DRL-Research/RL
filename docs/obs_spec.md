@@ -32,6 +32,8 @@ arrival bookkeeping, `TeamReward`).
 | **uncompressed** | `[o_i, s]` (29), shared | yes | `V(o_i, s)` (29) | yes (full 25-D, instead of MAPS' 4-D z) | team reward `return_min` per vehicle-transition | 73,729 / 147,458 |
 | **qmix** | `o_i` (4), shared Q-net → `Q_i(o_i, ·)` | **no** | monotonic hyper-network mixer on `s` (25) | no | team reward `return_min`, TD on `Q_tot` | 17,410 / 30,755 |
 | **vdn** | `o_i` (4), shared Q-net | **no** | `Q_tot = Σ_i Q_i` (no state) | no | team reward `return_min`, TD on `Q_tot` | 17,410 / 17,410 |
+| **qmix_full / vdn_full** | `[o_i, s]` (29), shared Q-net | yes | as qmix / vdn | yes (full 25-D) | as qmix / vdn | 20,610 / 20,610 (vdn_full), 33,955 (qmix_full) |
+| **maps_q** | Q-net `[o_i, z_t]` (4+d); Master `M(s) = tanh(MLP_128,128(s))` → `z_t ∈ R^d` (d = `--embedding-size` 4) | only through z | `--mixer vdn` (default) or `qmix` on `s` | yes, via the Master's d-D broadcast | team reward `return_min`, TD on `Q_tot`; Master trained end-to-end by the TD loss (differentiable z); `--z-override zero/random` = no-channel / random-channel controls | 38,278 (Q 17,922 + Master 20,356) / +13,345 with qmix mixer |
 
 Options that change a row: `--agent-id` appends `onehot(i)` to actor inputs (+3);
 `--hide-background` zeroes slots 3-4 of `s` (= MAPS `--master-hides-background`);

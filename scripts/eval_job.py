@@ -210,16 +210,26 @@ def run_baseline(args, cfg: dict, run_dir: str, out: str) -> dict:
     from src.baseline.common import N_CTRL, BaselineEnv, env_config_from_args, load_policy, run_episode
 
     method = cfg["method"]
-    if args.proto_plan not in ("auto", "trained") or args.master_sampled or args.z_latency or args.z_loss_p:
+    has_z = method == "maps_q"
+    if (args.proto_plan not in ("auto", "trained") and not has_z) or args.master_sampled or args.z_latency \
+            or args.z_loss_p:
         raise SystemExit(f"{method}: proto-plan / z-channel interventions do not apply to baselines")
     torch.set_num_threads(1)
     a = cfg.get("args", {})
+    arm, out_plan = "trained", "na"
+    if has_z:
+        # auto / trained -> the override the run was trained with; zero / random -> that override.
+        trained_ov = a.get("z_override", "none") or "none"
+        ov = trained_ov if args.proto_plan in ("auto", "trained") else args.proto_plan
+        arm = out_plan = "trained" if ov == "none" else ov
+        cfg = {**cfg, "args": {**a, "z_override": ov}}
     env = BaselineEnv(env_config_from_args(a), sees_background=not a.get("hide_background", False))
     torch.manual_seed(0)
     policy = load_policy(run_dir, cfg)
+    learner = getattr(policy, "__self__", None)
     inner = env.inner
     manifest = pd.read_csv(args.manifest)
-    stochastic = args.obs_noise_pos > 0 or args.obs_noise_vel > 0
+    stochastic = args.obs_noise_pos > 0 or args.obs_noise_vel > 0 or arm == "random"
     reps = args.reps if args.reps else (5 if stochastic else 1)
     manifest = manifest[manifest["rep"] < reps].reset_index(drop=True)
     if args.limit:
@@ -235,17 +245,20 @@ def run_baseline(args, cfg: dict, run_dir: str, out: str) -> dict:
         inner.config["scenario_set"] = scenario_set_for_layout(m.layout)  # S -> 3_cars, SC -> 3_cars_conflict
         inner.config["force_scenario_index"] = int(m.scenario_index)
         probe = EpisodeProbe(N_CTRL)
+        on_step = probe
+        if has_z:   # feed the broadcast z of this step to the probe (z_mean_abs)
+            on_step = lambda inner_, st, _z, acts, si: probe(inner_, st, learner.last_z, acts, si)
         t0 = time.time()
         reward, _, steps, crashed, _, _, info = run_episode(
             env, policy, team_mode=a.get("team_reward", "return_min"),
             softmin_beta=a.get("softmin_beta", 0.05), cvar_alpha=a.get("cvar_alpha", 0.34),
-            obs_noise_pos=args.obs_noise_pos, obs_noise_vel=args.obs_noise_vel, on_step=probe)
+            obs_noise_pos=args.obs_noise_pos, obs_noise_vel=args.obs_noise_vel, on_step=on_step)
         if info["scenario_index"] != int(m.scenario_index):
             raise RuntimeError(f"env played {info['scenario_index']}, manifest asked {m.scenario_index}")
-        rows.append(episode_row(args, cfg, m, k, seed, method, "trained", N_CTRL, info, steps, reward, crashed,
+        rows.append(episode_row(args, cfg, m, k, seed, method, arm, N_CTRL, info, steps, reward, crashed,
                                 probe, t_max, t0, sha, eval_sha))
     env.close()
-    return finalize(rows, out, args, run_dir, "na", reps)
+    return finalize(rows, out, args, run_dir, out_plan, reps)
 
 
 def run(args) -> dict:

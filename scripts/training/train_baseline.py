@@ -38,6 +38,9 @@ METHOD_DEFAULTS = {
     "uncompressed": {"lr": 3e-4, "ent_coef": 0.05},
     "qmix": {"lr": 5e-4, "hidden": "128,128"},
     "vdn": {"lr": 5e-4, "hidden": "128,128"},
+    "qmix_full": {"lr": 5e-4, "hidden": "128,128"},
+    "vdn_full": {"lr": 5e-4, "hidden": "128,128"},
+    "maps_q": {"lr": 5e-4, "hidden": "128,128"},
     "idm": {},
 }
 COMMON_DEFAULTS = {"lr": 3e-4, "ent_coef": 0.05, "hidden": "256,256"}
@@ -84,6 +87,15 @@ def parse_args(argv=None):
     p.add_argument("--mixer-embed", type=int, default=32)
     p.add_argument("--q-grad-clip", type=float, default=10.0)
     p.add_argument("--no-double-q", action="store_true")
+    # MAPS-Q (maps_q): Master M(s) -> z, trained end-to-end by the TD loss
+    p.add_argument("--mixer", choices=("vdn", "qmix"), default="vdn", help="maps_q mixer.")
+    p.add_argument("--embedding-size", type=int, default=4, help="maps_q: dimension d of z.")
+    p.add_argument("--master-lr", type=float, default=None, help="maps_q: Master lr (default: --lr).")
+    p.add_argument("--z-noise", type=float, default=0.0,
+                   help="maps_q: Gaussian σ added to z when acting and in the online TD forward.")
+    p.add_argument("--z-override", choices=("none", "zero", "random"), default="none",
+                   help="maps_q: zero -> z ≡ 0 (no channel), random -> z ~ U(-1,1) iid per step "
+                        "(train and, via eval_job --proto-plan auto, eval).")
     # IDM
     p.add_argument("--idm-headway", type=float, default=1.5)
     p.add_argument("--idm-radius", type=float, default=50.0)
@@ -113,6 +125,8 @@ def main(argv=None) -> None:
     a = vars(args)
     env_config = env_config_from_args(a, args.train_manifest)
     learner = build_learner(args.method, a)
+    if args.method == "maps_q" and a.get("master_lr") is None:
+        a["master_lr"] = a["lr"]
     resolved = {"method": args.method, "args": a, "git_sha": git_sha(), "env_id": ENV_ID,
                 "hierarchy_mode": "baseline", "env_config": env_config,
                 "param_counts": learner.param_counts()}

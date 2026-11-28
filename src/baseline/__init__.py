@@ -8,11 +8,13 @@ episode budget, team reward, seeds and eval_job metrics as MAPS).
   ippo         shared actor + critic on local 4-D state
   uncompressed MAPS Worker with own state + full 25-D global state instead of z (IPPO)
   qmix / vdn   shared agent Q-net on local state, monotonic / additive mixer
+  qmix_full / vdn_full  same with agent input own state ++ 25-D global state
+  maps_q       Master M(s) -> z broadcast to the shared Q-net [o_i, z], trained by the TD loss
 
 See docs/obs_spec.md for the observation / reward / parameter-count table.
 """
 
 PPO_METHODS = ("central_ppo", "mappo", "ippo", "uncompressed")
-VALUE_METHODS = ("qmix", "vdn")
+VALUE_METHODS = ("qmix", "vdn", "qmix_full", "vdn_full", "maps_q")
 LEARNED_METHODS = PPO_METHODS + VALUE_METHODS
 METHODS = ("idm",) + LEARNED_METHODS

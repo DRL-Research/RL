@@ -55,6 +55,16 @@ def _run(cmd, log_path) -> int:
         return subprocess.call(cmd, stdout=log, stderr=subprocess.STDOUT, env=env, cwd=_REPO)
 
 
+def _has_z_channel(extra) -> bool:
+    """Baseline methods with a z channel (maps_q) keep the zero / random eval arms."""
+    for i, x in enumerate(extra):
+        if x == "--method" and i + 1 < len(extra):
+            return extra[i + 1] == "maps_q"
+        if x.startswith("--method="):
+            return x.split("=", 1)[1] == "maps_q"
+    return False
+
+
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     extra = []
@@ -94,7 +104,7 @@ def main(argv=None) -> int:
               "use src.experiment.scenario_registry.apply_train_manifest there")
         return 2
     evals = [(split, arm) for split in a.eval.split(",") if split for arm in a.eval_arms.split(",") if arm]
-    if trainer == "baseline":
+    if trainer == "baseline" and not _has_z_channel(extra):
         evals = [(split, arm) for split, arm in evals if arm == "trained"]  # no z channel to intervene on
 
     job = {"train_args": train_cmd[2:], "evals": evals, "layout": a.layout,

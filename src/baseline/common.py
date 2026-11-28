@@ -227,7 +227,7 @@ def build_learner(method: str, a: dict):
     if method == "idm":
         from src.baseline.idm import IDMPolicy
         return IDMPolicy.from_args(a)
-    if method in ("qmix", "vdn"):
+    if method in ("qmix", "vdn", "qmix_full", "vdn_full", "maps_q"):
         from src.baseline.qmix import QMixLearner
         return QMixLearner(method, a)
     from src.baseline.ppo import PPOLearner
