@@ -24,26 +24,66 @@ import torch.nn as nn
 
 _REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir, os.pardir))
 
-N_CTRL = 3
-N_SLOTS = 5
+# Controlled-car count and Master slot count come from the environment (read once at
+# import) so the same code trains on SC (3/5, the default), SC4 (4/6) and SC6 (6/6).
+# scenario_registry.layout_env_vars(layout) gives the values per layout; the env
+# config built from a manifest is checked against them (check_layout_n_ctrl).
+_DEFAULT_SLOTS = {3: 5, 4: 6, 6: 6}
+N_CTRL = int(os.environ.get("MAPS_N_CTRL", "3"))
+N_SLOTS = int(os.environ.get("MAPS_N_SLOTS", str(_DEFAULT_SLOTS.get(N_CTRL, N_CTRL + 2))))
+if N_CTRL < 1 or N_SLOTS < N_CTRL:
+    raise ValueError(f"MAPS_N_CTRL={N_CTRL} / MAPS_N_SLOTS={N_SLOTS}: need 1 <= N_CTRL <= N_SLOTS")
 STATE_DIM = 4
-GLOBAL_DIM = N_SLOTS * (STATE_DIM + 1)   # 25, identical to the MAPS Master input
+GLOBAL_DIM = N_SLOTS * (STATE_DIM + 1)   # 25 for SC, identical to the MAPS Master input
 ENV_ID = "RELintersection-v0"
 
 
 # ── env ──────────────────────────────────────────────────────────────────────
 
-def env_config_from_args(a: dict, train_manifest: str = "") -> dict:
+def check_layout_n_ctrl(layout: str) -> None:
+    """Raise if this process's MAPS_N_CTRL / MAPS_N_SLOTS do not match ``layout``."""
+    from src.experiment.scenario_registry import layout_env_vars
+    want = layout_env_vars(layout)
+    if int(want["MAPS_N_CTRL"]) != N_CTRL or int(want["MAPS_N_SLOTS"]) != N_SLOTS:
+        raise RuntimeError(
+            f"layout {layout!r} needs MAPS_N_CTRL={want['MAPS_N_CTRL']} MAPS_N_SLOTS={want['MAPS_N_SLOTS']}, "
+            f"but this process has N_CTRL={N_CTRL} N_SLOTS={N_SLOTS}; set the env vars before importing "
+            "src.baseline.common (scenario_registry.layout_env_vars)")
+
+
+def env_config_for_layout(layout: str, a: dict | None = None) -> dict:
+    """Env config (rewards from ``a``) for a layout: exp5 for S / SC, make_env_config_n otherwise."""
     from src.experiment import scenarios_config as sc
-    cfg = sc.make_env_config_exp5(
-        collision_reward=a.get("collision_reward", -300), arrived_reward=a.get("arrived_reward", 50),
-        starvation_reward=a.get("starvation_reward", -5), high_speed_reward=a.get("high_speed_reward", 5),
-    )
-    if train_manifest:
-        # Sets scenario_index_pool AND the manifest layout's scenario_set (S / SC).
-        from src.experiment.scenario_registry import apply_train_manifest
-        apply_train_manifest(cfg, train_manifest)
+    from src.experiment.scenario_registry import layout_cars
+    a = a or {}
+    rk = dict(collision_reward=a.get("collision_reward", -300), arrived_reward=a.get("arrived_reward", 50),
+              starvation_reward=a.get("starvation_reward", -5), high_speed_reward=a.get("high_speed_reward", 5))
+    n_ctrl, n_bg, scen_set = layout_cars(layout)
+    if layout in ("S", "SC"):
+        return sc.make_env_config_exp5(**rk)
+    return sc.make_env_config_n(n_ctrl, n_bg, scen_set, **rk)
+
+
+def env_config_from_args(a: dict, train_manifest: str = "") -> dict:
+    if not train_manifest:
+        cfg = env_config_for_layout("SC" if N_CTRL == 3 else _default_layout_for_n(), a)
+        return cfg
+    # Sets scenario_index_pool AND the manifest layout's scenario_set (S / SC / SC4 / SC6),
+    # and checks MAPS_N_CTRL against the layout.
+    from src.experiment.scenario_registry import apply_train_manifest, manifest_layout
+    layout = manifest_layout(train_manifest)
+    check_layout_n_ctrl(layout)
+    cfg = env_config_for_layout(layout, a)
+    apply_train_manifest(cfg, train_manifest)
     return cfg
+
+
+def _default_layout_for_n() -> str:
+    from src.experiment.scenario_registry import LAYOUTS, layout_env_vars
+    for name in LAYOUTS:
+        if layout_env_vars(name)["MAPS_N_CTRL"] == str(N_CTRL):
+            return name
+    raise RuntimeError(f"no layout with {N_CTRL} controlled cars")
 
 
 class BaselineEnv:
@@ -102,6 +142,9 @@ def run_episode(env: BaselineEnv, act_fn, *, team_mode: str = "return_min", soft
 
     hw, inner = env.highway_env, env.inner
     hw.reset()
+    _owner = getattr(act_fn, "__self__", None)
+    if _owner is not None and hasattr(_owner, "episode_reset"):
+        _owner.episode_reset()
     _sync_arrival_flags_length(env.view_cfg)
     frange = (inner.config.get("observation") or {}).get("features_range") or {}
     gs, ctrl, n_bg = env.views()

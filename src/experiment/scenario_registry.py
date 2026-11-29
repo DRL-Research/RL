@@ -10,6 +10,10 @@ Layouts covered so far: ``S`` (single intersection, 3 controlled + 2
 background, 18 base × 4 rotations = 72) and ``SC`` (same env / structure, the
 conflict-requiring pool ``conflict_scenarios_3_cars`` built by
 scripts/build_conflict_pool.py, env ``scenario_set="3_cars_conflict"``).
+``SC4`` / ``SC6``: 4 controlled + 2 background / 6 controlled + 0 background,
+conflict pools from scripts/build_conflict_pool_n.py (scenario_set
+"4_cars_conflict" / "6_cars_conflict"); jobs on them must run with
+``layout_env_vars(layout)`` (MAPS_N_CTRL / MAPS_N_SLOTS) set.
 Roundabout / double intersection are TODO (their env classes still use the
 6-car pools).
 
@@ -24,7 +28,9 @@ import zlib
 from dataclasses import dataclass, asdict
 from typing import List
 
-from src.experiment.scenarios import base_complete_scenarios_3_cars, conflict_scenarios_3_cars
+from src.experiment.scenarios import (
+    base_complete_scenarios_3_cars, conflict_scenarios_3_cars, conflict_scenarios_4_cars, conflict_scenarios_6_cars,
+)
 
 ROTATIONS = 4
 TURN_CODE = {"left": "L", "straight": "S", "right": "R", "same_arm": "U"}
@@ -33,7 +39,47 @@ TURN_CODE = {"left": "L", "straight": "S", "right": "R", "same_arm": "U"}
 LAYOUTS = {
     "S": ("3_cars", base_complete_scenarios_3_cars),
     "SC": ("3_cars_conflict", conflict_scenarios_3_cars),
+    "SC4": ("4_cars_conflict", conflict_scenarios_4_cars),
+    "SC6": ("6_cars_conflict", conflict_scenarios_6_cars),
 }
+
+# layout -> (controlled cars, background cars, Master slots = MAPS_N_SLOTS)
+LAYOUT_CARS = {
+    "S": (3, 2, 5),
+    "SC": (3, 2, 5),
+    "SC4": (4, 2, 6),
+    "SC6": (6, 0, 6),
+}
+
+
+def layout_cars(layout: str):
+    """(n_controlled, n_background, scenario_set) for a layout."""
+    scenario_set = scenario_set_for_layout(layout)
+    n_ctrl, n_bg, _ = LAYOUT_CARS[layout]
+    return n_ctrl, n_bg, scenario_set
+
+
+def layout_env_vars(layout: str) -> dict:
+    """Environment variables a job on ``layout`` must run with (read by src.baseline.common
+    at import): {"MAPS_N_CTRL": "4", "MAPS_N_SLOTS": "6"} for SC4, etc."""
+    scenario_set_for_layout(layout)
+    n_ctrl, _, n_slots = LAYOUT_CARS[layout]
+    return {"MAPS_N_CTRL": str(n_ctrl), "MAPS_N_SLOTS": str(n_slots)}
+
+
+def check_env_n_ctrl(layout: str, environ=None) -> None:
+    """Raise if MAPS_N_CTRL / MAPS_N_SLOTS in ``environ`` (default os.environ; unset = 3 / 5)
+    disagree with the layout."""
+    import os
+    env = os.environ if environ is None else environ
+    want = layout_env_vars(layout)
+    n_ctrl = env.get("MAPS_N_CTRL", "3")
+    n_slots = env.get("MAPS_N_SLOTS", {"3": "5", "4": "6", "6": "6"}.get(n_ctrl, str(int(n_ctrl) + 2)))
+    if (int(n_ctrl), int(n_slots)) != (int(want["MAPS_N_CTRL"]), int(want["MAPS_N_SLOTS"])):
+        raise RuntimeError(
+            f"layout {layout!r} has {want['MAPS_N_CTRL']} controlled cars / {want['MAPS_N_SLOTS']} Master slots, "
+            f"but MAPS_N_CTRL={n_ctrl} MAPS_N_SLOTS={n_slots}; run the job with "
+            f"scenario_registry.layout_env_vars({layout!r})")
 
 
 def scenario_set_for_layout(layout: str) -> str:
@@ -116,6 +162,12 @@ def apply_train_manifest(env_config: dict, manifest_path: str) -> dict:
     and the layout's ``scenario_set`` (indices are only meaningful within it)."""
     import pandas as pd
     pool = pd.read_csv(manifest_path)["scenario_index"].astype(int).tolist()
+    layout = manifest_layout(manifest_path)
+    check_env_n_ctrl(layout)
+    n_cfg = len(env_config.get("controlled_cars") or {})
+    if n_cfg and n_cfg != LAYOUT_CARS[layout][0]:
+        raise RuntimeError(f"{manifest_path}: layout {layout!r} has {LAYOUT_CARS[layout][0]} controlled cars "
+                           f"but the env config has {n_cfg} (build it with env_config_for_layout)")
     env_config["scenario_index_pool"] = sorted(set(pool))
-    env_config["scenario_set"] = scenario_set_for_layout(manifest_layout(manifest_path))
+    env_config["scenario_set"] = scenario_set_for_layout(layout)
     return env_config

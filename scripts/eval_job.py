@@ -207,7 +207,9 @@ def _git_head() -> str:
 
 def run_baseline(args, cfg: dict, run_dir: str, out: str) -> dict:
     """Same manifest loop / seeds / probe / outputs as MAPS, with a baseline's greedy policy."""
-    from src.baseline.common import N_CTRL, BaselineEnv, env_config_from_args, load_policy, run_episode
+    from src.baseline.common import (N_CTRL, BaselineEnv, check_layout_n_ctrl, env_config_for_layout, load_policy,
+                                     run_episode)
+    from src.experiment.scenario_registry import manifest_layout
 
     method = cfg["method"]
     has_z = method == "maps_q"
@@ -223,7 +225,11 @@ def run_baseline(args, cfg: dict, run_dir: str, out: str) -> dict:
         ov = trained_ov if args.proto_plan in ("auto", "trained") else args.proto_plan
         arm = out_plan = "trained" if ov == "none" else ov
         cfg = {**cfg, "args": {**a, "z_override": ov}}
-    env = BaselineEnv(env_config_from_args(a), sees_background=not a.get("hide_background", False))
+    # Env sized for the manifest's layout (SC: exp5, bit-identical to before; SC4 / SC6: N cars);
+    # MAPS_N_CTRL / MAPS_N_SLOTS must match it (scenario_registry.layout_env_vars).
+    layout = manifest_layout(args.manifest)
+    check_layout_n_ctrl(layout)
+    env = BaselineEnv(env_config_for_layout(layout, a), sees_background=not a.get("hide_background", False))
     torch.manual_seed(0)
     policy = load_policy(run_dir, cfg)
     learner = getattr(policy, "__self__", None)
@@ -275,6 +281,10 @@ def run(args) -> dict:
     if cfg.get("hierarchy_mode") != "single":
         raise SystemExit("eval_job.py currently supports single-Master runs only")
     proto_plan = resolve_proto_plan(args.proto_plan, cfg)
+    from src.experiment.scenario_registry import LAYOUT_CARS, manifest_layout
+    _layout = manifest_layout(args.manifest)
+    if LAYOUT_CARS[_layout][0] != 3:
+        raise SystemExit(f"MAPS (Driver) eval is 3-car only; layout {_layout} needs a baseline-harness run")
 
     patch_intersection_env()
     register_intersection_env()

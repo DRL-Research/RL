@@ -1,0 +1,8 @@
+Reference policies on layout SC6 (scripts/build_conflict_pool_n.py --reference).
+SR = fraction of manifest episodes (config x rep, frozen env seeds) where every controlled car
+arrives without a crash. best_plan = the config's best open-loop delay plan from the 200-plan search (an oracle per config, not a single policy).
+
+eval_id   n= 100  always-go SR=0.000  always-yield SR=0.000  best-plan SR=1.000
+eval_val  n= 100  always-go SR=0.000  always-yield SR=0.000  best-plan SR=1.000
+eval_all  n= 400  always-go SR=0.000  always-yield SR=0.000  best-plan SR=1.000
+pool: 20 templates x 4 rotations; delay-plan success fraction per (template, rotation parity) over the 200-plan subset: min 0.43 median 0.68 max 0.74; selection max 150/200

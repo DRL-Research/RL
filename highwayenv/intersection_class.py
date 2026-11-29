@@ -16,6 +16,8 @@ from src.experiment.scenarios import (
     base_complete_scenarios_6_cars,
     base_complete_scenarios_3_cars,
     conflict_scenarios_3_cars,
+    conflict_scenarios_4_cars,
+    conflict_scenarios_6_cars,
     conflict_base_scenarios,
     EXCLUDED_SCENARIO_INDICES,
     HELD_OUT_SCENARIO_INDICES,
@@ -24,6 +26,10 @@ from src.experiment.scenarios import (
 from highwayenv.CustomControlledVehicle import CustomControlledVehicle
 from highwayenv.custom_action import action_factory
 from src import project_globals
+
+# Scenario sets of the resubmission protocol (scenario_registry layouts): every config
+# is usable, no 6-car EXCLUDED / HELD_OUT index sets and no conflict pool.
+_PROTOCOL_SCENARIO_SETS = ("3_cars", "3_cars_conflict", "4_cars_conflict", "6_cars_conflict")
 
 
 def rotate_lane_id(lane_id, rotation):
@@ -223,6 +229,12 @@ class IntersectionEnv(AbstractEnv):
         elif scenario_set == "3_cars_conflict":
             # Layout "SC": conflict-requiring 3-car pool (scripts/build_conflict_pool.py).
             base_complete_scenarios = conflict_scenarios_3_cars
+        elif scenario_set == "4_cars_conflict":
+            # Layout "SC4": 4 controlled + 2 background (scripts/build_conflict_pool_n.py).
+            base_complete_scenarios = conflict_scenarios_4_cars
+        elif scenario_set == "6_cars_conflict":
+            # Layout "SC6": 6 controlled, no background (scripts/build_conflict_pool_n.py).
+            base_complete_scenarios = conflict_scenarios_6_cars
         else:
             base_complete_scenarios = base_complete_scenarios_6_cars
 
@@ -253,7 +265,7 @@ class IntersectionEnv(AbstractEnv):
         # Build the active training pools
         # The exclusion / held-out / conflict index sets refer to the 6-car pool;
         # the 3-car (paper) pool keeps all 72 configs and has no conflict pool.
-        if scenario_set in ("3_cars", "3_cars_conflict"):
+        if scenario_set in _PROTOCOL_SCENARIO_SETS:
             all_conflict = []
             _training_excluded = frozenset()
         else:
@@ -290,7 +302,7 @@ class IntersectionEnv(AbstractEnv):
             else:
                 chosen_scenario = random.choice(custom_regular)
         elif use_held_out:
-            if scenario_set in ("3_cars", "3_cars_conflict"):
+            if scenario_set in _PROTOCOL_SCENARIO_SETS:
                 raise ValueError(
                     "use_held_out_scenarios indexes the 6-car pool; for the 3-car pool "
                     "pass split manifests via custom_regular_scenarios instead."
