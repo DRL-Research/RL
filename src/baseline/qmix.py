@@ -70,6 +70,22 @@ class Master(nn.Module):
         return torch.tanh(self.net(s))
 
 
+class ResidualAgentQ(nn.Module):
+    """--z-residual: Q(o, z) = base(o) + delta(o, z); delta's output layer is zero-initialised,
+    so at initialisation the agent is exactly the own-state VDN/QMIX agent and z can only add."""
+
+    def __init__(self, d_o: int, d_z: int, hidden):
+        super().__init__()
+        self.d_o = d_o
+        self.base = mlp(d_o, hidden, 2)
+        self.delta = mlp(d_o + d_z, hidden, 2)
+        nn.init.zeros_(self.delta[-1].weight)
+        nn.init.zeros_(self.delta[-1].bias)
+
+    def forward(self, x):                 # x = [o, z] (B, d_o + d_z)
+        return self.base(x[:, : self.d_o]) + self.delta(x)
+
+
 VALUE_VARIANTS = {   # method -> (mixer, obs kind, has Master)
     "qmix": ("qmix", "local", False), "vdn": ("vdn", "local", False),
     "qmix_full": ("qmix", "full", False), "vdn_full": ("vdn", "full", False),
@@ -95,8 +111,23 @@ class Replay:
             self.i = (self.i + 1) % self.cap
             self.n = min(self.n + 1, self.cap)
 
+    def add_plan(self, sp, nsp):
+        """MAPS-Q --z-period: the global state the held z was computed from (s_plan) for the
+        transitions just added by add() (call right after add with the same length)."""
+        if not hasattr(self, "sp"):
+            self.sp = np.zeros_like(self.s)
+            self.nsp = np.zeros_like(self.ns)
+        T = len(sp)
+        for k in range(T):
+            j = (self.i - T + k) % self.cap
+            self.sp[j], self.nsp[j] = sp[k], nsp[k]
+
+    def sample_plan(self):
+        return torch.as_tensor(self.sp[self._idx]), torch.as_tensor(self.nsp[self._idx])
+
     def sample(self, b: int):
         idx = np.random.randint(0, self.n, size=b)
+        self._idx = idx
         t = lambda x: torch.as_tensor(x[idx])
         return (t(self.o), t(self.s), t(self.a), t(self.m), t(self.r), t(self.no), t(self.ns), t(self.nm),
                 t(self.d))
@@ -127,16 +158,35 @@ class QMixLearner:
         if self.z_override not in ("none", "zero", "random"):
             raise ValueError(f"--z-override {self.z_override}")
         self.z_noise = float(a.get("z_noise") or 0.0) if self.has_master else 0.0
+        # ── MAPS-Q v3 options (all off by default = MAPS-Q of b38b405) ──
+        hm = self.has_master
+        self.z_residual = bool(a.get("z_residual", False)) and hm          # A1
+        self.z_dropout = float(a.get("z_dropout") or 0.0) if hm else 0.0   # A2
+        self.z_warmup_eps = int(float(a.get("z_warmup_frac") or 0.0) * int(a.get("episodes") or 0)) if hm else 0  # A3
+        self.per_agent_z = bool(a.get("per_agent_z", False)) and hm        # B4
+        self.mixer_z = bool(a.get("mixer_z", False)) and hm                # B5
+        if self.mixer_z and mixer_kind != "qmix":
+            raise ValueError("--mixer-z needs --mixer qmix")
+        self.z_period = max(1, int(a.get("z_period") or 1)) if hm else 1   # C6
+        self.z_ib = float(a.get("z_ib") or 0.0) if hm else 0.0             # C7
         d = local_obs_dim(self.obs_kind, self.agent_id)
         hid = _hidden(a)
-        self.q = mlp(d + self.z_dim, hid, 2)
-        self.q_t = mlp(d + self.z_dim, hid, 2)
-        self.mixer = QMixer(N_CTRL, GLOBAL_DIM, int(a.get("mixer_embed", 32))) if mixer_kind == "qmix" else VDNMixer()
-        self.mixer_t = QMixer(N_CTRL, GLOBAL_DIM, int(a.get("mixer_embed", 32))) if mixer_kind == "qmix" else VDNMixer()
+        if self.z_residual:
+            self.q = ResidualAgentQ(d, self.z_dim, hid)
+            self.q_t = ResidualAgentQ(d, self.z_dim, hid)
+        else:
+            self.q = mlp(d + self.z_dim, hid, 2)
+            self.q_t = mlp(d + self.z_dim, hid, 2)
+        mix_in = (self.z_dim * (N_CTRL if self.per_agent_z else 1)) if self.mixer_z else GLOBAL_DIM
+        self.mixer = QMixer(N_CTRL, mix_in, int(a.get("mixer_embed", 32))) if mixer_kind == "qmix" else VDNMixer()
+        self.mixer_t = QMixer(N_CTRL, mix_in, int(a.get("mixer_embed", 32))) if mixer_kind == "qmix" else VDNMixer()
         self.master = self.master_t = None
         if self.has_master:
-            self.master = Master(GLOBAL_DIM, self.z_dim)
-            self.master_t = Master(GLOBAL_DIM, self.z_dim)
+            m_out = self.z_dim * (N_CTRL if self.per_agent_z else 1)
+            self.master = Master(GLOBAL_DIM, m_out)
+            self.master_t = Master(GLOBAL_DIM, m_out)
+        self._plan_step, self._plan_z = 0, None
+        self._training = True
         self._sync()
         lr = float(a.get("lr", 5e-4))
         params = list(self.q.parameters()) + list(self.mixer.parameters())
@@ -162,34 +212,56 @@ class QMixLearner:
 
     # ── MAPS-Q channel ──
     def _z(self, master, s, noise: float = 0.0):
-        """z for a batch of global states s (B, 25) -> (B, d), with the override applied."""
-        if self.z_override == "zero":
-            return torch.zeros(s.shape[0], self.z_dim)
+        """z for a batch of global states s (B, 25) -> (B, d) [broadcast] or (B, N_CTRL*d)
+        [--per-agent-z], with the override / warm-up applied."""
+        m_out = self.z_dim * (N_CTRL if self.per_agent_z else 1)
+        if self.z_override == "zero" or (self._training and self.episodes < self.z_warmup_eps):
+            return torch.zeros(s.shape[0], m_out)
         if self.z_override == "random":
-            return torch.rand(s.shape[0], self.z_dim) * 2.0 - 1.0
+            return torch.rand(s.shape[0], m_out) * 2.0 - 1.0
         z = master(s)
         if noise > 0:
             z = z + noise * torch.randn_like(z)
         return z
 
-    @staticmethod
-    def _with_z(o, z):
-        """o (B, 3, d_o), z (B, d) -> (B*3, d_o + d)."""
+    def _with_z(self, o, z):
+        """o (B, N, d_o), z (B, d) or (B, N*d) -> (B*N, d_o + d)."""
         B = o.shape[0]
-        return torch.cat([o, z.unsqueeze(1).expand(B, N_CTRL, z.shape[-1])], -1).reshape(B * N_CTRL, -1)
+        if self.per_agent_z:
+            zz = z.view(B, N_CTRL, self.z_dim)
+        else:
+            zz = z.unsqueeze(1).expand(B, N_CTRL, z.shape[-1])
+        return torch.cat([o, zz], -1).reshape(B * N_CTRL, -1)
+
+    def _drop(self, z):
+        """--z-dropout: zero the whole z of a sample with prob p (training forward / acting only)."""
+        if self.z_dropout <= 0:
+            return z
+        keep = (torch.rand(z.shape[0], 1) >= self.z_dropout).float()
+        return z * keep
+
+    def episode_reset(self):
+        """Called by run_episode at reset: restart the --z-period plan clock."""
+        self._plan_step, self._plan_z = 0, None
 
     @torch.no_grad()
-    def _qvals(self, gs, ctrl, noise: float = 0.0):
+    def _qvals(self, gs, ctrl, noise: float = 0.0, train: bool = False):
         o = torch.as_tensor(local_obs(gs, ctrl, self.obs_kind, self.agent_id))
         if not self.has_master:
             return self.q(o)
-        z = self._z(self.master, torch.as_tensor(np.asarray(gs, dtype=np.float32)).view(1, -1), noise)
+        if self._plan_z is None or self._plan_step % self.z_period == 0:
+            z = self._z(self.master, torch.as_tensor(np.asarray(gs, dtype=np.float32)).view(1, -1), noise)
+            if train:
+                z = self._drop(z)
+            self._plan_z = z
+        self._plan_step += 1
+        z = self._plan_z
         self.last_z = z[0].numpy().copy()
         return self.q(self._with_z(o.unsqueeze(0), z))
 
     @torch.no_grad()
     def act(self, gs, ctrl, active):
-        greedy = self._qvals(gs, ctrl, self.z_noise).argmax(-1).tolist()
+        greedy = self._qvals(gs, ctrl, self.z_noise, train=True).argmax(-1).tolist()
         return [random.randint(0, 1) if random.random() < self.eps else g for g in greedy]
 
     @torch.no_grad()
@@ -197,6 +269,7 @@ class QMixLearner:
         return self._qvals(gs, ctrl).argmax(-1).tolist()
 
     def eval_mode(self):
+        self._training = False      # warm-up z≡0 is a training-only schedule
         self.q.eval(); self.mixer.eval()
         if self.has_master:
             self.master.eval()
@@ -227,6 +300,14 @@ class QMixLearner:
         d[-1] = float(traj["done"])          # truncation is NOT terminal → bootstrapped
         self.replay.add(o, traj["gs"], traj["act"], traj["active"], traj["team_r"] * self.reward_scale,
                         no, traj["next_gs"], traj["next_active"], d)
+        if self.has_master:
+            gs, ngs, k = traj["gs"], traj["next_gs"], self.z_period
+            p = lambda t: (t // k) * k
+            sp = np.stack([gs[p(t)] for t in range(T)]) if T else gs
+            nsp = np.stack([(gs[p(t + 1)] if t + 1 < T else (ngs[t] if (t + 1) % k == 0 else gs[p(t)]))
+                            for t in range(T)]) if T else ngs
+            self.replay.add_plan(sp, nsp)
+        self._plan_step, self._plan_z = 0, None   # also reset if the caller has no episode_reset hook
         self.episodes += 1
         self.eps = max(self.eps_final, 1.0 - (1.0 - self.eps_final) * self.episodes / self.eps_decay)
         if self.episodes % self.target_every == 0:
@@ -265,19 +346,23 @@ class QMixLearner:
     def _train_step_maps_q(self) -> float:
         o, s, a, m, r, no, ns, nm, d = self.replay.sample(self.batch)
         B = o.shape[0]
-        z = self._z(self.master, s, self.z_noise)                  # with gradient -> Master learns from TD
-        q = self.q(self._with_z(o, z)).view(B, N_CTRL, 2)
+        sp, nsp = self.replay.sample_plan()                         # == s, ns when --z-period 1
+        z_clean = self._z(self.master, sp, self.z_noise)            # with gradient -> Master learns from TD
+        q = self.q(self._with_z(o, self._drop(z_clean))).view(B, N_CTRL, 2)
         q_a = q.gather(-1, a.unsqueeze(-1)).squeeze(-1) * m.float()
-        q_tot = self.mixer(q_a, s)
+        q_tot = self.mixer(q_a, z_clean if self.mixer_z else s)
         with torch.no_grad():
-            q_next_t = self.q_t(self._with_z(no, self._z(self.master_t, ns))).view(B, N_CTRL, 2)
+            z_t = self._z(self.master_t, nsp)
+            q_next_t = self.q_t(self._with_z(no, z_t)).view(B, N_CTRL, 2)
             if self.double_q:
-                a_star = self.q(self._with_z(no, self._z(self.master, ns))).view(B, N_CTRL, 2).argmax(-1, keepdim=True)
+                a_star = self.q(self._with_z(no, self._z(self.master, nsp))).view(B, N_CTRL, 2).argmax(-1, keepdim=True)
             else:
                 a_star = q_next_t.argmax(-1, keepdim=True)
             q_next = q_next_t.gather(-1, a_star).squeeze(-1) * nm.float()
-            y = r + self.gamma * (1.0 - d) * self.mixer_t(q_next, ns)
+            y = r + self.gamma * (1.0 - d) * self.mixer_t(q_next, z_t if self.mixer_z else ns)
         loss = F.mse_loss(q_tot, y)
+        if self.z_ib > 0 and z_clean.requires_grad:
+            loss = loss + self.z_ib * z_clean.pow(2).mean()
         self.opt.zero_grad()
         loss.backward()
         nn.utils.clip_grad_norm_(self._params, self.grad_clip)

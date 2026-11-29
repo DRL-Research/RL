@@ -93,6 +93,14 @@ def parse_args(argv=None):
     p.add_argument("--master-lr", type=float, default=None, help="maps_q: Master lr (default: --lr).")
     p.add_argument("--z-noise", type=float, default=0.0,
                    help="maps_q: Gaussian σ added to z when acting and in the online TD forward.")
+    # MAPS-Q v3 (all off by default)
+    p.add_argument("--z-residual", action="store_true", help="maps_q: Q = base(o) + delta(o,z), delta zero-init.")
+    p.add_argument("--z-dropout", type=float, default=0.0, help="maps_q: P(z zeroed per sample) in training.")
+    p.add_argument("--z-warmup-frac", type=float, default=0.0, help="maps_q: z = 0 for this fraction of episodes.")
+    p.add_argument("--per-agent-z", action="store_true", help="maps_q: Master outputs one z_i per controlled car.")
+    p.add_argument("--mixer-z", action="store_true", help="maps_q + qmix mixer: hyper-net conditioned on z, not s.")
+    p.add_argument("--z-period", type=int, default=1, help="maps_q: Master refreshes z every k steps (held).")
+    p.add_argument("--z-ib", type=float, default=0.0, help="maps_q: beta * E[z^2] bottleneck penalty.")
     p.add_argument("--z-override", choices=("none", "zero", "random"), default="none",
                    help="maps_q: zero -> z ≡ 0 (no channel), random -> z ~ U(-1,1) iid per step "
                         "(train and, via eval_job --proto-plan auto, eval).")
