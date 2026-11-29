@@ -22,6 +22,28 @@ Claims about the repo are marked **[verified]** (spot-checked) or **[verify]** (
 >   - `scripts/nightly/pipeline3.py`: A MAPS-v2 screen, A′ grid-edge tuning, F2 final, G generalisation/d-sweep/robustness (night of 2026-11-28 → 29).
 >   - Each night's pre-registration lives in `docs/reports/<date>/PIPELINE*_PREREG.md`.
 
+> **Revision 2026-11-29 (approved by H: "Run all three groups, in addition start testing settings with more controlled cars or denser conflicts").**
+> - **Main method candidate is now MAPS-Q** (branch `maps-q`, worktree `RL-mq`).
+>   - The architecture is MAPS: one Master reads s → proto-plan z → parameter-shared Workers on [own state, z].
+>   - Workers are value learners with a VDN/QMIX mixer; the Master is trained end to end by the TD loss.
+>   - MAPS-v2 (PPO) is kept only as an ablation: P3 showed it is seed-unstable and 0.2–0.37 behind on SC.
+> - **Night-2 facts that drive the plan** (`docs/reports/2026-11-29/NIGHT2_REVIEW_SUMMARY.md`):
+>   - MAPS-Q 0.70 held-out vs VDN/QMIX 0.87;
+>   - MAPS-Q with z ≡ 0 gets 0.88, so the z input currently hurts;
+>   - random z ≈ Master z.
+> - **MAPS-Q v3 options:** groups A (z can't hurt), B (z worth reading) and C (plan horizon). All are off by default. Flags and rationale are in `docs/reports/2026-11-30/PIPELINE5_PREREG.md`.
+> - **Perception is out of scope for this paper.**
+> - **Coordination-heavy settings:** new layouts SC4 (4 controlled + 2 background) and SC6 (6 controlled). Car counts come from `MAPS_N_CTRL` / `MAPS_N_SLOTS`, which `pipeline5.run_job` sets per layout. The first night is an untuned pilot.
+> - **Night pipelines:** `scripts/nightly/pipeline4.py` (MAPS-Q screen and final, 2026-11-28 → 29) and `scripts/nightly/pipeline5.py` (MAPS-Q v3 screen C1 → final F4 → loto G4 on SC, plus the SC4/SC6 pilot; 2026-11-29 → 30).
+> - **Launch (unattended):**
+>
+>   ```bash
+>   cd ~/PycharmProjects/RL-mq
+>   screen -dmS p5 caffeinate -i ~/.venvs/maps-resub/bin/python scripts/nightly/pipeline5.py --ncores 8 --deadline <date>T07:50
+>   ```
+>
+>   Monitor `results/P5/pipeline.log`. The night is done when `results/P5/PIPELINE_DONE` exists. The report is `docs/reports/2026-11-30/REPORT_P5.md`.
+
 ---
 
 ## 0. Purpose and success criteria
