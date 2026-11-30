@@ -41,6 +41,18 @@ LAYOUTS = {
     "SC": ("3_cars_conflict", conflict_scenarios_3_cars),
     "SC4": ("4_cars_conflict", conflict_scenarios_4_cars),
     "SC6": ("6_cars_conflict", conflict_scenarios_6_cars),
+    # Hidden-traffic variants: same configs as SC / SC4, plus one hidden background-traffic
+    # value per episode (HIDDEN_BG; applied by IntersectionEnv._reset via config["hidden_bg"]).
+    "SCH": ("3_cars_conflict", conflict_scenarios_3_cars),
+    "SC4H": ("4_cars_conflict", conflict_scenarios_4_cars),
+}
+
+# layout -> env config["hidden_bg"] (absent = no hidden context)
+# Values chosen by the pre-run oracle (docs/reports/2026-12-01/HIDDEN_ORACLE.md): background cars
+# 40 m later / as placed / 30 m earlier along their lanes (shortened to keep the 10 m spawn gap).
+HIDDEN_BG = {
+    "SCH": {"kind": "shift", "values": [-40.0, 0.0, 30.0]},
+    "SC4H": {"kind": "shift", "values": [-40.0, 0.0, 30.0]},
 }
 
 # layout -> (controlled cars, background cars, Master slots = MAPS_N_SLOTS)
@@ -49,6 +61,8 @@ LAYOUT_CARS = {
     "SC": (3, 2, 5),
     "SC4": (4, 2, 6),
     "SC6": (6, 0, 6),
+    "SCH": (3, 2, 5),
+    "SC4H": (4, 2, 6),
 }
 
 

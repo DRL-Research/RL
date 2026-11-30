@@ -144,6 +144,8 @@ def episode_row(args, cfg, m, k, seed, method, arm, n, info, steps, reward, cras
         "z_latency": args.z_latency, "z_loss_p": args.z_loss_p,
         "z_packets_lost": int(info.get("z_packets_lost", 0)),
         "wallclock_s": round(time.time() - t0, 3), "train_git_sha": sha, "eval_git_sha": eval_sha,
+        # hidden-traffic layouts only (SCH / SC4H): the episode's hidden background value
+        **({"hidden_h": float(info["hidden_h"])} if info.get("hidden_h") is not None else {}),
     }
 
 
@@ -236,7 +238,11 @@ def run_baseline(args, cfg: dict, run_dir: str, out: str) -> dict:
     inner = env.inner
     manifest = pd.read_csv(args.manifest)
     stochastic = args.obs_noise_pos > 0 or args.obs_noise_vel > 0 or arm == "random"
-    reps = args.reps if args.reps else (5 if stochastic else 1)
+    # Hidden-traffic layouts (SCH / SC4H): rep r plays hidden value index r % n_values, and a
+    # deterministic policy is evaluated on reps 0..n_values-1, i.e. every config once per value.
+    hidden = inner.config.get("hidden_bg")
+    n_hidden = len(hidden["values"]) if hidden else 0
+    reps = args.reps if args.reps else (5 if stochastic and not hidden else (n_hidden or 1))
     manifest = manifest[manifest["rep"] < reps].reset_index(drop=True)
     if args.limit:
         manifest = manifest.head(args.limit)
@@ -250,6 +256,8 @@ def run_baseline(args, cfg: dict, run_dir: str, out: str) -> dict:
         torch.manual_seed(seed)
         inner.config["scenario_set"] = scenario_set_for_layout(m.layout)  # S -> 3_cars, SC -> 3_cars_conflict
         inner.config["force_scenario_index"] = int(m.scenario_index)
+        if hidden:
+            inner.config["hidden_bg_index"] = int(m.rep) % n_hidden
         probe = EpisodeProbe(N_CTRL)
         on_step = probe
         if has_z:   # feed the broadcast z of this step to the probe (z_mean_abs)

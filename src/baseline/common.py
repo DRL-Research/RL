@@ -58,10 +58,15 @@ def env_config_for_layout(layout: str, a: dict | None = None) -> dict:
     a = a or {}
     rk = dict(collision_reward=a.get("collision_reward", -300), arrived_reward=a.get("arrived_reward", 50),
               starvation_reward=a.get("starvation_reward", -5), high_speed_reward=a.get("high_speed_reward", 5))
+    from src.experiment.scenario_registry import HIDDEN_BG
     n_ctrl, n_bg, scen_set = layout_cars(layout)
-    if layout in ("S", "SC"):
-        return sc.make_env_config_exp5(**rk)
-    return sc.make_env_config_n(n_ctrl, n_bg, scen_set, **rk)
+    if layout in ("S", "SC", "SCH"):
+        cfg = sc.make_env_config_exp5(**rk)
+    else:
+        cfg = sc.make_env_config_n(n_ctrl, n_bg, scen_set, **rk)
+    if layout in HIDDEN_BG:
+        cfg["hidden_bg"] = dict(HIDDEN_BG[layout])
+    return cfg
 
 
 def env_config_from_args(a: dict, train_manifest: str = "") -> dict:
@@ -196,6 +201,7 @@ def run_episode(env: BaselineEnv, act_fn, *, team_mode: str = "return_min", soft
     info = {
         "scenario_index": int(getattr(inner, "last_scenario_index", -1)),
         "static_placed": int(getattr(inner, "last_static_placed", -1)),
+        "hidden_h": getattr(inner, "last_hidden", None),
         "n_background_observed": int(n_bg),
         "steps": int(steps),
         "truncated": traj["truncated"],

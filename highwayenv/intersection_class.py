@@ -419,6 +419,39 @@ class IntersectionEnv(AbstractEnv):
         self.last_static_placed = int(len(safe_static_scenario))
         self.last_static_total = int(len(chosen_scenario["static"]))
 
+        # Hidden traffic context (layouts SCH / SC4H; off unless config["hidden_bg"] is set):
+        # one value h per episode (training: drawn from the global `random` stream; eval:
+        # config["hidden_bg_index"] = manifest rep % n_values, so every config is evaluated
+        # once per value), applied to every
+        # placed background car. Controlled cars observe only their own state, so h is
+        # visible only through the global state (Master / full-observation methods).
+        self.last_hidden = None
+        hb = self.config.get("hidden_bg")
+        if hb:
+            vals = list(hb["values"])
+            fixed = self.config.get("hidden_bg_index")   # set per manifest row by eval_job
+            h = float(vals[int(fixed) % len(vals)] if fixed is not None else vals[random.randrange(len(vals))])
+            for vehicle in all_vehicles[controlled_count:controlled_count + len(safe_static_scenario)]:
+                if hb["kind"] == "speed":
+                    vehicle.speed = h
+                elif hb["kind"] == "shift":
+                    # Move the car h metres along its lane, but never to within 10 m of another
+                    # car (the spawn rule above): the shift is shortened 1 m at a time toward 0.
+                    lane = self.road.network.get_lane(vehicle.lane_index)
+                    s, _ = lane.local_coordinates(vehicle.position)
+                    others = [v.position for v in all_vehicles[:controlled_count + len(safe_static_scenario)]
+                              if v is not vehicle]
+                    step = 1.0 if h > 0 else -1.0
+                    d = h
+                    while abs(d) > 0 and any(np.linalg.norm(np.array(lane.position(s + d, 0)) - p) < 10
+                                             for p in others):
+                        d = d - step if abs(d) >= 1 else 0.0
+                    vehicle.position = np.array(lane.position(s + d, 0))
+                    vehicle.heading = lane.heading_at(s + d)
+                else:
+                    raise ValueError(f"hidden_bg kind {hb['kind']!r}")
+            self.last_hidden = h
+
     def step(self, action: int) -> tuple[np.ndarray, float, bool, bool, dict]:
         self._reward_printed_this_step = False
         obs, reward, terminated, truncated, info = super().step(action)

@@ -44,6 +44,31 @@ Claims about the repo are marked **[verified]** (spot-checked) or **[verify]** (
 >
 >   Monitor `results/P5/pipeline.log`. The night is done when `results/P5/PIPELINE_DONE` exists. The report is `docs/reports/2026-11-30/REPORT_P5.md`.
 
+> **Revision 2026-11-30 (H: "Yes, plan it": a night on a scenario where own state is not enough; launch pending H's approval).**
+> - **Night-3 facts** (`docs/reports/2026-11-30/NIGHT3_REVIEW_SUMMARY.md`):
+>   - MAPS-Q v3 (`maps_q3`) ties VDN/QMIX on SC (0.867);
+>   - it beats MAPPO, IPPO, MAPS-v2 and vdn_full;
+>   - z ≡ 0 at eval is as good as the Master's z;
+>   - SC4/SC6 opened no gap.
+> - **New layouts SCH / SC4H:** SC / SC4 plus one hidden background-traffic value per episode. Both background cars are shifted h ∈ {−40, 0, +30} m along their lanes, keeping the 10 m spawn gap (`scenario_registry.HIDDEN_BG`, `IntersectionEnv._reset`).
+>   - Configs and splits are SC's / SC4's (`scripts/make_hidden_manifests.py`).
+>   - Eval plays every config once per h (rep r → h index r).
+>   - h is visible only in the global state.
+>   - Pre-run oracle (`docs/reports/2026-12-01/HIDDEN_ORACLE.md`): global plan oracle 1.00 vs best h-blind plan 0.87.
+> - **Pipeline:** `scripts/nightly/pipeline6.py`. Pre-registration: `docs/reports/2026-12-01/PIPELINE6_PREREG.md`.
+>   - 12 arms × 5 seeds on SCH and SC4H: own-state, full-state, maps_q3, maps_q3_mixz, maps_q3_zero_z and maps_q3_blind.
+>   - z probes;
+>   - escalation (at most 20 jobs);
+>   - SCH loto.
+> - **Launch (unattended):**
+>
+>   ```bash
+>   cd ~/PycharmProjects/RL-mq
+>   screen -dmS p6 caffeinate -i ~/.venvs/maps-resub/bin/python scripts/nightly/pipeline6.py --ncores 8 --deadline 2026-12-01T07:50
+>   ```
+>
+>   Monitor `results/P6/pipeline.log`. The night is done when `results/P6/PIPELINE_DONE` exists. The report is `docs/reports/2026-12-01/REPORT_P6.md`.
+
 ---
 
 ## 0. Purpose and success criteria
