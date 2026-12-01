@@ -1,0 +1,21 @@
+SCR: 18 configs x 40 episodes x 216 plans, 8 procs
+  1/18 SCR:00:r0:LLL (1391s): T=0 g 1.00 c 0.85 o 0.85
+  2/18 SCR:03:r0:LLR (1471s): T=0 g 1.00 c 0.65 o 0.68
+  3/18 SCR:05:r0:LLS (1477s): T=0 g 1.00 c 0.70 o 0.62
+  4/18 SCR:07:r0:LRR (1887s): T=0 g 1.00 c 0.78 o 0.78
+  5/18 SCR:04:r0:LLS (2028s): T=0 g 1.00 c 0.78 o 0.78
+  6/18 SCR:02:r0:LLR (2132s): T=0 g 1.00 c 0.60 o 0.60
+  7/18 SCR:01:r0:LLL (2346s): T=0 g 1.00 c 0.90 o 0.90
+  8/18 SCR:06:r0:LRR (2350s): T=0 g 1.00 c 0.90 o 0.82
+  9/18 SCR:08:r0:LRS (1472s): T=0 g 1.00 c 0.55 o 0.68
+  10/18 SCR:10:r0:LSS (1546s): T=0 g 1.00 c 1.00 o 1.00
+  11/18 SCR:09:r0:LRS (1725s): T=0 g 1.00 c 0.88 o 0.88
+  12/18 SCR:14:r0:RRS (1377s): T=0 g 1.00 c 0.75 o 0.75
+  13/18 SCR:11:r0:LSS (1937s): T=0 g 1.00 c 0.93 o 1.00
+  14/18 SCR:12:r0:RRR (1862s): T=0 g 1.00 c 0.95 o 0.93
+  15/18 SCR:15:r0:RRS (1791s): T=0 g 1.00 c 0.90 o 0.88
+  16/18 SCR:16:r0:RSS (1566s): T=0 g 1.00 c 0.88 o 0.82
+  17/18 SCR:13:r0:RRR (2389s): T=0 g 0.90 c 0.50 o 0.50
+  18/18 SCR:17:r0:SSS (2145s): T=0 g 0.85 c 0.50 o 0.50
+{"deadlines": [0], "cv": true, "per_deadline": {"0": {"global_oracle": 0.9861111111111112, "config_only_bound": 0.7763888888888889, "own_state_estimate": 0.7749999999999999, "info_gap_estimate": 0.21111111111111125}}, "layout": "SCR", "jitter": {"lo": -40.0, "hi": 30.0}, "n_configs": 18, "rotations": [0], "episodes_per_config": 40, "delays": [0, 2, 4, 7, 11, 16], "n_plans": 216, "global_oracle": 0.9861111111111112, "config_only_bound": 0.7763888888888889, "own_state_estimate": 0.7749999999999999, "info_gap_upper_estimate": 0.21111111111111125, "global_minus_config_only": 0.20972222222222225, "wallclock_s": 5168.0, "procs": 8, "mean_config_cpu_s": 1827.2841398318608, "seed_rule": "jitter_seed = 1e9 + (crc32('oracle|<layout>|<scenario_index>') % 1e7) * 100 + episode"}
+NOTE: own_state_estimate is a LOWER bound on the decentralised (own-state) optimum (tertile bins of each car's own shift, open-loop delays, coordinate ascent), so global_oracle - own_state_estimate is an UPPER estimate of the information gap. global_oracle needs every car's jitter; config_only_bound knows only the config.

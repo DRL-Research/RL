@@ -1,0 +1,43 @@
+{
+  "deadlines": [
+    0
+  ],
+  "cv": true,
+  "per_deadline": {
+    "0": {
+      "global_oracle": 0.9861111111111112,
+      "config_only_bound": 0.7763888888888889,
+      "own_state_estimate": 0.7749999999999999,
+      "info_gap_estimate": 0.21111111111111125
+    }
+  },
+  "layout": "SCR",
+  "jitter": {
+    "lo": -40.0,
+    "hi": 30.0
+  },
+  "n_configs": 18,
+  "rotations": [
+    0
+  ],
+  "episodes_per_config": 40,
+  "delays": [
+    0,
+    2,
+    4,
+    7,
+    11,
+    16
+  ],
+  "n_plans": 216,
+  "global_oracle": 0.9861111111111112,
+  "config_only_bound": 0.7763888888888889,
+  "own_state_estimate": 0.7749999999999999,
+  "info_gap_upper_estimate": 0.21111111111111125,
+  "global_minus_config_only": 0.20972222222222225,
+  "note": "own_state_estimate is a LOWER bound on the decentralised (own-state) optimum (tertile bins of each car's own shift, open-loop delays, coordinate ascent), so global_oracle - own_state_estimate is an UPPER estimate of the information gap. global_oracle needs every car's jitter; config_only_bound knows only the config.",
+  "wallclock_s": 5168.0,
+  "procs": 8,
+  "mean_config_cpu_s": 1827.2841398318608,
+  "seed_rule": "jitter_seed = 1e9 + (crc32('oracle|<layout>|<scenario_index>') % 1e7) * 100 + episode"
+}

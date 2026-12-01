@@ -1,0 +1,78 @@
+{
+  "deadlines": [
+    0,
+    35,
+    30,
+    25,
+    22,
+    20
+  ],
+  "cv": true,
+  "per_deadline": {
+    "0": {
+      "global_oracle": 0.9777777777777779,
+      "config_only_bound": 0.7444444444444445,
+      "own_state_estimate": 0.7444444444444445,
+      "info_gap_estimate": 0.2333333333333334
+    },
+    "20": {
+      "global_oracle": 0.9777777777777779,
+      "config_only_bound": 0.7444444444444445,
+      "own_state_estimate": 0.7444444444444445,
+      "info_gap_estimate": 0.2333333333333334
+    },
+    "22": {
+      "global_oracle": 0.9777777777777779,
+      "config_only_bound": 0.7444444444444445,
+      "own_state_estimate": 0.7444444444444445,
+      "info_gap_estimate": 0.2333333333333334
+    },
+    "25": {
+      "global_oracle": 0.9777777777777779,
+      "config_only_bound": 0.7444444444444445,
+      "own_state_estimate": 0.7444444444444445,
+      "info_gap_estimate": 0.2333333333333334
+    },
+    "30": {
+      "global_oracle": 0.9777777777777779,
+      "config_only_bound": 0.7444444444444445,
+      "own_state_estimate": 0.7444444444444445,
+      "info_gap_estimate": 0.2333333333333334
+    },
+    "35": {
+      "global_oracle": 0.9777777777777779,
+      "config_only_bound": 0.7444444444444445,
+      "own_state_estimate": 0.7444444444444445,
+      "info_gap_estimate": 0.2333333333333334
+    }
+  },
+  "layout": "SCR",
+  "jitter": {
+    "lo": 0.0,
+    "hi": 40.0
+  },
+  "n_configs": 18,
+  "rotations": [
+    0
+  ],
+  "episodes_per_config": 10,
+  "delays": [
+    0,
+    2,
+    4,
+    7,
+    11,
+    16
+  ],
+  "n_plans": 216,
+  "global_oracle": 0.9777777777777779,
+  "config_only_bound": 0.7444444444444445,
+  "own_state_estimate": 0.7444444444444445,
+  "info_gap_upper_estimate": 0.2333333333333334,
+  "global_minus_config_only": 0.2333333333333334,
+  "note": "own_state_estimate is a LOWER bound on the decentralised (own-state) optimum (tertile bins of each car's own shift, open-loop delays, coordinate ascent), so global_oracle - own_state_estimate is an UPPER estimate of the information gap. global_oracle needs every car's jitter; config_only_bound knows only the config.",
+  "wallclock_s": 904.7,
+  "procs": 8,
+  "mean_config_cpu_s": 307.4593474732505,
+  "seed_rule": "jitter_seed = 1e9 + (crc32('oracle|<layout>|<scenario_index>') % 1e7) * 100 + episode"
+}

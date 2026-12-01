@@ -23,6 +23,21 @@ Stochastic arrivals: the SC / SC4 configs and splits, with every car independent
 
 Priority order, used to choose the primary layout: SCR, SC4R, SCR_J20, SCR_J10.
 
+## P0 oracle results (recorded 2026-12-01, before any training)
+`scripts/jitter_oracle.py` on SCR, cross-validated (plans fit on half the episodes, scored on the other half), 18 configs, delays {0, 2, 4, 7, 11, 16}.
+
+| run | episodes / config | global oracle | config-only | own-state est. | gap (upper est.) |
+|---|---:|---:|---:|---:|---:|
+| SCR [−40, 30], canonical | 40 | 0.986 | 0.776 | 0.775 | **0.211** |
+| SCR [−40, 30] | 10 | 0.994 | 0.700 | 0.694 | 0.300 |
+| [0, 40] | 10 | – | – | – | 0.233 |
+| [−20, 40] | 10 | – | – | – | 0.261 |
+
+- **Canonical file:** `docs/reports/2026-12-01/p0/jitter_oracle_SCR.json` (the 40-episode run). The 10-episode estimates are noisy and biased upward.
+- **Deadlines** (T = 20–35) changed nothing: every successful oracle plan finishes by step 26.
+- **Reading:** a car's own shift adds almost nothing over the config (0.775 vs 0.776). The value is in the *other* cars' shifts, which is the information z could carry. The own-state estimate is a lower bound on the decentralised optimum, so 0.211 is an upper estimate of the gap.
+- **Consequence under the rule as written:** SCR fails G1 (0.211 < 0.25). SC4R, SCR_J20 and SCR_J10 have no oracle, so they fail G1 too. Stop rule 1 would fire before any training. **The G1 threshold has not been changed; any change is the PI's decision and will be recorded here as a post-oracle amendment.**
+
 ## Stage L + D: admission gates
 No MAPS run is involved in the gate decision.
 

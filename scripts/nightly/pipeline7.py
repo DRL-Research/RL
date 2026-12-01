@@ -146,12 +146,12 @@ def stage_l(a, dec):
 
 
 def oracle(layout):
-    p = os.path.join(ORACLE_DIR, f"jitter_oracle_{layout}.json")
+    p = os.path.join(ORACLE_DIR, f"jitter_oracle_{layout}.json")   # the canonical (pre-registered) oracle run
     if not os.path.exists(p):
         return None
     o = json.load(open(p))
     g = o.get("global_oracle")
-    own = o.get("own_state_est", o.get("own_state"))
+    own = o.get("own_state_estimate")
     return {"global": g, "own_state_est": own, "config_only": o.get("config_only")}
 
 
