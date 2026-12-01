@@ -61,3 +61,77 @@ def test_learners_accept_ego(method, kw):
     gs = np.random.default_rng(1).uniform(-1, 1, C.GLOBAL_DIM).astype(np.float32)
     ctrl = np.random.default_rng(2).uniform(-1, 1, (N, D)).astype(np.float32)
     assert len(L.greedy_act(gs, ctrl, np.ones(N, bool))) == N
+
+
+def _rot_gs(gs, k):
+    g = np.asarray(gs, np.float32).reshape(S, D + 1).copy()
+    g[:, :D] = _rot(g[:, :D], k)
+    return g.reshape(-1)
+
+
+@pytest.mark.parametrize("base", ["nbr:inf", "nbr:30", "full", "local"])
+def test_egof_rotation_invariant(base):
+    rng = np.random.default_rng(1)
+    gs = rng.uniform(-0.5, 0.5, (S, D + 1)).astype(np.float32)
+    gs[:, D] = 0
+    ctrl = gs[:N, :D].copy()
+    gs = gs.reshape(-1)
+    k = C.with_own_obs(base, "egof")
+    o = C.local_obs(gs, ctrl, k, True)
+    assert o.shape == (N, C.local_obs_dim(k, True))
+    for r in range(1, 4):
+        np.testing.assert_allclose(C.local_obs(_rot_gs(gs, r), _rot(ctrl, r), k, True), o, atol=1e-5)
+    if base != "local":   # the absolute-frame version is not invariant
+        assert np.abs(C.local_obs(_rot_gs(gs, 1), _rot(ctrl, 1), C.with_own_obs(base, "ego"), True)
+                      - C.local_obs(gs, ctrl, C.with_own_obs(base, "ego"), True)).max() > 1e-2
+
+
+def test_egof_own_frame_values():
+    """A neighbour 0.1 further out on the same radial line maps to (+0.1, 0) relative."""
+    gs = np.zeros((S, D + 1), np.float32)
+    gs[0, :D] = [0.0, 0.5, 0.0, -0.3]
+    gs[1, :D] = [0.0, 0.6, 0.0, -0.3]
+    ctrl = gs[:N, :D].copy()
+    o = C.local_obs(gs.reshape(-1), ctrl, "egof/nbr:inf", False)
+    np.testing.assert_allclose(o[0, D:D + 5], [0.1, 0.0, 0.0, 0.0, 1.0], atol=1e-6)
+
+
+def test_learner_accepts_egof():
+    from src.baseline.common import build_learner
+    a = dict(lr=5e-4, hidden="16,16", embedding_size=4, episodes=10, q_batch=4, learning_starts=0,
+             updates_per_episode=1, own_obs="egof", sense_radius=float("inf"))
+    assert build_learner("vdn", a).obs_kind == "egof/nbr:inf"
+
+
+def test_canon_gs_rotation_invariant():
+    rng = np.random.default_rng(2)
+    g = rng.uniform(-0.5, 0.5, (S, D + 1)).astype(np.float32)
+    g[0, :2] = [0.03, 0.7]           # car 0 starts near the +y axis
+    gs = g.reshape(-1)
+    c0 = C.canon_gs(gs, C.canon_k(gs))
+    assert abs(c0.reshape(S, D + 1)[0, 1]) < 0.1 and c0.reshape(S, D + 1)[0, 0] > 0.6
+    for r in range(1, 4):
+        gr = _rot_gs(gs, r)
+        np.testing.assert_allclose(C.canon_gs(gr, C.canon_k(gr)), c0, atol=1e-6)
+    np.testing.assert_array_equal(C.canon_gs(gs, 0), gs)
+    np.testing.assert_array_equal(C.canon_gs(np.stack([gs, gs]), 1)[1], C.canon_gs(gs, 1))
+
+
+def test_master_canon_z_invariant():
+    """Same scene at 4 rotations -> identical z from a canonicalising Master."""
+    from src.baseline.common import build_learner
+    torch.manual_seed(0)
+    a = dict(lr=5e-4, hidden="16,16", embedding_size=4, episodes=10, q_batch=4, learning_starts=0,
+             updates_per_episode=1, own_obs="egof", master_canon=True)
+    L = build_learner("maps_q", a)
+    rng = np.random.default_rng(3)
+    g = rng.uniform(-0.5, 0.5, (S, D + 1)).astype(np.float32)
+    g[0, :2] = [0.03, 0.7]
+    zs = []
+    for r in range(4):
+        gr = _rot_gs(g.reshape(-1), r)
+        L.episode_reset(); L._plan_step, L._plan_z = 0, None
+        L.greedy_act(gr, gr.reshape(S, D + 1)[:N, :D], np.ones(N, bool))
+        zs.append(L.last_z)
+    for z in zs[1:]:
+        np.testing.assert_allclose(z, zs[0], atol=1e-5)

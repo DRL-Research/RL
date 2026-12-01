@@ -37,7 +37,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from src.baseline.common import (GLOBAL_DIM, N_CTRL, N_SLOTS, batch_local_obs, local_obs, local_obs_dim, mlp,
-                                 n_params, sense_kind, with_own_obs)
+                                 canon_gs, canon_k, n_params, sense_kind, with_own_obs)
 from src.baseline.ppo import _hidden
 
 
@@ -225,6 +225,8 @@ class QMixLearner:
         # ── P0 (z-coordination plan) ──
         self.master_arch = str(a.get("master_arch") or "mlp") if hm else "mlp"      # M3
         self.z_discrete = int(a.get("z_discrete") or 0) if hm else 0                # M4
+        self.master_canon = bool(a.get("master_canon", False)) if hm else False   # rotation-canonical Master input
+        self._canon_k = 0
         self.z_control = str(a.get("z_control") or "none") if hm else "none"        # randproj / shuffled
         if self.z_control not in ("none", "randproj", "shuffled"):
             raise ValueError(f"--z-control {self.z_control}")
@@ -322,6 +324,8 @@ class QMixLearner:
         state from an EARLIER episode (zeros before the first episode ends), so z has the right
         marginal distribution but carries no information about the current episode."""
         s = np.asarray(gs, dtype=np.float32)
+        if self.master_canon:
+            s = canon_gs(s, self._canon_k)
         if self.z_control != "shuffled":
             return s
         self._bank_pending.append(s.copy())
@@ -332,6 +336,8 @@ class QMixLearner:
         o = torch.as_tensor(local_obs(gs, ctrl, self.obs_kind, self.agent_id))
         if not self.has_master:
             return self.q(o)
+        if self._plan_step == 0 and self.master_canon:
+            self._canon_k = canon_k(gs)          # first step of the episode fixes the frame
         if self._plan_z is None or self._plan_step % self.z_period == 0:
             z = self._z(self.master, torch.as_tensor(self._master_input(gs)).view(1, -1), noise)
             if train:
@@ -386,6 +392,9 @@ class QMixLearner:
                         no, traj["next_gs"], traj["next_active"], d)
         if self.has_master:
             gs, ngs, k = traj["gs"], traj["next_gs"], self.z_period
+            if self.master_canon and len(gs):
+                ck = canon_k(gs[0])
+                gs, ngs = canon_gs(gs, ck), canon_gs(ngs, ck)
             p = lambda t: (t // k) * k
             sp = np.stack([gs[p(t)] for t in range(T)]) if T else gs
             nsp = np.stack([(gs[p(t + 1)] if t + 1 < T else (ngs[t] if (t + 1) % k == 0 else gs[p(t)]))

@@ -93,6 +93,26 @@ if VARIANT == "ego":
     VDN = VDN + EGO_FLAG
     GATE_ARMS = {k: v + EGO_FLAG for k, v in GATE_ARMS.items()}
     SCREEN_ARMS = {k: v + EGO_FLAG for k, v in SCREEN_ARMS.items()}
+elif VARIANT == "egof":
+    # pipeline 9 (docs/reports/2026-12-02/p9/PIPELINE9_PREREG.md): P8 failed G3 because the
+    # privileged block (other cars, relative, world axes) is not rotation-invariant while eval_val
+    # holds every config at an unseen rotation. Fix: every other-car / global block is rotated into
+    # the car's own frame (--own-obs egof), and the Master reads a rotation-canonical global state
+    # (--master-canon). 5 seeds (standing rule); one screen layout (time budget).
+    EGO_FLAG = " --own-obs egof"
+    OUT = os.path.join(R, "results", "P9")
+    DEC = os.path.join(OUT, "decisions.json")
+    REP = os.path.join(R, "docs", "reports", "2026-12-02", "p9")
+    ORACLE_DIR = os.path.join(R, "docs", "reports", "2026-12-02", "coarse")
+    P2.OUT, P2.LOG = OUT, os.path.join(OUT, "pipeline.log")
+    SEEDS = [0, 1, 2, 3, 4]
+    MAX_SCREEN_LAYOUTS = 1
+    CANDIDATES = ["SCH", "SC"]
+    LAYOUT_ENV = {"SC": {"MAPS_N_CTRL": "3", "MAPS_N_SLOTS": "5"},
+                  "SCH": {"MAPS_N_CTRL": "3", "MAPS_N_SLOTS": "5"}}
+    VDN = VDN + EGO_FLAG
+    GATE_ARMS = {k: v + EGO_FLAG for k, v in GATE_ARMS.items()}
+    SCREEN_ARMS = {k: v + EGO_FLAG + (" --master-canon" if "maps_q" in v else "") for k, v in SCREEN_ARMS.items()}
 elif VARIANT:
     raise SystemExit(f"unknown P7_VARIANT {VARIANT!r}")
 MAPS_CANDIDATES = ["M1_v3", "M2_plain", "M3_attn_pa", "M4_disc_pa", "M6_mixz"]

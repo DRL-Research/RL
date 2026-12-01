@@ -108,7 +108,7 @@ def parse_args(argv=None):
                         "(train and, via eval_job --proto-plan auto, eval).")
     # IDM
     # ── P0 (z-coordination plan): sensing, MAPS variants and controls, communication ──
-    p.add_argument("--own-obs", choices=("abs", "ego"), default="abs",
+    p.add_argument("--own-obs", choices=("abs", "ego", "egof"), default="abs",
                    help="own-state block of every agent input: abs = [x, y, vx, vy] (default); ego = "
                         "rotation-invariant [r, v_radial, v_tangential, speed] (does not identify the config)")
     p.add_argument("--sense-radius", type=float, default=None,
@@ -120,6 +120,8 @@ def parse_args(argv=None):
     p.add_argument("--z-discrete", type=int, default=0,
                    help="maps_q: K>0 = discrete plan tokens (straight-through Gumbel-softmax, K codes "
                         "embedded to --embedding-size); 0 = continuous tanh z")
+    p.add_argument("--master-canon", action="store_true",
+                   help="maps_q: rotate the Master's global state so controlled car 0 starts on the +x axis")
     p.add_argument("--z-control", choices=("none", "randproj", "shuffled"), default="none",
                    help="maps_q controls: randproj = frozen random Master (z = fixed random projection "
                         "of s); shuffled = z computed from another episode's state at train and eval")

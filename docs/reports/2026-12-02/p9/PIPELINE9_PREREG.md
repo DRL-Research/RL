@@ -1,0 +1,22 @@
+# Pipeline 9 pre-registration: own-frame observations + rotation-canonical Master
+
+Written 2026-12-02 00:20 before any P9 job ran. Launched unattended under the user's standing approval for the night ("continue with your recommended plan").
+
+## Why P8 failed G3 (diagnosis)
+- **Training curves end level.** In P8, privileged VDN and own-state VDN reached the same training success. SC: 0.82 vs 0.81. SCH: 0.73 vs 0.74. These are the last 450 episodes, 3 seeds.
+- **Validation tests unseen rotations.** On both layouts, all 18 eval_val configs appear in tune_train with the same base config and turn combination, but **0 of 18** at the same rotation.
+- **The privileged block depends on the world frame.** The ego own state is rotation-invariant, so it carries over to an unseen rotation. The privileged block holds the other cars' relative [dx, dy, dvx, dvy] in world axes, so a rotated scene is a new input. The Master's 25-D global state has the same problem.
+- **Conclusion:** the −0.22 and −0.12 "gains" in P8 measure failure to generalise across rotation, not the value of the information.
+- **Simulator asymmetry (disclosed, not fixed):** the env is not exactly symmetric under 90° rotation. Step-0 observations match exactly, and even rotations (r0 and r2) stay identical, and so do odd ones (r1 and r3). Between even and odd rotations, some episodes diverge after about 2–10 steps under the same open-loop plan. In 5 of 18 checked (config, plan) pairs the outcome flips, crash vs no crash. That is hidden variation no observation can remove.
+
+## Changes (everything else = P8 / P7 prereg)
+1. **`--own-obs egof`, on every arm.** The own block is the ego features [r, v_rad, v_tan, |v|], as in P8. Every other-car block (`nbr:*`) and the `full` global block is rotated by −θ_i, where θ_i is the angle of car i's position. Verified invariant under 90° rotation, by unit tests and on real env step-0 states.
+2. **`--master-canon`, MAPS-Q arms only.** The Master reads the global state rotated by −k·90°, with k set from controlled car 0's position at the episode's first step and fixed for the episode. It is applied both when acting and to the replayed plan states. The information is the same; only the frame is canonical.
+3. **Seeds 0–4 (5 seeds)**, per the standing rule.
+4. **Candidates in order: SCH, then SC.** The screen runs on **one** gated layout, the first that passes (time budget about 8 h). SC needs own-state VDN ≤ 0.80 (G4); P8 measured 0.833 with 3 seeds.
+
+## Unchanged
+- **Gates:** G1 ≥ 0.20, G2 ≥ 0.90, G3 privileged − own ≥ 0.15 (eval_val, seed means), G4 own-state VDN ≤ 0.80.
+- **Oracle files:** `docs/reports/2026-12-02/coarse/jitter_oracle_{SC,SCH}.json`. The own state is unchanged from P8, so the own-state oracle is the same.
+- **Screen arms, z probes and selection rule** as P7. Stop rule 2: no MAPS variant with Master z − zero z ≥ 0.02 and CI lower bound > 0.
+- **Data:** selection data only (tune_train → eval_val). No held-out split is touched.

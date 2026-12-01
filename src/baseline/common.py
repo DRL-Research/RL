@@ -232,12 +232,15 @@ def sense_kind(base_kind: str, radius) -> str:
 
 
 EGO = "ego/"
+EGOF = "egof/"   # ego own state + every other block rotated into the car's own frame
 
 
 def with_own_obs(kind: str, own_obs) -> str:
     """--own-obs ego: replace the own [x, y, vx, vy] block by rotation-invariant ego features."""
     if own_obs in (None, "abs"):
         return kind
+    if own_obs == "egof":
+        return EGOF + kind
     if own_obs != "ego":
         raise ValueError(f"own_obs {own_obs!r}")
     return EGO + kind
@@ -256,6 +259,38 @@ def ego_features(ctrl: np.ndarray) -> np.ndarray:
     out = np.stack([r, (x * vx + y * vy) / safe, (x * vy - y * vx) / safe, np.sqrt(vx * vx + vy * vy)], 1)
     out[r < 1e-6, 1:3] = 0.0
     return out.astype(np.float32)
+
+
+def _to_own_frame(block: np.ndarray, ctrl: np.ndarray) -> np.ndarray:
+    """Rotate [x, y, vx, vy] quadruples in block (N, 4k) by -theta_i, theta_i = angle of car i's
+    own position about the centre, so the car's own position maps to (r, 0). Under a rotation of
+    the whole scene every quadruple and theta_i rotate together, so the result is invariant.
+    Rows of an arrived car (own state all-zero) are left as they are (all-zero by construction)."""
+    c = np.asarray(ctrl, dtype=np.float32).reshape(-1, STATE_DIM)
+    th = np.arctan2(c[:, 1], c[:, 0])
+    co, si = np.cos(th)[:, None], np.sin(th)[:, None]
+    b = np.asarray(block, dtype=np.float32).reshape(len(c), -1, STATE_DIM).copy()
+    for i0 in (0, 2):
+        x, y = b[:, :, i0].copy(), b[:, :, i0 + 1].copy()
+        b[:, :, i0], b[:, :, i0 + 1] = co * x + si * y, -si * x + co * y
+    return b.reshape(len(c), -1)
+
+
+def canon_k(gs0: np.ndarray) -> int:
+    """--master-canon: the quarter-turn k that brings controlled car 0's position at the episode's
+    first step onto the +x axis (k = round(angle / 90 deg) mod 4). Fixed for the whole episode."""
+    x, y = np.asarray(gs0, dtype=np.float32).reshape(N_SLOTS, STATE_DIM + 1)[0, :2]
+    return int(np.round(np.arctan2(y, x) / (np.pi / 2))) % 4
+
+
+def canon_gs(gs: np.ndarray, k: int) -> np.ndarray:
+    """Rotate every slot's [x, y, vx, vy] of a global state (..., 25) by -k quarter turns (exact)."""
+    g = np.array(gs, dtype=np.float32, copy=True)
+    v = g.reshape(g.shape[:-1] + (N_SLOTS, STATE_DIM + 1))
+    for _ in range(int(k) % 4):
+        x, y, vx, vy = (v[..., i].copy() for i in range(4))
+        v[..., 0], v[..., 1], v[..., 2], v[..., 3] = y, -x, vy, -vx
+    return v.reshape(g.shape)
 
 
 def _nbr_radius(kind: str) -> float:
@@ -296,6 +331,22 @@ def local_obs(gs: np.ndarray, ctrl: np.ndarray, kind: str, agent_id: bool) -> np
         o = local_obs(gs, ctrl, kind[len(EGO):], agent_id)
         o[:, :STATE_DIM] = ego_features(ctrl)
         return o
+    if kind.startswith(EGOF):
+        base = kind[len(EGOF):]
+        o = local_obs(gs, ctrl, base, agent_id)
+        live = np.abs(np.asarray(ctrl, np.float32).reshape(N_CTRL, STATE_DIM)).sum(1) > 0
+        if base.startswith("nbr:"):
+            nb = o[:, STATE_DIM:STATE_DIM + (N_SLOTS - 1) * NBR_FEAT].reshape(N_CTRL, N_SLOTS - 1, NBR_FEAT)
+            rot = _to_own_frame(nb[:, :, :STATE_DIM].reshape(N_CTRL, -1), ctrl).reshape(N_CTRL, N_SLOTS - 1, STATE_DIM)
+            nb[:, :, :STATE_DIM] = np.where(live[:, None, None], rot, nb[:, :, :STATE_DIM])
+            o[:, STATE_DIM:STATE_DIM + (N_SLOTS - 1) * NBR_FEAT] = nb.reshape(N_CTRL, -1)
+        elif base == "full":
+            g = o[:, STATE_DIM:STATE_DIM + GLOBAL_DIM].reshape(N_CTRL, N_SLOTS, STATE_DIM + 1)
+            rot = _to_own_frame(g[:, :, :STATE_DIM].reshape(N_CTRL, -1), ctrl).reshape(N_CTRL, N_SLOTS, STATE_DIM)
+            g[:, :, :STATE_DIM] = np.where(live[:, None, None], rot, g[:, :, :STATE_DIM])
+            o[:, STATE_DIM:STATE_DIM + GLOBAL_DIM] = g.reshape(N_CTRL, -1)
+        o[:, :STATE_DIM] = ego_features(ctrl)
+        return o
     ctrl = np.asarray(ctrl, dtype=np.float32).reshape(N_CTRL, STATE_DIM)
     parts = [ctrl]
     if kind == "full":
@@ -310,8 +361,9 @@ def local_obs(gs: np.ndarray, ctrl: np.ndarray, kind: str, agent_id: bool) -> np
 
 
 def local_obs_dim(kind: str, agent_id: bool) -> int:
-    if kind.startswith(EGO):
-        kind = kind[len(EGO):]
+    for pre in (EGO, EGOF):
+        if kind.startswith(pre):
+            kind = kind[len(pre):]
     extra = GLOBAL_DIM if kind == "full" else ((N_SLOTS - 1) * NBR_FEAT if kind.startswith("nbr:") else 0)
     return STATE_DIM + extra + (N_CTRL if agent_id else 0)
 
