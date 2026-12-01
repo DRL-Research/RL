@@ -1,0 +1,6 @@
+{
+ "episodes": "oracle SCR (18 configs) x episodes 4-39 = 648; parameters picked on episodes 0-3",
+ "fcfs_full_info_all_cars": 0.858,
+ "fcfs_controlled_cars_only": 0.778,
+ "fcfs_full_info_no_rear_guard": 0.296
+}
