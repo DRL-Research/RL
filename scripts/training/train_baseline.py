@@ -108,6 +108,9 @@ def parse_args(argv=None):
                         "(train and, via eval_job --proto-plan auto, eval).")
     # IDM
     # ── P0 (z-coordination plan): sensing, MAPS variants and controls, communication ──
+    p.add_argument("--own-obs", choices=("abs", "ego"), default="abs",
+                   help="own-state block of every agent input: abs = [x, y, vx, vy] (default); ego = "
+                        "rotation-invariant [r, v_radial, v_tangential, speed] (does not identify the config)")
     p.add_argument("--sense-radius", type=float, default=None,
                    help="local-sensing obs: own state ++ relative states of other cars within R metres "
                         "(inf = all cars, the privileged learner). Default: own state only.")

@@ -32,8 +32,8 @@ def cell(v):
 def main():
     os.makedirs(REP, exist_ok=True)
     dec = json.load(open(P7.DEC)) if os.path.exists(P7.DEC) else {}
-    L = ["# Pipeline 7 auto-report (plan phases P1 gates + P2 screen)", "",
-         "Rules: `PIPELINE7_PREREG.md`. Selection data only: train `tune_train`, evaluate `eval_val`. "
+    L = [("# Pipeline 8 auto-report (ego Worker own state; P1 gates + P2 screen)" if P7.VARIANT == "ego" else "# Pipeline 7 auto-report (plan phases P1 gates + P2 screen)"), "",
+         ("Rules: `PIPELINE8_PREREG.md`. " if P7.VARIANT == "ego" else "Rules: `PIPELINE7_PREREG.md`. ") + " Selection data only: train `tune_train`, evaluate `eval_val`. "
          "Seed = unit; CIs = 95% percentile bootstrap over seeds (3 seeds: wide, descriptive).", ""]
     g = dec.get("gates", {})
     if g:
@@ -73,8 +73,8 @@ def main():
     if os.path.exists(log):
         bad = [x.strip() for x in open(log) if "FAIL" in x or "skip (deadline)" in x or "crashed" in x]
         L += ["## Failures / deadline skips", ""] + ([f"- `{b}`" for b in bad] or ["none"]) + [""]
-    open(os.path.join(REP, "REPORT_P7.md"), "w").write("\n".join(L) + "\n")
-    print("wrote", os.path.join(REP, "REPORT_P7.md"))
+    open(os.path.join(REP, "REPORT_P8.md" if P7.VARIANT == "ego" else "REPORT_P7.md"), "w").write("\n".join(L) + "\n")
+    print("wrote", REP)
 
 
 if __name__ == "__main__":

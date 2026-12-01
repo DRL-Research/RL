@@ -76,6 +76,25 @@ SCREEN_ARMS = {
     "commnet": "--method commnet --lr 0.001 --eps-decay-episodes 450",
     "tarmac": "--method tarmac --lr 0.001 --eps-decay-episodes 450",
 }
+# ── variant 'ego' (P7_VARIANT=ego; pipeline 8, docs/reports/2026-12-03/PIPELINE8_PREREG.md) ──
+# Same stages, gates and arms, on SC / SCH with rotation-invariant Worker own state
+# (--own-obs ego on every arm). Oracle: scripts/ego_oracle.py (docs/reports/2026-12-02/coarse).
+VARIANT = os.environ.get("P7_VARIANT", "")
+if VARIANT == "ego":
+    EGO_FLAG = " --own-obs ego"
+    OUT = os.path.join(R, "results", "P8")
+    DEC = os.path.join(OUT, "decisions.json")
+    REP = os.path.join(R, "docs", "reports", "2026-12-03")
+    ORACLE_DIR = os.path.join(R, "docs", "reports", "2026-12-02", "coarse")
+    P2.OUT, P2.LOG = OUT, os.path.join(OUT, "pipeline.log")
+    CANDIDATES = ["SC", "SCH"]
+    LAYOUT_ENV = {"SC": {"MAPS_N_CTRL": "3", "MAPS_N_SLOTS": "5"},
+                  "SCH": {"MAPS_N_CTRL": "3", "MAPS_N_SLOTS": "5"}}
+    VDN = VDN + EGO_FLAG
+    GATE_ARMS = {k: v + EGO_FLAG for k, v in GATE_ARMS.items()}
+    SCREEN_ARMS = {k: v + EGO_FLAG for k, v in SCREEN_ARMS.items()}
+elif VARIANT:
+    raise SystemExit(f"unknown P7_VARIANT {VARIANT!r}")
 MAPS_CANDIDATES = ["M1_v3", "M2_plain", "M3_attn_pa", "M4_disc_pa", "M6_mixz"]
 PROBE_ARMS = MAPS_CANDIDATES + ["C_randproj"]
 SENSE_RADII = [15, 30, 60]
@@ -291,7 +310,7 @@ def main():
         DEADLINE = dt.datetime.fromisoformat(a.deadline)
     os.makedirs(OUT, exist_ok=True)
     dec = load_dec()
-    log(f"pipeline7 start stages={a.stages} dry={a.dry_run} deadline={a.deadline}")
+    log(f"pipeline7{(' variant ' + VARIANT) if VARIANT else ''} start stages={a.stages} dry={a.dry_run} deadline={a.deadline} out={OUT}")
     st = a.stages.split(",")
     for name, fn in (("L", stage_l), ("D", stage_d), ("S", stage_s), ("K", stage_k)):
         if name in st:

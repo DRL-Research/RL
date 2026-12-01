@@ -464,12 +464,35 @@ class IntersectionEnv(AbstractEnv):
         aj = self.config.get("arrival_jitter")
         if aj:
             placed = list(all_vehicles[:controlled_count + len(safe_static_scenario)])
-            lo, hi = float(aj["lo"]), float(aj["hi"])
             js = self.config.get("jitter_seed")
-            if js is not None:
-                draws = [float(x) for x in np.random.default_rng(int(js)).uniform(lo, hi, size=len(placed))]
+            if "values" in aj:
+                # Discrete mode (coarse hidden arrivals): each affected car gets one of aj["values"]
+                # (cars: "all" | "bg" | "ctrl"; unaffected cars keep 0). config["jitter_code"]
+                # (int, mixed radix over the affected cars in placement order) fixes the
+                # combination exactly (oracle / eval); else jitter_seed, else the `random` stream.
+                vals = [float(v) for v in aj["values"]]
+                who = aj.get("cars", "all")
+                aff = [i for i in range(len(placed))
+                       if who == "all" or (who == "bg") == (i >= controlled_count)]
+                code = self.config.get("jitter_code")
+                if code is not None:
+                    code = int(code)
+                    picks = []
+                    for _ in aff:
+                        picks.append(code % len(vals)); code //= len(vals)
+                elif js is not None:
+                    picks = [int(x) for x in np.random.default_rng(int(js)).integers(0, len(vals), size=len(aff))]
+                else:
+                    picks = [random.randrange(len(vals)) for _ in aff]
+                draws = [0.0] * len(placed)
+                for i, k in zip(aff, picks):
+                    draws[i] = vals[k]
             else:
-                draws = [random.uniform(lo, hi) for _ in placed]
+                lo, hi = float(aj["lo"]), float(aj["hi"])
+                if js is not None:
+                    draws = [float(x) for x in np.random.default_rng(int(js)).uniform(lo, hi, size=len(placed))]
+                else:
+                    draws = [random.uniform(lo, hi) for _ in placed]
             applied = []
             for vehicle, d in zip(placed, draws):
                 lane = self.road.network.get_lane(vehicle.lane_index)

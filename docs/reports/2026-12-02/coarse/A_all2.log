@@ -1,0 +1,20 @@
+A_all2: cars=all values=[-40.0, 30.0] -> 32 combos x 18 configs x 125 plans
+  1/18 cfg 12 (752s): global 0.94 own 0.94 cfg-only 0.94 hedge False
+  2/18 cfg 20 (833s): global 1.00 own 0.97 cfg-only 0.94 hedge False
+  3/18 cfg 28 (922s): global 1.00 own 0.75 cfg-only 0.75 hedge False
+  4/18 cfg 8 (949s): global 0.88 own 0.88 cfg-only 0.72 hedge False
+  5/18 cfg 4 (955s): global 1.00 own 1.00 cfg-only 1.00 hedge True
+  6/18 cfg 16 (964s): global 1.00 own 1.00 cfg-only 1.00 hedge True
+  7/18 cfg 24 (1013s): global 1.00 own 1.00 cfg-only 1.00 hedge True
+  8/18 cfg 0 (1027s): global 1.00 own 1.00 cfg-only 1.00 hedge True
+  9/18 cfg 36 (737s): global 1.00 own 1.00 cfg-only 1.00 hedge True
+  10/18 cfg 32 (830s): global 1.00 own 0.75 cfg-only 0.75 hedge False
+  11/18 cfg 40 (777s): global 1.00 own 1.00 cfg-only 1.00 hedge True
+  12/18 cfg 56 (820s): global 1.00 own 0.88 cfg-only 0.88 hedge False
+  13/18 cfg 60 (898s): global 1.00 own 1.00 cfg-only 1.00 hedge True
+  14/18 cfg 44 (985s): global 1.00 own 1.00 cfg-only 1.00 hedge True
+  15/18 cfg 48 (1017s): global 1.00 own 0.94 cfg-only 0.81 hedge False
+  16/18 cfg 52 (1256s): global 1.00 own 1.00 cfg-only 1.00 hedge True
+  17/18 cfg 64 (705s): global 1.00 own 1.00 cfg-only 1.00 hedge True
+  18/18 cfg 68 (938s): global 1.00 own 1.00 cfg-only 1.00 hedge True
+{"name": "A_all2", "cars": "all", "values": [-40.0, 30.0], "delays": [0, 3, 6, 10, 15], "combos": 32, "n_configs": 18, "global": 0.9895833333333334, "own_state": 0.9496527777777778, "config_only": 0.9322916666666666, "hedge_frac": 0.6111111111111112, "gap_global_minus_own": 0.03993055555555558, "wallclock_s": 2520.0808198451996}

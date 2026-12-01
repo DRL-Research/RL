@@ -1,0 +1,152 @@
+{
+ "name": "B_bg3",
+ "cars": "bg",
+ "values": [
+  -40.0,
+  0.0,
+  30.0
+ ],
+ "delays": [
+  0,
+  3,
+  6,
+  10,
+  15
+ ],
+ "combos": 9,
+ "n_configs": 18,
+ "global": 0.9876543209876544,
+ "own_state": 0.8888888888888888,
+ "config_only": 0.8888888888888888,
+ "hedge_frac": 0.6666666666666666,
+ "gap_global_minus_own": 0.09876543209876554,
+ "wallclock_s": 617.8136212825775,
+ "per_config": [
+  {
+   "scenario_index": 0,
+   "global": 1.0,
+   "config_only": 1.0,
+   "hedge": true,
+   "own_state": 1.0
+  },
+  {
+   "scenario_index": 4,
+   "global": 1.0,
+   "config_only": 1.0,
+   "hedge": true,
+   "own_state": 1.0
+  },
+  {
+   "scenario_index": 8,
+   "global": 1.0,
+   "config_only": 1.0,
+   "hedge": true,
+   "own_state": 1.0
+  },
+  {
+   "scenario_index": 12,
+   "global": 1.0,
+   "config_only": 1.0,
+   "hedge": true,
+   "own_state": 1.0
+  },
+  {
+   "scenario_index": 16,
+   "global": 1.0,
+   "config_only": 1.0,
+   "hedge": true,
+   "own_state": 1.0
+  },
+  {
+   "scenario_index": 20,
+   "global": 0.8888888888888888,
+   "config_only": 0.5555555555555556,
+   "hedge": false,
+   "own_state": 0.5555555555555556
+  },
+  {
+   "scenario_index": 24,
+   "global": 1.0,
+   "config_only": 0.6666666666666666,
+   "hedge": false,
+   "own_state": 0.6666666666666666
+  },
+  {
+   "scenario_index": 28,
+   "global": 1.0,
+   "config_only": 0.6666666666666666,
+   "hedge": false,
+   "own_state": 0.6666666666666666
+  },
+  {
+   "scenario_index": 32,
+   "global": 0.8888888888888888,
+   "config_only": 0.6666666666666666,
+   "hedge": false,
+   "own_state": 0.6666666666666666
+  },
+  {
+   "scenario_index": 36,
+   "global": 1.0,
+   "config_only": 1.0,
+   "hedge": true,
+   "own_state": 1.0
+  },
+  {
+   "scenario_index": 40,
+   "global": 1.0,
+   "config_only": 1.0,
+   "hedge": true,
+   "own_state": 1.0
+  },
+  {
+   "scenario_index": 44,
+   "global": 1.0,
+   "config_only": 1.0,
+   "hedge": true,
+   "own_state": 1.0
+  },
+  {
+   "scenario_index": 48,
+   "global": 1.0,
+   "config_only": 1.0,
+   "hedge": true,
+   "own_state": 1.0
+  },
+  {
+   "scenario_index": 52,
+   "global": 1.0,
+   "config_only": 0.6666666666666666,
+   "hedge": false,
+   "own_state": 0.6666666666666666
+  },
+  {
+   "scenario_index": 56,
+   "global": 1.0,
+   "config_only": 1.0,
+   "hedge": true,
+   "own_state": 1.0
+  },
+  {
+   "scenario_index": 60,
+   "global": 1.0,
+   "config_only": 1.0,
+   "hedge": true,
+   "own_state": 1.0
+  },
+  {
+   "scenario_index": 64,
+   "global": 1.0,
+   "config_only": 1.0,
+   "hedge": true,
+   "own_state": 1.0
+  },
+  {
+   "scenario_index": 68,
+   "global": 1.0,
+   "config_only": 0.7777777777777778,
+   "hedge": false,
+   "own_state": 0.7777777777777778
+  }
+ ]
+}

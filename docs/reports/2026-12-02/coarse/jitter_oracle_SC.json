@@ -1,0 +1,17 @@
+{
+ "layout": "SC",
+ "own_obs": "ego",
+ "raw": "docs/reports/2026-12-02/coarse/coarse_B_bg3_raw.npz",
+ "combos": [
+  4
+ ],
+ "n_configs": 18,
+ "global_oracle": 1.0,
+ "own_ego_dist": 0.5555555555555556,
+ "n_keys_dist": 9,
+ "own_ego_dist_turn": 0.6666666666666666,
+ "n_keys_dist_turn": 21,
+ "config_only_bound": 1.0,
+ "own_state_estimate": 0.6666666666666666,
+ "info_gap_estimate": 0.33333333333333337
+}

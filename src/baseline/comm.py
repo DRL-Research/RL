@@ -37,7 +37,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from src.baseline.common import N_CTRL, batch_local_obs, local_obs, local_obs_dim, n_params
+from src.baseline.common import N_CTRL, batch_local_obs, local_obs, local_obs_dim, n_params, with_own_obs
 from src.baseline.ppo import _hidden
 from src.baseline.qmix import Replay, VDNMixer
 
@@ -117,7 +117,7 @@ class CommLearner:
         self.eps_decay = max(1, int(a.get("eps_decay_episodes", 900)))
         self.grad_clip = float(a.get("q_grad_clip", 10.0))
         self.double_q = not bool(a.get("no_double_q", False))
-        self.obs_kind = "local"
+        self.obs_kind = with_own_obs("local", a.get("own_obs"))
         self.msg_dim = int(a.get("msg_dim") or 4)
         self.comm_rounds = int(a.get("comm_rounds") or 1)
         d = local_obs_dim(self.obs_kind, self.agent_id)

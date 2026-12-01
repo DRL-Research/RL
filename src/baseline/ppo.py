@@ -25,7 +25,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from src.baseline.common import (GLOBAL_DIM, N_CTRL, batch_local_obs, local_obs, local_obs_dim, mlp,
-                                 n_params, sense_kind)
+                                 n_params, sense_kind, with_own_obs)
 
 OBS_KIND = {"mappo": "local", "ippo": "local", "uncompressed": "full"}
 
@@ -67,7 +67,7 @@ class PPOLearner:
             self.actor = mlp(GLOBAL_DIM, hid, N_CTRL)
             self.critic = mlp(GLOBAL_DIM, hid, 1)
         else:
-            self.kind = sense_kind(OBS_KIND[method], a.get("sense_radius"))   # --sense-radius: local sensing
+            self.kind = with_own_obs(sense_kind(OBS_KIND[method], a.get("sense_radius")), a.get("own_obs"))   # --sense-radius: local sensing
             d = local_obs_dim(self.kind, self.agent_id)
             self.actor = mlp(d, hid, 1)
             self.critic = mlp(GLOBAL_DIM + N_CTRL if method == "mappo" else d, hid, 1)

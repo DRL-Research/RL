@@ -231,6 +231,33 @@ def sense_kind(base_kind: str, radius) -> str:
     return "nbr:inf" if not np.isfinite(r) else f"nbr:{r:g}"
 
 
+EGO = "ego/"
+
+
+def with_own_obs(kind: str, own_obs) -> str:
+    """--own-obs ego: replace the own [x, y, vx, vy] block by rotation-invariant ego features."""
+    if own_obs in (None, "abs"):
+        return kind
+    if own_obs != "ego":
+        raise ValueError(f"own_obs {own_obs!r}")
+    return EGO + kind
+
+
+def ego_features(ctrl: np.ndarray) -> np.ndarray:
+    """(N, 4) own states -> (N, 4) [r, v_radial, v_tangential, speed] (same normalised units).
+
+    Rotation-invariant: a car knows how far it is from the centre and how it moves, but not
+    which approach it is on, so its own state no longer identifies the scenario config.
+    An arrived car (all-zero state) stays all-zero."""
+    c = np.asarray(ctrl, dtype=np.float32).reshape(-1, STATE_DIM)
+    x, y, vx, vy = c[:, 0], c[:, 1], c[:, 2], c[:, 3]
+    r = np.sqrt(x * x + y * y)
+    safe = np.maximum(r, 1e-6)
+    out = np.stack([r, (x * vx + y * vy) / safe, (x * vy - y * vx) / safe, np.sqrt(vx * vx + vy * vy)], 1)
+    out[r < 1e-6, 1:3] = 0.0
+    return out.astype(np.float32)
+
+
 def _nbr_radius(kind: str) -> float:
     return float("inf") if kind == "nbr:inf" else float(kind.split(":", 1)[1])
 
@@ -265,6 +292,10 @@ def local_obs(gs: np.ndarray, ctrl: np.ndarray, kind: str, agent_id: bool) -> np
     kind='nbr:R'   : own state ++ relative states of the other cars within R metres, nearest
                      first (local sensing; 'nbr:inf' = every car = the privileged learner)
     """
+    if kind.startswith(EGO):
+        o = local_obs(gs, ctrl, kind[len(EGO):], agent_id)
+        o[:, :STATE_DIM] = ego_features(ctrl)
+        return o
     ctrl = np.asarray(ctrl, dtype=np.float32).reshape(N_CTRL, STATE_DIM)
     parts = [ctrl]
     if kind == "full":
@@ -279,6 +310,8 @@ def local_obs(gs: np.ndarray, ctrl: np.ndarray, kind: str, agent_id: bool) -> np
 
 
 def local_obs_dim(kind: str, agent_id: bool) -> int:
+    if kind.startswith(EGO):
+        kind = kind[len(EGO):]
     extra = GLOBAL_DIM if kind == "full" else ((N_SLOTS - 1) * NBR_FEAT if kind.startswith("nbr:") else 0)
     return STATE_DIM + extra + (N_CTRL if agent_id else 0)
 

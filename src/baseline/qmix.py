@@ -37,7 +37,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from src.baseline.common import (GLOBAL_DIM, N_CTRL, N_SLOTS, batch_local_obs, local_obs, local_obs_dim, mlp,
-                                 n_params, sense_kind)
+                                 n_params, sense_kind, with_own_obs)
 from src.baseline.ppo import _hidden
 
 
@@ -200,7 +200,7 @@ class QMixLearner:
         self.grad_clip = float(a.get("q_grad_clip", 10.0))
         self.double_q = not bool(a.get("no_double_q", False))
         mixer_kind, self.obs_kind, self.has_master = VALUE_VARIANTS[method]
-        self.obs_kind = sense_kind(self.obs_kind, a.get("sense_radius"))   # --sense-radius: local sensing
+        self.obs_kind = with_own_obs(sense_kind(self.obs_kind, a.get("sense_radius")), a.get("own_obs"))   # --sense-radius: local sensing
         if mixer_kind is None:
             mixer_kind = str(a.get("mixer") or "vdn")
             if mixer_kind not in ("vdn", "qmix"):
