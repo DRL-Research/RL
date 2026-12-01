@@ -20,3 +20,13 @@ Written 2026-12-02 00:20 before any P9 job ran. Launched unattended under the us
 - **Oracle files:** `docs/reports/2026-12-02/coarse/jitter_oracle_{SC,SCH}.json`. The own state is unchanged from P8, so the own-state oracle is the same.
 - **Screen arms, z probes and selection rule** as P7. Stop rule 2: no MAPS variant with Master z − zero z ≥ 0.02 and CI lower bound > 0.
 - **Data:** selection data only (tune_train → eval_val). No held-out split is touched.
+
+## Addendum, 01:05, after the gate decision
+- **Gate results:** no layout passed.
+  - **SCH:** G3 gain +0.111 [0.078, 0.148], against −0.12 in P8, so the fix worked but the gain is below 0.15.
+  - **SC:** gain −0.011, and SC fails G4 (own-state VDN 0.833).
+  - **The gates are not changed.**
+- **What runs next:** the S screen, z probes and K sweep on SCH, as an **exploratory** run (`P7_EXPLORE=SCH`). Arms, seeds and the selection rule are as above.
+  - Its results are labelled exploratory everywhere.
+  - Its z-probe "selection" is **not** a pre-registered P2 selection.
+  - Any claim from it needs a fresh pre-registered confirmation.

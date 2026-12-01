@@ -50,9 +50,11 @@ def main():
                      f"{cell(r['vdn_val'])} | {cell(r['vdn_priv_val'])} | {f(r.get('G3_gain'))} | "
                      f"{r['G3']} | {r['G4']} | **{r['pass']}** |")
         L += ["", f"Gated layouts (screen order): {dec.get('gated_layouts') or 'none: stop rule 1'}", ""]
-    for lay in dec.get("gated_layouts", []):
+    scr = dec.get("gated_layouts") or dec.get("exploratory_layouts", [])
+    tag = "" if dec.get("gated_layouts") else " (EXPLORATORY: no layout passed the gates; not a pre-registered selection)"
+    for lay in scr:
         root = os.path.join(OUT, "S", lay)
-        L += [f"## P2 screen on {lay} (eval_val)", "",
+        L += [f"## P2 screen on {lay} (eval_val){tag}", "",
               "| arm | val SR | Master z − zero z | zero z SR | random z SR |", "|---|---|---|---|---|"]
         for arm in P7.SCREEN_ARMS:
             v = P7.arm_vals(lay, arm)
@@ -64,9 +66,9 @@ def main():
         sel = dec.get("P2", {}).get(lay, {})
         L += ["", f"Selection (pre-registered rule): qualifying {sel.get('qualifying', [])}; "
                   f"**selected: {sel.get('selected') or 'none: stop rule 2'}**", ""]
-    if dec.get("gated_layouts"):
-        lay = dec["gated_layouts"][0]
-        L += [f"## Sensing radius on {lay} (VDN, eval_val)", "", "| radius | val SR |", "|---|---|"]
+    if scr:
+        lay = scr[0]
+        L += [f"## Sensing radius on {lay} (VDN, eval_val){tag}", "", "| radius | val SR |", "|---|---|"]
         L.append(f"| own state (0 m) | {cell(P7.arm_vals(lay, 'vdn'))} |")
         for r in P7.SENSE_RADII:
             L.append(f"| {r} m | {cell(P7.per_seed(os.path.join(OUT, 'K', lay), f'vdn_r{r}'))} |")

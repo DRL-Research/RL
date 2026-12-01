@@ -115,6 +115,9 @@ elif VARIANT == "egof":
     SCREEN_ARMS = {k: v + EGO_FLAG + (" --master-canon" if "maps_q" in v else "") for k, v in SCREEN_ARMS.items()}
 elif VARIANT:
     raise SystemExit(f"unknown P7_VARIANT {VARIANT!r}")
+# P7_EXPLORE=SCH: run S/K on these layouts although no layout passed the gates. Recorded as
+# dec["exploratory_layouts"] (never as gated); the report labels every such section EXPLORATORY.
+EXPLORE = [x for x in os.environ.get("P7_EXPLORE", "").split(",") if x]
 MAPS_CANDIDATES = ["M1_v3", "M2_plain", "M3_attn_pa", "M4_disc_pa", "M6_mixz"]
 PROBE_ARMS = MAPS_CANDIDATES + ["C_randproj"]
 SENSE_RADII = [15, 30, 60]
@@ -231,8 +234,18 @@ def screen_arms():
     return arms
 
 
+def screen_layouts(dec):
+    if dec.get("gated_layouts"):
+        return dec["gated_layouts"]
+    if EXPLORE:
+        dec["exploratory_layouts"] = EXPLORE[:MAX_SCREEN_LAYOUTS]
+        save_dec(dec)
+        return dec["exploratory_layouts"]
+    return []
+
+
 def stage_s(a, dec):
-    layouts = dec.get("gated_layouts", []) if not a.dry_run else CANDIDATES[:1]
+    layouts = screen_layouts(dec) if not a.dry_run else CANDIDATES[:1]
     if not layouts:
         log("S skipped: no gated layout (stop rule)")
         return
@@ -242,7 +255,7 @@ def stage_s(a, dec):
         root = os.path.join(OUT, "S", L)
         # vdn / vdn_priv were trained in stage L with the same settings: reused, not re-run
         jobs += jobs_for(root, L, {k: v for k, v in arms.items() if k not in GATE_ARMS}, SEEDS)
-    log(f"S start: {len(jobs)} jobs on {layouts}")
+    log(f"S start: {len(jobs)} jobs on {layouts}" + ("" if dec.get("gated_layouts") else " (EXPLORATORY: gates not met)"))
     pmap(run_job, jobs, a.dry_run)
     pj = []
     for L in layouts:
@@ -270,7 +283,7 @@ def select(dec):
     eval_val has seed mean >= 0.02 and bootstrap CI lower bound > 0, pick the highest eval_val SR.
     None qualifying = the P2 stop rule ('z is not exploitable here')."""
     res = {}
-    for L in dec.get("gated_layouts", []):
+    for L in screen_layouts(dec):
         root = os.path.join(OUT, "S", L)
         rows = {}
         for arm in MAPS_CANDIDATES:
@@ -294,7 +307,7 @@ def select(dec):
 
 # ── K: sensing radius sweep ──
 def stage_k(a, dec):
-    layouts = dec.get("gated_layouts", []) if not a.dry_run else CANDIDATES[:1]
+    layouts = screen_layouts(dec) if not a.dry_run else CANDIDATES[:1]
     if not layouts:
         return
     L = layouts[0]
