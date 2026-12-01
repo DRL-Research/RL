@@ -452,6 +452,38 @@ class IntersectionEnv(AbstractEnv):
                     raise ValueError(f"hidden_bg kind {hb['kind']!r}")
             self.last_hidden = h
 
+        # Stochastic arrivals (layouts SCR / SC4R / SCR_J*; off unless config["arrival_jitter"]
+        # = {"lo", "hi"} is set): every placed car, controlled and background, is moved an
+        # independent d ~ U[lo, hi] metres along its lane (negative = further from the junction).
+        # Cars are moved in order (controlled first) and each shift is shortened 1 m at a time
+        # toward 0 until the car is >= 10 m from every other placed car at its current position
+        # (the spawn rule above). Shifts come from np.random.default_rng(config["jitter_seed"])
+        # when set (eval: one seed per manifest row) and from the global `random` stream
+        # otherwise (training). A controlled car observes only its own shift.
+        self.last_jitter = None
+        aj = self.config.get("arrival_jitter")
+        if aj:
+            placed = list(all_vehicles[:controlled_count + len(safe_static_scenario)])
+            lo, hi = float(aj["lo"]), float(aj["hi"])
+            js = self.config.get("jitter_seed")
+            if js is not None:
+                draws = [float(x) for x in np.random.default_rng(int(js)).uniform(lo, hi, size=len(placed))]
+            else:
+                draws = [random.uniform(lo, hi) for _ in placed]
+            applied = []
+            for vehicle, d in zip(placed, draws):
+                lane = self.road.network.get_lane(vehicle.lane_index)
+                s, _ = lane.local_coordinates(vehicle.position)
+                others = [v.position for v in placed if v is not vehicle]
+                step = 1.0 if d > 0 else -1.0
+                while abs(d) > 0 and any(np.linalg.norm(np.array(lane.position(s + d, 0)) - p) < 10
+                                         for p in others):
+                    d = d - step if abs(d) >= 1 else 0.0
+                vehicle.position = np.array(lane.position(s + d, 0))
+                vehicle.heading = lane.heading_at(s + d)
+                applied.append(float(d))
+            self.last_jitter = applied
+
     def step(self, action: int) -> tuple[np.ndarray, float, bool, bool, dict]:
         self._reward_printed_this_step = False
         obs, reward, terminated, truncated, info = super().step(action)

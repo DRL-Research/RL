@@ -1,4 +1,5 @@
-"""Derive the hidden-traffic layout manifests from their base layouts (SCH <- SC, SC4H <- SC4).
+"""Derive the hidden-traffic layout manifests from their base layouts (SCH <- SC, SC4H <- SC4)
+and the stochastic-arrival ones (SCR / SCR_J10 / SCR_J20 <- SC, SC4R <- SC4).
 
 Same configs and the same train / eval split membership as the base layout, so results
 on SCH are directly comparable with SC; only the layout name, scenario_id prefix and
@@ -6,7 +7,12 @@ the paired env seeds (scenario_registry.ScenarioConfig.env_seed of the new id) c
 The env seed fixes the per-episode hidden value h (IntersectionEnv._reset draws it from
 the seeded `random` stream), so h is frozen per manifest row.
 
-  python scripts/make_hidden_manifests.py            # writes eval_manifests/SCH and SC4H
+For the stochastic-arrival layouts (scenario_registry.ARRIVAL_JITTER) every eval manifest is
+expanded to JITTER_REPS (10) reps per config (eval_job.py sets jitter_seed = env_seed per row,
+so rep r of a config is one frozen jittered episode); train manifests are copied unchanged.
+
+  python scripts/make_hidden_manifests.py            # writes all derived layouts
+  python scripts/make_hidden_manifests.py SCR SC4R   # just these
 """
 from __future__ import annotations
 
@@ -22,6 +28,9 @@ import pandas as pd
 
 _REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir))
 BASES = {"SCH": "SC", "SC4H": "SC4"}
+# stochastic-arrival layouts: eval manifests get JITTER_REPS reps per config
+JITTER_BASES = {"SCR": "SC", "SC4R": "SC4", "SCR_J10": "SC", "SCR_J20": "SC"}
+JITTER_REPS = 10
 
 
 def env_seed(scenario_id: str, rep: int) -> int:   # == ScenarioConfig.env_seed
@@ -32,19 +41,34 @@ def sha(path):
     return hashlib.sha256(open(path, "rb").read()).hexdigest()[:16]
 
 
-def build(new: str, base: str):
+def expand_reps(df: pd.DataFrame, reps: int) -> pd.DataFrame:
+    """Each config (in first-appearance order) with reps 0..reps-1 (at least its existing reps)."""
+    n = max(reps, int(df["rep"].max()) + 1)
+    if n > 10:
+        raise ValueError("env_seed = crc*10 + rep only supports rep < 10")
+    cfg = df.drop_duplicates("scenario_id", keep="first")
+    out = cfg.loc[cfg.index.repeat(n)].reset_index(drop=True)
+    out["rep"] = list(range(n)) * len(cfg)
+    return out[list(df.columns)]   # env_seed is recomputed by the caller
+
+
+def build(new: str, base: str, reps: int = 0):
     src, dst = os.path.join(_REPO, "eval_manifests", base), os.path.join(_REPO, "eval_manifests", new)
     os.makedirs(dst, exist_ok=True)
     for p in sorted(glob.glob(os.path.join(src, "*.csv"))):
         df = pd.read_csv(p)
         df["layout"] = new
         df["scenario_id"] = df["scenario_id"].str.replace(f"^{base}:", f"{new}:", regex=True)
+        if reps and "rep" in df and "env_seed" in df:
+            df = expand_reps(df, reps)
         if "env_seed" in df:
             df["env_seed"] = [env_seed(s, r) for s, r in zip(df["scenario_id"], df["rep"])]
         df.to_csv(os.path.join(dst, os.path.basename(p)), index=False)
     idx = json.load(open(os.path.join(src, "INDEX.json")))
     idx["layout"] = new
     idx["derived_from"] = base
+    if reps:
+        idx["reps"] = max(reps, int(idx.get("reps", 1)))
     for name, sp in idx.get("splits", {}).items():
         tr, ev = os.path.join(dst, f"{name}_train.csv"), os.path.join(dst, f"eval_{name}.csv")
         if name == "id":
@@ -53,6 +77,8 @@ def build(new: str, base: str):
             sp["sha256_train"] = sha(tr)
         if os.path.exists(ev) and "sha256_eval" in sp:
             sp["sha256_eval"] = sha(ev)
+        if reps and os.path.exists(ev) and "n_eval_episodes" in sp:
+            sp["n_eval_episodes"] = int(len(pd.read_csv(ev)))
     json.dump(idx, open(os.path.join(dst, "INDEX.json"), "w"), indent=2)
     for extra in ("pool_build.json",):
         if os.path.exists(os.path.join(src, extra)):
@@ -61,5 +87,8 @@ def build(new: str, base: str):
 
 
 if __name__ == "__main__":
-    for new in (sys.argv[1:] or BASES):
-        build(new, BASES[new])
+    for new in (sys.argv[1:] or [*BASES, *JITTER_BASES]):
+        if new in JITTER_BASES:
+            build(new, JITTER_BASES[new], reps=JITTER_REPS)
+        else:
+            build(new, BASES[new])

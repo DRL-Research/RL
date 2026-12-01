@@ -41,6 +41,8 @@ METHOD_DEFAULTS = {
     "qmix_full": {"lr": 5e-4, "hidden": "128,128"},
     "vdn_full": {"lr": 5e-4, "hidden": "128,128"},
     "maps_q": {"lr": 5e-4, "hidden": "128,128"},
+    "commnet": {"lr": 5e-4, "hidden": "128,128"},
+    "tarmac": {"lr": 5e-4, "hidden": "128,128"},
     "idm": {},
 }
 COMMON_DEFAULTS = {"lr": 3e-4, "ent_coef": 0.05, "hidden": "256,256"}
@@ -105,6 +107,21 @@ def parse_args(argv=None):
                    help="maps_q: zero -> z ≡ 0 (no channel), random -> z ~ U(-1,1) iid per step "
                         "(train and, via eval_job --proto-plan auto, eval).")
     # IDM
+    # ── P0 (z-coordination plan): sensing, MAPS variants and controls, communication ──
+    p.add_argument("--sense-radius", type=float, default=None,
+                   help="local-sensing obs: own state ++ relative states of other cars within R metres "
+                        "(inf = all cars, the privileged learner). Default: own state only.")
+    p.add_argument("--master-arch", choices=("mlp", "attn"), default="mlp",
+                   help="maps_q Master: MLP over the flat global state, or attention over slots "
+                        "(with --per-agent-z: z_i read out at controlled slot i)")
+    p.add_argument("--z-discrete", type=int, default=0,
+                   help="maps_q: K>0 = discrete plan tokens (straight-through Gumbel-softmax, K codes "
+                        "embedded to --embedding-size); 0 = continuous tanh z")
+    p.add_argument("--z-control", choices=("none", "randproj", "shuffled"), default="none",
+                   help="maps_q controls: randproj = frozen random Master (z = fixed random projection "
+                        "of s); shuffled = z computed from another episode's state at train and eval")
+    p.add_argument("--msg-dim", type=int, default=4, help="commnet / tarmac message size")
+    p.add_argument("--comm-rounds", type=int, default=1, help="commnet / tarmac communication rounds")
     p.add_argument("--idm-headway", type=float, default=1.5)
     p.add_argument("--idm-radius", type=float, default=50.0)
     p.add_argument("--idm-box", type=float, default=10.0)

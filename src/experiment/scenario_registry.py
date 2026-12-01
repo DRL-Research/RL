@@ -45,6 +45,13 @@ LAYOUTS = {
     # value per episode (HIDDEN_BG; applied by IntersectionEnv._reset via config["hidden_bg"]).
     "SCH": ("3_cars_conflict", conflict_scenarios_3_cars),
     "SC4H": ("4_cars_conflict", conflict_scenarios_4_cars),
+    # Stochastic-arrival variants (SCR family): same configs as SC / SC4, plus an independent
+    # per-episode along-lane shift of every car (ARRIVAL_JITTER; IntersectionEnv._reset via
+    # config["arrival_jitter"]). SCR_J10 / SCR_J20 are narrower dose-response levels of SCR.
+    "SCR": ("3_cars_conflict", conflict_scenarios_3_cars),
+    "SC4R": ("4_cars_conflict", conflict_scenarios_4_cars),
+    "SCR_J10": ("3_cars_conflict", conflict_scenarios_3_cars),
+    "SCR_J20": ("3_cars_conflict", conflict_scenarios_3_cars),
 }
 
 # layout -> env config["hidden_bg"] (absent = no hidden context)
@@ -55,6 +62,20 @@ HIDDEN_BG = {
     "SC4H": {"kind": "shift", "values": [-40.0, 0.0, 30.0]},
 }
 
+# Stochastic-arrival layouts (SCR family): every placed car (controlled and background) gets an
+# independent along-lane shift d ~ U[lo, hi] m per episode (negative = later / further from the
+# junction), shortened toward 0 to keep the 10 m spawn gap. A controlled car sees only its own
+# shift; the other cars' timing is visible only in the global state. Eval: config["jitter_seed"]
+# = manifest env_seed per row (scripts/eval_job.py); training: global `random` stream.
+ARRIVAL_JITTER = {
+    "SCR": {"lo": -40.0, "hi": 30.0},
+    "SC4R": {"lo": -40.0, "hi": 30.0},
+    "SCR_J10": {"lo": -10.0, "hi": 10.0},
+    "SCR_J20": {"lo": -20.0, "hi": 20.0},
+}
+# Default eval reps per config for a deterministic policy on a jitter layout (eval_job.py).
+JITTER_EVAL_REPS = 10
+
 # layout -> (controlled cars, background cars, Master slots = MAPS_N_SLOTS)
 LAYOUT_CARS = {
     "S": (3, 2, 5),
@@ -63,6 +84,10 @@ LAYOUT_CARS = {
     "SC6": (6, 0, 6),
     "SCH": (3, 2, 5),
     "SC4H": (4, 2, 6),
+    "SCR": (3, 2, 5),
+    "SC4R": (4, 2, 6),
+    "SCR_J10": (3, 2, 5),
+    "SCR_J20": (3, 2, 5),
 }
 
 

@@ -146,6 +146,8 @@ def episode_row(args, cfg, m, k, seed, method, arm, n, info, steps, reward, cras
         "wallclock_s": round(time.time() - t0, 3), "train_git_sha": sha, "eval_git_sha": eval_sha,
         # hidden-traffic layouts only (SCH / SC4H): the episode's hidden background value
         **({"hidden_h": float(info["hidden_h"])} if info.get("hidden_h") is not None else {}),
+        # stochastic-arrival layouts only (SCR family): spread (max - min) of the applied shifts
+        **({"jitter_spread": float(max(info["jitter"]) - min(info["jitter"]))} if info.get("jitter") else {}),
     }
 
 
@@ -207,6 +209,24 @@ def _git_head() -> str:
         return "unknown"
 
 
+def default_reps(args, stochastic: bool, n_hidden: int = 0, jitter: bool = False) -> int:
+    """Reps per config: --reps if given; jitter layouts (SCR family) 10 (scenario_registry.
+    JITTER_EVAL_REPS) jittered episodes per config; hidden layouts one per hidden value; else 5
+    for stochastic conditions and 1 for deterministic ones."""
+    from src.experiment.scenario_registry import JITTER_EVAL_REPS
+    if args.reps:
+        return args.reps
+    if jitter:
+        return max(JITTER_EVAL_REPS, 5 if stochastic else 1)
+    return 5 if stochastic and not n_hidden else (n_hidden or 1)
+
+
+def _with_jitter(info: dict, inner) -> dict:
+    """Attach the episode's applied arrival shifts (jitter layouts) to run_episode's info."""
+    j = getattr(inner, "last_jitter", None)
+    return {**info, "jitter": list(j)} if j else info
+
+
 def run_baseline(args, cfg: dict, run_dir: str, out: str) -> dict:
     """Same manifest loop / seeds / probe / outputs as MAPS, with a baseline's greedy policy."""
     from src.baseline.common import (N_CTRL, BaselineEnv, check_layout_n_ctrl, env_config_for_layout, load_policy,
@@ -242,7 +262,10 @@ def run_baseline(args, cfg: dict, run_dir: str, out: str) -> dict:
     # deterministic policy is evaluated on reps 0..n_values-1, i.e. every config once per value.
     hidden = inner.config.get("hidden_bg")
     n_hidden = len(hidden["values"]) if hidden else 0
-    reps = args.reps if args.reps else (5 if stochastic and not hidden else (n_hidden or 1))
+    # Stochastic-arrival layouts (SCR family): rep r of a config is the jittered episode drawn
+    # from jitter_seed = env_seed (set per row below); default 10 reps per config.
+    jitter = bool(inner.config.get("arrival_jitter"))
+    reps = default_reps(args, stochastic, n_hidden, jitter)
     manifest = manifest[manifest["rep"] < reps].reset_index(drop=True)
     if args.limit:
         manifest = manifest.head(args.limit)
@@ -258,6 +281,8 @@ def run_baseline(args, cfg: dict, run_dir: str, out: str) -> dict:
         inner.config["force_scenario_index"] = int(m.scenario_index)
         if hidden:
             inner.config["hidden_bg_index"] = int(m.rep) % n_hidden
+        if jitter:
+            inner.config["jitter_seed"] = int(m.env_seed)
         probe = EpisodeProbe(N_CTRL)
         on_step = probe
         if has_z:   # feed the broadcast z of this step to the probe (z_mean_abs)
@@ -269,8 +294,8 @@ def run_baseline(args, cfg: dict, run_dir: str, out: str) -> dict:
             obs_noise_pos=args.obs_noise_pos, obs_noise_vel=args.obs_noise_vel, on_step=on_step)
         if info["scenario_index"] != int(m.scenario_index):
             raise RuntimeError(f"env played {info['scenario_index']}, manifest asked {m.scenario_index}")
-        rows.append(episode_row(args, cfg, m, k, seed, method, arm, N_CTRL, info, steps, reward, crashed,
-                                probe, t_max, t0, sha, eval_sha))
+        rows.append(episode_row(args, cfg, m, k, seed, method, arm, N_CTRL, _with_jitter(info, inner), steps,
+                                reward, crashed, probe, t_max, t0, sha, eval_sha))
     env.close()
     return finalize(rows, out, args, run_dir, out_plan, reps)
 
@@ -298,6 +323,10 @@ def run(args) -> dict:
     register_intersection_env()
     project_globals.reset_globals()
     exp, env_config = build_experiment(cfg)
+    from src.experiment.scenario_registry import ARRIVAL_JITTER
+    jitter = _layout in ARRIVAL_JITTER   # SCR family: exp5 env + per-episode arrival jitter
+    if jitter:
+        env_config["arrival_jitter"] = dict(ARRIVAL_JITTER[_layout])
     exp.EXPERIMENT_PATH = out
     exp.PROTO_PLAN_OVERRIDE = None if proto_plan == "trained" else proto_plan
     exp.OBS_NOISE_POS, exp.OBS_NOISE_VEL = args.obs_noise_pos, args.obs_noise_vel
@@ -322,7 +351,7 @@ def run(args) -> dict:
     manifest = pd.read_csv(args.manifest)
     # With deterministic dynamics and a deterministic policy every rep of a
     # config is an exact copy, so only stochastic conditions use rep > 0.
-    reps = args.reps if args.reps else (5 if stochastic else 1)
+    reps = default_reps(args, stochastic, 0, jitter)
     manifest = manifest[manifest["rep"] < reps].reset_index(drop=True)
     if args.limit:
         manifest = manifest.head(args.limit)
@@ -340,6 +369,8 @@ def run(args) -> dict:
         torch.manual_seed(seed)
         inner.config["scenario_set"] = scenario_set_for_layout(m.layout)  # S -> 3_cars, SC -> 3_cars_conflict
         inner.config["force_scenario_index"] = int(m.scenario_index)
+        if jitter:
+            inner.config["jitter_seed"] = int(m.env_seed)
         probe = EpisodeProbe(int(exp.CARS_AMOUNT))
         t0 = time.time()
         reward, _, steps, crashed, arrival_pct, _, info = process_episode(
@@ -349,8 +380,8 @@ def run(args) -> dict:
         )
         if info["scenario_index"] != int(m.scenario_index):
             raise RuntimeError(f"env played {info['scenario_index']}, manifest asked {m.scenario_index}")
-        rows.append(episode_row(args, cfg, m, k, seed, "maps", proto_plan, int(exp.CARS_AMOUNT), info, steps,
-                                reward, crashed, probe, t_max, t0, sha, eval_sha))
+        rows.append(episode_row(args, cfg, m, k, seed, "maps", proto_plan, int(exp.CARS_AMOUNT),
+                                _with_jitter(info, inner), steps, reward, crashed, probe, t_max, t0, sha, eval_sha))
     return finalize(rows, out, args, run_dir, proto_plan, reps)
 
 
@@ -372,7 +403,8 @@ def main(argv=None) -> None:
     p.add_argument("--master-sampled", action="store_true",
                    help="Exploratory: sample z from the Master policy (training-time behaviour).")
     p.add_argument("--reps", type=int, default=0,
-                   help="Reps per config (default: 1 for deterministic conditions, 5 for --proto-plan random).")
+                   help="Reps per config (default: 1 for deterministic conditions, 5 for --proto-plan random; "
+                        "hidden layouts: one per hidden value; jitter layouts (SCR family): 10).")
     p.add_argument("--limit", type=int, default=0, help="Only the first N manifest rows (smoke).")
     p.add_argument("--force", action="store_true", help="Re-run even if DONE exists.")
     run(p.parse_args(argv))

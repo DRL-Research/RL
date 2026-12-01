@@ -36,7 +36,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from src.baseline.common import GLOBAL_DIM, N_CTRL, batch_local_obs, local_obs, local_obs_dim, mlp, n_params
+from src.baseline.common import (GLOBAL_DIM, N_CTRL, N_SLOTS, batch_local_obs, local_obs, local_obs_dim, mlp,
+                                 n_params, sense_kind)
 from src.baseline.ppo import _hidden
 
 
@@ -62,12 +63,63 @@ class VDNMixer(nn.Module):
 
 
 class Master(nn.Module):
-    def __init__(self, state_dim: int, d: int, hidden=(128, 128)):
+    """MLP Master over the flat global state. With ``discrete`` = K > 0 the head emits K logits per
+    plan (one plan, or one per agent with ``n_plans`` = N_CTRL) and z = one-hot(code) @ E, E a learned
+    K x d codebook (straight-through Gumbel-softmax while ``stochastic``; argmax otherwise)."""
+
+    def __init__(self, state_dim: int, d: int, hidden=(128, 128), discrete: int = 0, n_plans: int = 1):
         super().__init__()
-        self.net = mlp(state_dim, list(hidden), d)
+        self.d, self.K, self.n_plans = d // n_plans, int(discrete), n_plans
+        self.stochastic = False
+        self.net = self._trunk(state_dim, hidden, n_plans * self.K if self.K else d)
+        if self.K:
+            self.codebook = nn.Parameter(torch.randn(self.K, self.d) * 0.5)
+        self.last_codes = None
+
+    def _trunk(self, state_dim, hidden, out):
+        return mlp(state_dim, list(hidden), out)
+
+    def _head(self, out):
+        if not self.K:
+            return torch.tanh(out)
+        logits = out.view(-1, self.n_plans, self.K)
+        if self.stochastic:
+            onehot = F.gumbel_softmax(logits, tau=1.0, hard=True)
+        else:
+            onehot = F.one_hot(logits.argmax(-1), self.K).float()
+        self.last_codes = onehot.argmax(-1).detach()
+        return (onehot @ self.codebook).view(out.shape[0], -1)
 
     def forward(self, s):
-        return torch.tanh(self.net(s))
+        return self._head(self.net(s))
+
+
+class AttnMaster(Master):
+    """--master-arch attn: a transformer over the N_SLOTS Master slots ([x, y, vx, vy, type] each),
+    with learned slot-position embeddings (slot i = controlled car i, then background). Broadcast z:
+    mean-pooled readout; --per-agent-z: z_i read out at controlled slot i (an addressed plan)."""
+
+    def __init__(self, state_dim: int, d: int, hidden=(128, 128), discrete: int = 0, n_plans: int = 1,
+                 width: int = 32, layers: int = 2, heads: int = 4):
+        self.width, self.layers, self.heads = width, layers, heads
+        super().__init__(state_dim, d, hidden, discrete, n_plans)
+
+    def _trunk(self, state_dim, hidden, out):
+        self.slot_dim = state_dim // N_SLOTS
+        self.embed = nn.Linear(self.slot_dim, self.width)
+        self.pos = nn.Parameter(torch.randn(N_SLOTS, self.width) * 0.1)
+        layer = nn.TransformerEncoderLayer(self.width, self.heads, 2 * self.width, dropout=0.0, batch_first=True)
+        self.enc = nn.TransformerEncoder(layer, self.layers, enable_nested_tensor=False)
+        per_plan = out // self.n_plans
+        return nn.Linear(self.width, per_plan)
+
+    def forward(self, s):
+        h = self.enc(self.embed(s.view(-1, N_SLOTS, self.slot_dim)) + self.pos)   # (B, N_SLOTS, w)
+        if self.n_plans == 1:
+            out = self.net(h.mean(1))
+        else:
+            out = self.net(h[:, : self.n_plans]).reshape(s.shape[0], -1)
+        return self._head(out)
 
 
 class ResidualAgentQ(nn.Module):
@@ -148,6 +200,7 @@ class QMixLearner:
         self.grad_clip = float(a.get("q_grad_clip", 10.0))
         self.double_q = not bool(a.get("no_double_q", False))
         mixer_kind, self.obs_kind, self.has_master = VALUE_VARIANTS[method]
+        self.obs_kind = sense_kind(self.obs_kind, a.get("sense_radius"))   # --sense-radius: local sensing
         if mixer_kind is None:
             mixer_kind = str(a.get("mixer") or "vdn")
             if mixer_kind not in ("vdn", "qmix"):
@@ -169,6 +222,13 @@ class QMixLearner:
             raise ValueError("--mixer-z needs --mixer qmix")
         self.z_period = max(1, int(a.get("z_period") or 1)) if hm else 1   # C6
         self.z_ib = float(a.get("z_ib") or 0.0) if hm else 0.0             # C7
+        # ── P0 (z-coordination plan) ──
+        self.master_arch = str(a.get("master_arch") or "mlp") if hm else "mlp"      # M3
+        self.z_discrete = int(a.get("z_discrete") or 0) if hm else 0                # M4
+        self.z_control = str(a.get("z_control") or "none") if hm else "none"        # randproj / shuffled
+        if self.z_control not in ("none", "randproj", "shuffled"):
+            raise ValueError(f"--z-control {self.z_control}")
+        self._bank, self._bank_pending = [], []    # shuffled: global states of earlier episodes
         d = local_obs_dim(self.obs_kind, self.agent_id)
         hid = _hidden(a)
         if self.z_residual:
@@ -183,8 +243,14 @@ class QMixLearner:
         self.master = self.master_t = None
         if self.has_master:
             m_out = self.z_dim * (N_CTRL if self.per_agent_z else 1)
-            self.master = Master(GLOBAL_DIM, m_out)
-            self.master_t = Master(GLOBAL_DIM, m_out)
+            cls = AttnMaster if self.master_arch == "attn" else Master
+            mk = lambda: cls(GLOBAL_DIM, m_out, discrete=self.z_discrete,
+                             n_plans=N_CTRL if self.per_agent_z else 1)
+            self.master, self.master_t = mk(), mk()
+            self.master.stochastic = self.z_discrete > 0      # Gumbel sampling while training
+            if self.z_control == "randproj":   # frozen random Master: z = a fixed random function of s
+                for p_ in self.master.parameters():
+                    p_.requires_grad_(False)
         self._plan_step, self._plan_z = 0, None
         self._training = True
         self._sync()
@@ -192,10 +258,12 @@ class QMixLearner:
         params = list(self.q.parameters()) + list(self.mixer.parameters())
         if self.has_master:
             mlr = a.get("master_lr")
-            self.opt = torch.optim.Adam([{"params": params},
-                                         {"params": list(self.master.parameters()),
-                                          "lr": float(mlr) if mlr is not None else lr}], lr=lr)
-            params = params + list(self.master.parameters())
+            m_params = [p_ for p_ in self.master.parameters() if p_.requires_grad]
+            groups = [{"params": params}]
+            if m_params:
+                groups.append({"params": m_params, "lr": float(mlr) if mlr is not None else lr})
+            self.opt = torch.optim.Adam(groups, lr=lr)
+            params = params + m_params
         else:
             self.opt = torch.optim.Adam(params, lr=lr)
         self._params = params
@@ -241,8 +309,23 @@ class QMixLearner:
         return z * keep
 
     def episode_reset(self):
-        """Called by run_episode at reset: restart the --z-period plan clock."""
+        """Called by run_episode at reset: restart the --z-period plan clock (and, for
+        --z-control shuffled, move the finished episode's states into the bank)."""
         self._plan_step, self._plan_z = 0, None
+        if self._bank_pending:
+            self._bank.extend(self._bank_pending)
+            self._bank = self._bank[-5000:]
+            self._bank_pending = []
+
+    def _master_input(self, gs):
+        """The global state the Master reads when acting. --z-control shuffled: a uniformly drawn
+        state from an EARLIER episode (zeros before the first episode ends), so z has the right
+        marginal distribution but carries no information about the current episode."""
+        s = np.asarray(gs, dtype=np.float32)
+        if self.z_control != "shuffled":
+            return s
+        self._bank_pending.append(s.copy())
+        return self._bank[random.randrange(len(self._bank))] if self._bank else np.zeros_like(s)
 
     @torch.no_grad()
     def _qvals(self, gs, ctrl, noise: float = 0.0, train: bool = False):
@@ -250,7 +333,7 @@ class QMixLearner:
         if not self.has_master:
             return self.q(o)
         if self._plan_z is None or self._plan_step % self.z_period == 0:
-            z = self._z(self.master, torch.as_tensor(np.asarray(gs, dtype=np.float32)).view(1, -1), noise)
+            z = self._z(self.master, torch.as_tensor(self._master_input(gs)).view(1, -1), noise)
             if train:
                 z = self._drop(z)
             self._plan_z = z
@@ -273,6 +356,7 @@ class QMixLearner:
         self.q.eval(); self.mixer.eval()
         if self.has_master:
             self.master.eval()
+            self.master.stochastic = False      # discrete z: argmax code at eval
 
     def state_dict(self):
         sd = {"q": self.q.state_dict(), "mixer": self.mixer.state_dict()}
@@ -347,6 +431,9 @@ class QMixLearner:
         o, s, a, m, r, no, ns, nm, d = self.replay.sample(self.batch)
         B = o.shape[0]
         sp, nsp = self.replay.sample_plan()                         # == s, ns when --z-period 1
+        if self.z_control == "shuffled":   # z from other (random) transitions: no info about this one
+            sp = sp[torch.randperm(B)]
+            nsp = nsp[torch.randperm(B)]
         z_clean = self._z(self.master, sp, self.z_noise)            # with gradient -> Master learns from TD
         q = self.q(self._with_z(o, self._drop(z_clean))).view(B, N_CTRL, 2)
         q_a = q.gather(-1, a.unsqueeze(-1)).squeeze(-1) * m.float()

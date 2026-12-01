@@ -1,0 +1,237 @@
+{
+  "layout": "SCR_J10",
+  "seed": 20261127,
+  "reps": 10,
+  "n_configs": 72,
+  "splits": {
+    "id": {
+      "n_train_configs": 54,
+      "n_test_configs": 18,
+      "n_eval_episodes": 180,
+      "test_turn_combos": [
+        "LLL",
+        "LLR",
+        "LLS",
+        "LRR",
+        "LRS",
+        "LSS",
+        "RRR",
+        "RRS",
+        "RSS",
+        "SSS"
+      ],
+      "sha256_train": "2136bea09fb17a76",
+      "sha256_eval": "c6251f0ee33a84f3"
+    },
+    "lobo_f0": {
+      "n_train_configs": 60,
+      "n_test_configs": 12,
+      "n_eval_episodes": 120,
+      "test_turn_combos": [
+        "LLL",
+        "LRR",
+        "RRR"
+      ],
+      "sha256_train": "d332dc3782579701",
+      "sha256_eval": "154130454acdcfa3"
+    },
+    "lobo_f1": {
+      "n_train_configs": 60,
+      "n_test_configs": 12,
+      "n_eval_episodes": 120,
+      "test_turn_combos": [
+        "LLL",
+        "LRR",
+        "RRR"
+      ],
+      "sha256_train": "42f76cb37fbeb1b2",
+      "sha256_eval": "fa036a9d2afc28c0"
+    },
+    "lobo_f2": {
+      "n_train_configs": 60,
+      "n_test_configs": 12,
+      "n_eval_episodes": 120,
+      "test_turn_combos": [
+        "LLR",
+        "LRS",
+        "RRS"
+      ],
+      "sha256_train": "ab93eb0b74d218c7",
+      "sha256_eval": "b0434e3d390727c6"
+    },
+    "lobo_f3": {
+      "n_train_configs": 60,
+      "n_test_configs": 12,
+      "n_eval_episodes": 120,
+      "test_turn_combos": [
+        "LLR",
+        "LRS",
+        "RRS"
+      ],
+      "sha256_train": "6d850f783edccf71",
+      "sha256_eval": "0156a69a98bf52ff"
+    },
+    "lobo_f4": {
+      "n_train_configs": 60,
+      "n_test_configs": 12,
+      "n_eval_episodes": 120,
+      "test_turn_combos": [
+        "LLS",
+        "LSS",
+        "RSS"
+      ],
+      "sha256_train": "ba9a3d628cbbd7e5",
+      "sha256_eval": "b062c7332b8adcac"
+    },
+    "lobo_f5": {
+      "n_train_configs": 60,
+      "n_test_configs": 12,
+      "n_eval_episodes": 120,
+      "test_turn_combos": [
+        "LLS",
+        "LSS",
+        "SSS"
+      ],
+      "sha256_train": "690d90137f1592da",
+      "sha256_eval": "82fffeb12fb0833c"
+    },
+    "loto_f0": {
+      "n_train_configs": 52,
+      "n_test_configs": 20,
+      "n_eval_episodes": 200,
+      "test_turn_combos": [
+        "LLL",
+        "LRS",
+        "RSS"
+      ],
+      "sha256_train": "b6ffeefe9da0358d",
+      "sha256_eval": "29b01c2f22638288"
+    },
+    "loto_f1": {
+      "n_train_configs": 52,
+      "n_test_configs": 20,
+      "n_eval_episodes": 200,
+      "test_turn_combos": [
+        "LLR",
+        "LSS",
+        "SSS"
+      ],
+      "sha256_train": "b84e03221378d19f",
+      "sha256_eval": "12a6e9fe80c4354b"
+    },
+    "loto_f2": {
+      "n_train_configs": 56,
+      "n_test_configs": 16,
+      "n_eval_episodes": 160,
+      "test_turn_combos": [
+        "LLS",
+        "RRR"
+      ],
+      "sha256_train": "e813d11944999b5c",
+      "sha256_eval": "378e7e8f0ccb2aec"
+    },
+    "loto_f3": {
+      "n_train_configs": 56,
+      "n_test_configs": 16,
+      "n_eval_episodes": 160,
+      "test_turn_combos": [
+        "LRR",
+        "RRS"
+      ],
+      "sha256_train": "6f03a20865160797",
+      "sha256_eval": "af0243958fe108d5"
+    },
+    "loro_r0": {
+      "n_train_configs": 54,
+      "n_test_configs": 18,
+      "n_eval_episodes": 180,
+      "test_turn_combos": [
+        "LLL",
+        "LLR",
+        "LLS",
+        "LRR",
+        "LRS",
+        "LSS",
+        "RRR",
+        "RRS",
+        "RSS",
+        "SSS"
+      ],
+      "sha256_train": "cc7ff1a55d44ea1f",
+      "sha256_eval": "ff5d66521d38825b"
+    },
+    "loro_r1": {
+      "n_train_configs": 54,
+      "n_test_configs": 18,
+      "n_eval_episodes": 180,
+      "test_turn_combos": [
+        "LLL",
+        "LLR",
+        "LLS",
+        "LRR",
+        "LRS",
+        "LSS",
+        "RRR",
+        "RRS",
+        "RSS",
+        "SSS"
+      ],
+      "sha256_train": "d3856fb4f174b913",
+      "sha256_eval": "565296ae8e97dd1d"
+    },
+    "loro_r2": {
+      "n_train_configs": 54,
+      "n_test_configs": 18,
+      "n_eval_episodes": 180,
+      "test_turn_combos": [
+        "LLL",
+        "LLR",
+        "LLS",
+        "LRR",
+        "LRS",
+        "LSS",
+        "RRR",
+        "RRS",
+        "RSS",
+        "SSS"
+      ],
+      "sha256_train": "6e7c2c03df59fe4d",
+      "sha256_eval": "7446a31c2098bd3a"
+    },
+    "loro_r3": {
+      "n_train_configs": 54,
+      "n_test_configs": 18,
+      "n_eval_episodes": 180,
+      "test_turn_combos": [
+        "LLL",
+        "LLR",
+        "LLS",
+        "LRR",
+        "LRS",
+        "LSS",
+        "RRR",
+        "RRS",
+        "RSS",
+        "SSS"
+      ],
+      "sha256_train": "800de1de2978f5af",
+      "sha256_eval": "ccc88883e2cb1aab"
+    },
+    "all": {
+      "n_eval_episodes": 720,
+      "sha256_eval": "df9c8acd1155920b"
+    }
+  },
+  "derived": {
+    "tune": {
+      "from": "id_train",
+      "seed": 20261128,
+      "n_train_configs": 36,
+      "n_val_configs": 18,
+      "n_eval_episodes": 90,
+      "sha256_train": "edfde7f2acd26ed1",
+      "sha256_eval": "23e6dab26eb5cf4f"
+    }
+  },
+  "derived_from": "SC"
+}

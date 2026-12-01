@@ -60,12 +60,15 @@ def env_config_for_layout(layout: str, a: dict | None = None) -> dict:
               starvation_reward=a.get("starvation_reward", -5), high_speed_reward=a.get("high_speed_reward", 5))
     from src.experiment.scenario_registry import HIDDEN_BG
     n_ctrl, n_bg, scen_set = layout_cars(layout)
-    if layout in ("S", "SC", "SCH"):
+    if layout in ("S", "SC", "SCH", "SCR", "SCR_J10", "SCR_J20"):
         cfg = sc.make_env_config_exp5(**rk)
     else:
         cfg = sc.make_env_config_n(n_ctrl, n_bg, scen_set, **rk)
     if layout in HIDDEN_BG:
         cfg["hidden_bg"] = dict(HIDDEN_BG[layout])
+    from src.experiment.scenario_registry import ARRIVAL_JITTER
+    if layout in ARRIVAL_JITTER:   # stochastic-arrival layouts (SCR family), see scenario_registry
+        cfg["arrival_jitter"] = dict(ARRIVAL_JITTER[layout])
     return cfg
 
 
@@ -214,16 +217,60 @@ def run_episode(env: BaselineEnv, act_fn, *, team_mode: str = "return_min", soft
 
 # ── observations ─────────────────────────────────────────────────────────────
 
+POS_SCALE_M = 100.0   # features_range x, y = [-100, 100] m -> [-1, 1]: one normalised unit = 100 m
+NBR_FEAT = STATE_DIM + 1   # relative [dx, dy, dvx, dvy] + present bit
+
+
+def sense_kind(base_kind: str, radius) -> str:
+    """Obs kind for --sense-radius: 'local' + R -> 'nbr:R' (R in metres, 'inf' = all cars)."""
+    if radius is None:
+        return base_kind
+    if base_kind != "local":
+        raise ValueError(f"--sense-radius applies to own-state methods only (obs kind {base_kind!r})")
+    r = float(radius)
+    return "nbr:inf" if not np.isfinite(r) else f"nbr:{r:g}"
+
+
+def _nbr_radius(kind: str) -> float:
+    return float("inf") if kind == "nbr:inf" else float(kind.split(":", 1)[1])
+
+
+def _neighbours(gs: np.ndarray, ctrl: np.ndarray, radius_m: float) -> np.ndarray:
+    """(N_CTRL, (N_SLOTS-1)*NBR_FEAT): for each controlled car i, the other occupied Master slots
+    within radius_m metres, as [other - own (4-D), 1], nearest first, zero-padded. Slot i is car i
+    (fixed order, see episode_utils._single_master_views); empty / arrived slots are all-zero and
+    never sensed. An arrived car (own state all-zero) senses nothing."""
+    slots = np.asarray(gs, dtype=np.float32).reshape(N_SLOTS, STATE_DIM + 1)[:, :STATE_DIM]
+    present = np.abs(slots).sum(1) > 0
+    out = np.zeros((N_CTRL, (N_SLOTS - 1) * NBR_FEAT), dtype=np.float32)
+    for i in range(N_CTRL):
+        own = ctrl[i]
+        if not np.abs(own).sum() > 0:
+            continue
+        rel = slots - own
+        dist = np.linalg.norm(rel[:, :2], axis=1) * POS_SCALE_M
+        ok = present & (dist <= radius_m)
+        ok[i] = False
+        js = sorted(np.flatnonzero(ok), key=lambda j: dist[j])
+        for k, j in enumerate(js[: N_SLOTS - 1]):
+            out[i, k * NBR_FEAT:(k + 1) * NBR_FEAT] = np.append(rel[j], 1.0)
+    return out
+
+
 def local_obs(gs: np.ndarray, ctrl: np.ndarray, kind: str, agent_id: bool) -> np.ndarray:
-    """Per-agent actor input, shape (3, d).
+    """Per-agent actor input, shape (N_CTRL, d).
 
     kind='local'   : own [x, y, vx, vy] (= MAPS Worker input without z)
     kind='full'    : own state ++ 25-D global state (the 'uncompressed' baseline)
+    kind='nbr:R'   : own state ++ relative states of the other cars within R metres, nearest
+                     first (local sensing; 'nbr:inf' = every car = the privileged learner)
     """
     ctrl = np.asarray(ctrl, dtype=np.float32).reshape(N_CTRL, STATE_DIM)
     parts = [ctrl]
     if kind == "full":
         parts.append(np.repeat(np.asarray(gs, dtype=np.float32).reshape(1, -1), N_CTRL, axis=0))
+    elif kind.startswith("nbr:"):
+        parts.append(_neighbours(gs, ctrl, _nbr_radius(kind)))
     elif kind != "local":
         raise ValueError(kind)
     if agent_id:
@@ -232,7 +279,8 @@ def local_obs(gs: np.ndarray, ctrl: np.ndarray, kind: str, agent_id: bool) -> np
 
 
 def local_obs_dim(kind: str, agent_id: bool) -> int:
-    return STATE_DIM + (GLOBAL_DIM if kind == "full" else 0) + (N_CTRL if agent_id else 0)
+    extra = GLOBAL_DIM if kind == "full" else ((N_SLOTS - 1) * NBR_FEAT if kind.startswith("nbr:") else 0)
+    return STATE_DIM + extra + (N_CTRL if agent_id else 0)
 
 
 def batch_local_obs(gs: np.ndarray, ctrl: np.ndarray, kind: str, agent_id: bool) -> np.ndarray:
@@ -276,6 +324,9 @@ def build_learner(method: str, a: dict):
     if method == "idm":
         from src.baseline.idm import IDMPolicy
         return IDMPolicy.from_args(a)
+    if method in ("commnet", "tarmac"):
+        from src.baseline.comm import CommLearner
+        return CommLearner(method, a)
     if method in ("qmix", "vdn", "qmix_full", "vdn_full", "maps_q"):
         from src.baseline.qmix import QMixLearner
         return QMixLearner(method, a)
