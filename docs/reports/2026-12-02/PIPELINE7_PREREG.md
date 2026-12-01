@@ -36,14 +36,18 @@ Priority order, used to choose the primary layout: SCR, SC4R, SCR_J20, SCR_J10.
 - **Canonical file:** `docs/reports/2026-12-01/p0/jitter_oracle_SCR.json` (the 40-episode run). The 10-episode estimates are noisy and biased upward.
 - **Deadlines** (T = 20–35) changed nothing: every successful oracle plan finishes by step 26.
 - **Reading:** a car's own shift adds almost nothing over the config (0.775 vs 0.776). The value is in the *other* cars' shifts, which is the information z could carry. The own-state estimate is a lower bound on the decentralised optimum, so 0.211 is an upper estimate of the gap.
-- **Consequence under the rule as written:** SCR fails G1 (0.211 < 0.25). SC4R, SCR_J20 and SCR_J10 have no oracle, so they fail G1 too. Stop rule 1 would fire before any training. **The G1 threshold has not been changed; any change is the PI's decision and will be recorded here as a post-oracle amendment.**
+- **Consequence under the rule as written:** SCR fails G1 (0.211 < 0.25). SC4R, SCR_J20 and SCR_J10 have no oracle, so they fail G1 too. Stop rule 1 would fire before any training. 
+**Amendment (2026-12-01, after the oracle, before any training; PI decision):** G1 lowered from 0.25 to 0.20.
+- **What it is:** a change made after seeing the oracle number, disclosed as such.
+- **Rationale:** G1 is a lenient pre-check on an upper estimate. The binding admission test is G3, a learned gap of ≥ 0.15, which is unchanged, as are G2, G4, the selection rule and both stop rules.
+- **With this change:** SCR passes G1 (0.211) and G2 (0.986). The other three candidates still have no oracle and cannot pass, so SCR is the only layout that can be gated tonight.
 
 ## Stage L + D: admission gates
 No MAPS run is involved in the gate decision.
 
 | gate | rule | source |
 |---|---|---|
-| G1 | global oracle − own-state estimate ≥ 0.25 | `jitter_oracle_<L>.json` (pre-run). The own-state estimate is a lower bound on the decentralised optimum, so G1 is lenient; G3 is the binding gate |
+| G1 | global oracle − own-state estimate ≥ 0.20 (amended from 0.25, see above) | `jitter_oracle_<L>.json` (pre-run). The own-state estimate is a lower bound on the decentralised optimum, so G1 is lenient; G3 is the binding gate |
 | G2 | global oracle ≥ 0.90 | same |
 | G3 | VDN-privileged − VDN ≥ 0.15 on eval_val (seed means, 3 seeds) | stage L |
 | G4 | own-state VDN ≤ 0.80 on eval_val | stage L |

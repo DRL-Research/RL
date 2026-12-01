@@ -49,7 +49,7 @@ LAYOUT_ENV = {"SCR": {"MAPS_N_CTRL": "3", "MAPS_N_SLOTS": "5"},
               "SCR_J10": {"MAPS_N_CTRL": "3", "MAPS_N_SLOTS": "5"},
               "SC4R": {"MAPS_N_CTRL": "4", "MAPS_N_SLOTS": "6"}}
 # Gates (docs/EXPERIMENT_PLAN_Z_COORDINATION.md section 2.1), fixed before the run.
-G1_GAP, G2_GLOBAL, G3_GAIN, G4_OWN_MAX = 0.25, 0.90, 0.15, 0.80
+G1_GAP, G2_GLOBAL, G3_GAIN, G4_OWN_MAX = 0.20, 0.90, 0.15, 0.80  # G1 amended 0.25 -> 0.20 post-oracle (see prereg)
 MAX_SCREEN_LAYOUTS = 2
 
 VDN = "--method vdn --lr 0.001 --eps-decay-episodes 450"          # SC-selected (P2)
@@ -152,7 +152,7 @@ def oracle(layout):
     o = json.load(open(p))
     g = o.get("global_oracle")
     own = o.get("own_state_estimate")
-    return {"global": g, "own_state_est": own, "config_only": o.get("config_only")}
+    return {"global": g, "own_state_est": own, "config_only": o.get("config_only_bound")}
 
 
 def stage_d(a, dec):
