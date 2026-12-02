@@ -751,3 +751,24 @@ Probes (zero z, random z) on M2_plain and C_randproj, both evals, every seed.
 - **Versus no channel:** M2 +0.044 [0.010, 0.081]. E2 +0.009 (n.s.).
 - **Versus M2:** M2 − E2 +0.035 [−0.006, 0.078]; M2 ≈ E3 ≈ M3.
 - **Conclusion:** broadcast continuous proto-plan ≈ COPA-style addressed strategies > direct commands ≈ no channel. All are below vdn_priv (0.809) and TarMAC (0.800). Exploratory, eval_val.
+
+
+---
+
+## E6 build and gate launch (2026-12-02 evening)
+
+Source: E6 prereg (`RL-e6/docs/reports/2026-12-02/e6/E6_PREREG.md`) and this session.
+
+**What was built**
+- **Worktree.** E6 lives in its own git worktree, `RL-e6` (branch `e6-intention`), so the code P10 runs from in RL-mq stays frozen. Scripts insert their own repo at `sys.path[0]`, so each worktree imports its own `src/` and `highwayenv/` (checked).
+- **Background cars could not turn.** They were kinematic `Vehicle`s, which drive straight and ignore `route`.
+  - **First attempt:** `ControlledVehicle`. That put them under highway-env `RegulatedRoad` priority rules, so they started yielding. Rejected.
+  - **Used:** `highwayenv/route_vehicle.py` `RouteVehicle`, a `Vehicle` with lane-following steering and zero acceleration. With straight-only routes, SCI is bit-identical to SC.
+- **The intention code goes in the Master slot's id field,** which was always 0 before: right 1/3, straight 2/3, left 1.
+  - **Why there:** the global-state width stays 25, and `canon_gs` / egof rotation leave it untouched.
+  - **Who sees it:** only arms trained with `--intent` (Master, `full` Workers, mixer state).
+- **Tests:** 15 new (`tests/test_intent_layouts.py`). 56 pass together with the hidden / jitter / ego suites.
+
+**Design choices**
+- **The open-loop oracle gates G1/G2 were dropped for E6.** The RL gate measures the learnable gap directly, and earlier oracles overstated it. Disclosed in the prereg.
+- **New gate G5** (vdn_full_I − vdn_full ≥ 0.05, CI > 0) checks that the gain comes from the intention, not from positions.

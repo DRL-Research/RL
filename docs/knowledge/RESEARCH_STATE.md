@@ -127,7 +127,9 @@ Full list of 24 in `NOTES_CONVERSATIONS.md` §5. The ones that changed conclusio
 - **Unloaded weights:** SB3 `load()` is a classmethod, so legacy evals ran with random Workers.
 - **Collision undercount:** only car 0 was counted (`info["crashed"]`).
 - **Eval z-override bug:** zero/random-trained runs were evaluated with Master z.
-- **Position clip:** positions are clipped at ±100 m (`features_range`) while SC spawns sit 71–131 m out. *Never fixed.*
+- **Position clip:** positions are clipped at ±100 m (`features_range`) while SC spawns sit 71–131 m out; speeds are clipped at ±20 m/s while "go" is about 24 m/s.
+  - **Fixed for the E6 layouts only (12-02):** ±150 m / ±30 m/s through `MAPS_POS_RANGE` / `MAPS_VEL_RANGE` (set by `layout_env_vars`).
+  - **Every older layout is unchanged,** so earlier numbers still reproduce.
 - **World-axis inputs:** these were the P8 confound.
 - **Rotation asymmetry:** even and odd rotations behave differently.
 - **Non-braking background cars:** yielding cars get rear-ended. Yield only slows to about 5 m/s; go is about 24 m/s.
@@ -147,11 +149,18 @@ Full list of 24 in `NOTES_CONVERSATIONS.md` §5. The ones that changed conclusio
 ---
 
 ## 5. Pending right now
-- **P10, scheduled 2026-12-02 22:00 local** (screen `p10`; it sets `cd RL-mq` and `P7_VARIANT=egof` itself; deadline 12-03 07:50).
+- **P10 is running.** It started early, at **2026-12-02 20:50** (screen `p10`, `cd RL-mq`, `P7_VARIANT=egof`, deadline 12-03 07:50).
+  - **Why early:** the machine was idle after E23.
+  - **Stale waiter removed:** a second waiter left over from the first launch (no `cd`, no `P7_VARIANT`) would also have fired at 22:00. It was killed.
   - **Prereg:** `docs/reports/2026-12-02/p10/PIPELINE10_PREREG.md`.
   - **Outputs:** `results/P10/analysis.json`, `docs/reports/2026-12-02/p10/REPORT_P10.md`, launcher log `results/p10_launcher.log`.
   - **Design:** M2_plain / C_zero_z / C_randproj at 20 seeds (100–119); C_shuffled, VDN, vdn_priv, vdn_full and TarMAC at 10 seeds. Trained on id_train; scored on eval_id (held-out cells) and eval_all.
   - **Confirmation rule:** H1–H3 with Holm within each split. Fewer than 15 seeds on a family arm → reported, not confirmed.
+- **The E6 gate is running in parallel** (worktree `RL-e6`, branch `e6-intention`, screen `e6g`, started 21:03, deadline 12-03 07:30).
+  - **Size:** 2 layouts (SCI, SCIS) × 3 arms (vdn, vdn_full, vdn_full_I) × 5 seeds, 2 jobs at a time on the 2 cores P10 leaves free.
+  - **Prereg:** `RL-e6/docs/reports/2026-12-02/e6/E6_PREREG.md`. Decision file: `RL-e6/results/E6/gate_decisions.json`.
+  - **If a layout passes G3/G4/G5,** stage S (`scripts/nightly/e6_screen.py`, 7 arms, held-out eval) runs after P10 on 8 cores. P10's result may change only the family seed count (prereg rule 4).
+  - **Scheduler note:** the side jobs run under alias names (`tb_alias.py` / `ev_alias.py`), so P10's `pgrep` slot count does not see them.
 - **Decision tree after P10** (the paper wording is pre-registered):
   - **H1 + H2 confirmed:** C1 + partial C2 hold on SCH (post hoc scenario). Next: mechanism (C2), then fix the zero-z cost (§6 B), then a second scenario.
   - **H2 only:** "z is used, but training with it does not beat training without it." Pursue §6 B (the architecture cost) before anything else.
