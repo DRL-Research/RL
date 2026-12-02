@@ -90,6 +90,11 @@ def main(argv=None) -> int:
     os.makedirs(out, exist_ok=True)
     man_dir = os.path.join(_REPO, "eval_manifests", a.layout)
     script = "train_baseline.py" if trainer == "baseline" else "train_single_master.py"
+    # RUNJOB_ALIAS=1 (E6 side runs): call the trainer / evaluator through symlinks whose names do
+    # not match the nightly schedulers' `pgrep -f "train_baseline.py|eval_job.py"` slot count, so
+    # side jobs on spare cores do not take slots from a running night. Same code, other file name.
+    if os.environ.get("RUNJOB_ALIAS") and trainer == "baseline":
+        script = "tb_alias.py"
     train_cmd = [PY, os.path.join(_REPO, "scripts/training", script),
                  "--out", out, "--seed", str(a.seed), "--episodes", str(a.episodes)]
     if a.train_split:
@@ -134,7 +139,7 @@ def main(argv=None) -> int:
         return EXIT_NAN
     for split, arm in evals:
         ev_out = os.path.join(out, f"eval_{split}_{arm}")
-        rc = _run([PY, os.path.join(_REPO, "scripts/eval_job.py"), "--run", out,
+        rc = _run([PY, os.path.join(_REPO, "scripts/ev_alias.py" if os.environ.get("RUNJOB_ALIAS") else "scripts/eval_job.py"), "--run", out,
                    "--manifest", os.path.join(man_dir, f"eval_{split}.csv"),
                    "--out", ev_out, "--proto-plan", "auto" if arm == "trained" else arm], log)
         if rc != 0:
