@@ -1,0 +1,63 @@
+# Experiment plan aligned with the reviews
+
+Written 2026-12-02. Source: the three AAAI reviews (R1 = BMY2, 4/10, conf 1; R2 = vkDr, 4/10, conf 4, the most influential; R3 = AI reviewer). They were pasted on 11-27 and quoted in the session transcript.
+
+The plan below orders experiments by **how much reviewer concern each one answers**, given what we have learned (see `RESEARCH_STATE.md`).
+
+**How scenarios are chosen** (kept on record for every experiment):
+- We design scenarios in which coordination needs information an own-state agent lacks. That is the condition under which the paper's claim can be tested at all.
+- Each scenario's selection path (pre-gated or post hoc) is recorded in its prereg and in these notes.
+
+---
+
+## 1. Reviewer requests → evidence we have → what is still needed
+
+| # | request (who) | evidence so far | gap → planned experiment |
+|---|---|---|---|
+| R-1 | **Isolate the proto-plan as the source of gains**: matched hierarchy, same trainer, budget and network (R2 W3, R3) | Same-net controls: z = 0, frozen random Master, shuffled z (P9 exploratory: M2_plain − z = 0 +0.07; probe +0.16). **P10 tests this on held-out data tonight** | Answered if P10 confirms H1/H2. Add **E2 (direct commands)** and **E3 (COPA coach)** to complete R3's list |
+| R-2 | **Direct-command hierarchy**: Master assigns per-car go/yield (R3) | none | **E2**: Master outputs N logits (go/yield bit per car), same MAPS-Q trainer. Tests "proto-plan vs explicit commands". Cheap to add to maps_q |
+| R-3 | **Uncompressed context**: same Workers, raw global state (R3) | `vdn_full`, `uncompressed`: MAPS wins under absolute obs (+0.30 to +0.44 on SCH); under egof vdn_full 0.806 ≥ MAPS 0.767 | Report both. Fold `vdn_full` into every main comparison (already in P10) |
+| R-4 | **Centralized PPO, same observations and budget** (R3) | `central_ppo` on SC / SCH: 0.18 / 0.30 | Done. Keep in the final table |
+| R-5 | **COPA-style coach** (closest precedent) (R3) | none | **E3**: attention Master emitting per-agent strategy vectors every K steps. `M3_attn_pa` is already close (attention Master, per-agent z); a K-step hold (`--z-period`) makes it a COPA analogue. Run as a named arm |
+| R-6 | **Compare to CommNet / TarMAC** (learned communication) (R1) | P9 val: TarMAC 0.800, CommNet 0.759 vs MAPS 0.767. TarMAC is in P10 | Held-out TarMAC from P10. Add CommNet to the final comparison |
+| R-7 | **Compare to centralized intersection management (AIM)** (R1) | FCFS rule only as a diagnostic (0.858 on SCR with full information) | **E5**: AIM/FCFS reservation manager and a fixed-time traffic light as rule baselines, eval-only on every layout |
+| R-8 | **Equal tuning protocol; hyper-parameters, observation spaces, implementation sources documented** (R2 Q2) | P2 tuned baselines (6–8 points × 2 seeds); MAPS had more tuning (asymmetry); `docs/obs_spec.md` exists | **E4**: equal-budget random search per method (same trials for MAPS) on the final scenario(s), then the main comparison. Required before any "MAPS vs baselines" claim |
+| R-9 | **Define "identical inputs"** (R2 Q2) | `obs_spec.md` + the information-set column in RESULTS_TABLE | Writing task: one table of what each policy sees at train and at execution time |
+| R-10 | **Out-of-distribution evaluation**; main results were in-distribution only (R2 W4) | eval_id = held-out config × rotation cells (P5, P6, P10); LOTO folds (P5, P6) | Keep eval_id primary; add LOTO for the final arms |
+| R-11 | **Statistics**: seeds as unit, no pooled Fisher, multiplicity, CIs (R2, R3) | Hierarchical bootstrap + Holm, 5–20 seeds, preregs | Done. Use it everywhere |
+| R-12 | **Travel time on mismatched subsets**; SR / Coll redundant (R2, R3) | Censored travel time, timeouts as a column; collision counts any car | Done. Paper table must show censored TT and timeouts |
+| R-13 | **Global state omits turning intention, so it isn't Markov** (R3) | Master input = 5 × [x, y, vx, vy, type]; no route or intention | **E6**: add intention (turn) to the Master slots, and test hidden-intention scenarios (plan family F2) where only the Master knows routes. This is both a reviewer fix and a scenario where global information matters |
+| R-14 | **Maximin objective not implemented by Eq. 6** (R3) | `return_min` via return differencing fixes the per-step min bug; team reward ≫ own reward (legacy) | Writing fix + one ablation table (return_min vs mean) on the final scenario, folded into E4 |
+| R-15 | **Clean 3 → 5 transfer**: confounded with background; Master padding unclear (R1, R2, R3) | Not redone since the legacy setup | **E7**: total vehicles fixed, controlled k ∈ {3, 4, 5}, background visible vs hidden; state the exact Master tensor. Needs N-generalising Master (attention Master exists) |
+| R-16 | **Scalability claims**: uplink is O(N), N_max is a hard cap (R1, R2) | — | Writing qualification; E7 supplies the numbers |
+| R-17 | **Robustness**: latency, packet loss, noise, stale z (R1, R3) | Legacy (S) and MAPS-v2 (SC) only: flat curves | **E8**: eval-only robustness sweep on the final MAPS-Q checkpoints (eval_job flags exist: `--obs-noise-*`, `--z-latency`, `--z-loss-p`) |
+| R-18 | **Failure taxonomy; what z encodes**; Fig. 4 PCA impossible for tanh (R3) | Crash-type split only | **E1 (mechanism)**: counterfactual z, linear probes, failure taxonomy by turn combo / conflict / TTC. Eval-only on P10 checkpoints |
+| R-19 | **Hard layouts ~50% SR; realism** (R1) | Double intersection and roundabout **not ported** to the single-Master protocol | **E9**: port the double intersection and roundabout (the paper's Table 1 has 3 layouts). Engineering-heavy; needed for the paper's scope |
+| R-20 | **Novelty vs AIM, CommNet, TarMAC, FeUdal, COPA** (R1, R3) | — | Writing, backed by R-2, R-5, R-6 and R-7 runs |
+| R-21 | **Code does not match the paper** (R2) | All new numbers come from `maps-q` under protocol v1; legacy relabelled | Freeze PREREGISTRATION, consolidate branches (user decision), table → script → commit map |
+
+---
+
+## 2. Revised order of experiments
+
+Each experiment is run, then written up in the knowledge folder.
+
+| order | id | what | answers | cost | depends on |
+|---|---|---|---|---|---|
+| now | **E0** | **Architecture cost of MAPS without z.** C_zero_z (0.696) < VDN (0.748). Ablations isolate the cause (audit of the code paths) | R-1, R-8 (fair matched control), and the precondition for any C4 claim | ½ day + about 3 h of compute | – |
+| tonight | P10 | held-out confirmation of z use (H1–H3) | R-1, R-10, R-11 | scheduled 22:00 | – |
+| next | E1 | mechanism: counterfactual z, probes, failure taxonomy | R-18, R-1 | eval-only, ~1 day | P10 checkpoints |
+| next | E2 + E3 | direct-command and COPA-style arms in the MAPS-Q trainer | R-2, R-5 | ~1 day code + 1 night | E0 fix |
+| next | E6 | intention in the Master input + hidden-intention scenario (F2), gated with the usable-information gate | R-13, plus a pre-gated scenario where global information matters | 1–2 days + gate night | position-clip fix |
+| then | E4 | equal-budget tuning per method on the final scenario(s), then main comparison (≥ 10 seeds, eval_id + LOTO) incl. CommNet, TarMAC, VDN-full, central PPO, IDM, AIM (E5) | R-3/4/6/7/8/10/14 | ~3 nights | E0, E2/E3, scenario choice |
+| then | E7, E8 | clean transfer; robustness sweep | R-15/16/17 | 1 night + eval | E4 checkpoints |
+| parallel | E9 | port double intersection and roundabout | R-19, paper scope | multi-day engineering | – |
+
+---
+
+## 3. What changed in the plan versus the plan document
+
+- **The direct-command (E2) and COPA (E3) arms are promoted.** They are R3's explicit ask, and `EXPERIMENT_PLAN_Z_COORDINATION.md` did not list them as runs.
+- **Intention in the Master input (E6)** is promoted. It answers R3's Markov critique and gives a scenario family where only the Master has the decisive information.
+- **E0 (the architecture cost) is first.** Without it, every matched-control comparison has a confound: "MAPS without z" is not equivalent to VDN.
+- **Porting the double intersection and roundabout (E9)** is now on the list. The paper's main table covers three layouts.

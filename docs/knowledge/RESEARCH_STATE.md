@@ -26,14 +26,14 @@ Last updated 2026-12-02 by Claude, from all conversation transcripts and every r
 - **MAPS-Q (`maps_q`):** the value-based version that has been the main method since 11-29. Workers are Q-nets with a VDN/QMIX mixer, and the Master is trained end-to-end through the TD loss.
 - **The PPO path:** MAPS / MAPS-v2 is kept only as an ablation.
 
-| claim (plan §1) | statement | status 2026-12-02 |
-|---|---|---|
-| C0 | SC is memorisable: no gain from z expected | **Confirmed repeatedly.** P2, P4, P5: z unused, zero z ≥ Master z |
-| C1 | z is necessary: MAPS > same net trained without z | **Exploratory positive, SCH only (P9):** +0.070 [0.024, 0.117] on eval_val, 10 seeds. Held-out test = **P10, pending** |
-| C2 | z is used causally (interventions, probes) | **Partial (P9):** zeroing z costs 0.157 [0.083, 0.239]; frozen random Master shows no effect. Counterfactual z, linear probes and I(z; a) **not done** |
-| C3 | compression helps (MAPS ≥ raw-global arm) | **True under absolute obs** (P4–P6: maps_q 0.70–0.87 vs vdn_full 0.36–0.44). **Not true under egof** (P9: vdn_full 0.806 ≥ M2_plain 0.767) |
-| C4 | MAPS beats decentralised coordination (VDN, QMIX, MAPPO, CommNet, TarMAC) | **Not supported anywhere.** Best: ties VDN (P5 0.867 = 0.867; P9 +0.019 n.s.); below vdn_priv / TarMAC on SCH |
-| C5 | benefit scales with information gap / N | **Untested** |
+| claim (plan §1) | statement                                                                 | status 2026-12-02                                                                                                                                      |
+| --------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| C0              | SC is memorisable: no gain from z expected                                | **Confirmed repeatedly.** P2, P4, P5: z unused, zero z ≥ Master z                                                                                      |
+| C1              | z is necessary: MAPS > same net trained without z                         | **Exploratory positive, SCH only (P9):** +0.070 [0.024, 0.117] on eval_val, 10 seeds. Held-out test = **P10, pending**                                 |
+| C2              | z is used causally (interventions, probes)                                | **Partial (P9):** zeroing z costs 0.157 [0.083, 0.239]; frozen random Master shows no effect. Counterfactual z, linear probes and I(z; a) **not done** |
+| C3              | compression helps (MAPS ≥ raw-global arm)                                 | **True under absolute obs** (P4–P6: maps_q 0.70–0.87 vs vdn_full 0.36–0.44). **Not true under egof** (P9: vdn_full 0.806 ≥ M2_plain 0.767)             |
+| C4              | MAPS beats decentralised coordination (VDN, QMIX, MAPPO, CommNet, TarMAC) | **Not supported anywhere.** Best: ties VDN (P5 0.867 = 0.867; P9 +0.019 n.s.); below vdn_priv / TarMAC on SCH                                          |
+| C5              | benefit scales with information gap / N                                   | **Untested**                                                                                                                                           |
 
 **One-line verdict.** The defensible paper claim today is mechanism-level and narrow:
 - **What can be said:** on SCH with rotation-invariant Workers, the learned z is used and beats the same architecture trained without it. This is exploratory and awaits P10.
@@ -150,7 +150,19 @@ Full list of 24 in `NOTES_CONVERSATIONS.md` §5. The ones that changed conclusio
 ---
 
 ## 6. Menu for next experiments
-Ordered by my recommendation. Each item lists what it would decide, its cost, and its dependencies.
+> **Superseded as the ordering (2026-12-02):** `REVIEWER_ALIGNMENT.md` now holds the experiment order, mapped to every reviewer request.
+> - E0 = item B below: the architecture cost of MAPS without z. **Running now.**
+> - E1 = A.
+> - E2 / E3 = direct-command and COPA arms (new).
+> - E4 = D + F.
+> - E6 = intention in the Master input + hidden-intention scenario (new; part of C).
+> - E7 = clean transfer.
+> - E8 = robustness.
+> - E9 = port the double intersection and roundabout.
+>
+> The item descriptions below remain valid.
+
+Each item lists what it would decide, its cost, and its dependencies.
 
 **A. Mechanism on P10 checkpoints (eval-only, cheap, after P10).** This is the C2 evidence reviewers will ask for.
 - Counterfactual z: move one conflicting car and check whether the yielding Worker's P(slow) changes in the right direction.
