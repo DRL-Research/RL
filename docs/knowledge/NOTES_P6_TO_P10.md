@@ -820,3 +820,17 @@ Sources: `docs/reports/2026-12-02/p10/REPORT_P10.md` (auto-report + manual read-
 **Consequences**
 - **E6:** prereg rule 4 → stage-S family arms get 20 seeds (0–19), because the eval_id H1 CI half-width 0.068 > 0.05.
 - **Next in RL-mq:** E1 mechanism on P10 checkpoints (counterfactual z, linear probes, failure taxonomy; per-cell breakdown of the eval_id H1).
+
+
+## E6 gate result (2026-12-03 01:25)
+- **Gate results:** 30/30 jobs ok; the gate finished before P10's 07:30 deadline.
+
+  | layout | vdn | vdn_full | vdn_full_I | G3 | G5 |
+  |---|---:|---:|---:|---:|---:|
+  | SCI | 0.917 | 0.878 | 0.894 | −0.022 | +0.017 |
+  | SCIS | 0.844 | 0.920 | 0.927 | +0.082 [+0.017, +0.149] | +0.007 |
+
+- **Decision:** no layout passes, so the stop rule fires and stage S does not run. P10's seed rule (20 seeds) is moot.
+- **Why:** random background routes mostly remove conflicts, so the scenarios are easy for own-state Workers. The intention bit adds nothing over positions.
+- **Not run:** SCHI. It was built but not pre-registered as a candidate, so running it now would be post hoc.
+- **Report:** `RL-e6/docs/reports/2026-12-02/e6/REPORT_E6_GATE.md`.

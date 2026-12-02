@@ -67,6 +67,7 @@ Status labels:
 | 12-02 10:30 | **E0**: code audit of MAPS z = 0 vs VDN | SCH-egof | MAPS-Q with z = 0 trains **bit-identically** to VDN given the same weights; only the Q-net init draw differs. P9 gap (0.696 vs 0.748) is noise: p ≈ 0.08, all from seeds 5–9. **No architecture cost** | diagnostic (`docs/reports/2026-12-02/e23/E0_ZERO_Z_AUDIT.md`) |
 | 12-02 10:42 | **E2/E3 screen** (R3's matched hierarchies) | SCH-egof | Direct per-car 1-bit commands (E2) 0.731 ≈ no channel 0.722 (VDN + z = 0 pooled, 20 seeds). COPA-style coach K = 4 (E3) 0.776 and K = 1 (M3) 0.774 ≈ broadcast proto-plan (M2) 0.767. Every learned channel beats no channel by +0.04–0.05 (CIs just above 0), except commands. All stay below vdn_priv 0.809 / TarMAC 0.800 | **exploratory** (`docs/reports/2026-12-02/e23/E23_REPORT.md`) |
 | 12-02 20:50 → 12-03 01:10 | **P10: held-out confirmation** | SCH-egof | **eval_all:** H1 +0.061, H3 +0.047, H2 probe +0.201, all Holm-confirmed; non-inferior to VDN. **eval_id (held-out):** H1 +0.029 [−0.039, +0.097] and H3 +0.024 n.s.; H2 +0.190 confirmed; not non-inferior to VDN. vdn_priv best (0.824 both splits); M2_plain ≈ vdn_full | **valid** (pre-registered; scenario post hoc) (`docs/reports/2026-12-02/p10/REPORT_P10.md`) |
+| 12-02 21:03 → 12-03 01:25 | **E6 gate**: announced turn intention (F2) | SCI, SCIS | own-state VDN 0.917 / 0.844 (> 0.80, no headroom); intention adds +0.017 / +0.007 over full state (n.s.); full state (no intention) +0.076 on SCIS, below 0.15 → **stop rule, no stage S** | **valid (negative)** (`RL-e6/docs/reports/2026-12-02/e6/REPORT_E6_GATE.md`) |
 
 ---
 
@@ -98,6 +99,7 @@ Status labels:
 9. **Extra inputs can hurt RL** (P7: −0.13 to −0.16 on J10/J20), while the same inputs are harmless when supervised. The cause is ε-exploration with a bigger Q-input.
 10. **Team reward matters** (own reward −0.33 to −0.48, legacy). return_min vs softmin vs step_min cannot be separated.
 11. **The sensing-radius sweep is monotone** on SCH-egof (VDN own 0.707 → 15 m 0.748 → 30 m 0.767 → 60 m 0.789 → ∞ 0.819, 5 seeds). This is a ready "local sensing" baseline curve.
+12. **Turn intention is not usable information on SC-derived layouts** (E6 gate). Random background routes take cars out of conflicts (own-state VDN 0.84–0.92), and every car's announced turn adds ≤ +0.02 over full positions. This answers R-13 empirically for these layouts. A scenario where intention matters would need to be designed for it, and any such design is now post hoc.
 
 ### 3.2 Method and statistics
 1. **Seeds disagree a lot.** VDN seeds 0–4 averaged 0.707, seeds 5–9 0.789 on the same setup. The P6 escalation flipped maps_q3 − zero_z from −0.056 to +0.017. When main arms are extended, extend the reference arms too.
@@ -153,9 +155,8 @@ Full list of 24 in `NOTES_CONVERSATIONS.md` §5. The ones that changed conclusio
 - **P10 is done** (2026-12-02 20:50 → 12-03 01:10, no failures or skips). Results in §1 / §2 and `NOTES_P6_TO_P10.md` (P10 results section).
   - **Outcome branch:** "H1 + H2 confirmed" (on eval_all). On eval_id only H2 holds, so the honest summary sits between the first two branches below.
   - **Bookkeeping:** 8 runs record HEAD 68d1efd, 102 record 041c30e (docs-only commit mid-run; code identical). Evals ran 54 / 216 episodes per seed (18 / 72 configs × 3 h), not the 90 / 360 the prereg text states.
-- **E6 gate: finishing** (worktree `RL-e6`, branch `e6-intention`, screen `e6g`, started 12-02 21:03, deadline 12-03 07:30). Decision file: `RL-e6/results/E6/gate_decisions.json`; prereg `RL-e6/docs/reports/2026-12-02/e6/E6_PREREG.md`.
-  - **Next: stage S** (`scripts/nightly/e6_screen.py`, 7 arms, held-out eval, 8 cores) if a layout passes G3/G4/G5.
-  - **Family seeds = 20 (0–19)**, fixed by prereg rule 4: P10's eval_id H1 CI half-width ≈ 0.068 > 0.05.
+- **E6 gate: done, stop rule fired** (RL-e6 `e6-intention`, 12-02 21:03 → 12-03 01:25, 30/30 jobs). Neither SCI nor SCIS passes G3/G4/G5, so stage S was **not run** (prereg). Read-out: `RL-e6/docs/reports/2026-12-02/e6/REPORT_E6_GATE.md` (commit e2fea37).
+- **Machine idle since 01:25.** Next planned: E1 (mechanism, eval-only on P10 checkpoints); its eval script still has to be written.
 - **Decision tree after P10** (kept for the record; the paper wording is pre-registered):
   - **H1 + H2 confirmed (what happened, on eval_all):** C1 + partial C2 hold on SCH (post hoc scenario). Next: mechanism (E1, C2), then a pre-gated scenario (E6).
   - **H2 only (what happened on eval_id):** "z is used, but training with it does not beat training without it."
