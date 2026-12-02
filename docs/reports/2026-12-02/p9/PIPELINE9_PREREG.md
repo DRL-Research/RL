@@ -30,3 +30,10 @@ Written 2026-12-02 00:20 before any P9 job ran. Launched unattended under the us
   - Its results are labelled exploratory everywhere.
   - Its z-probe "selection" is **not** a pre-registered P2 selection.
   - Any claim from it needs a fresh pre-registered confirmation.
+
+## Addendum 2, 03:22: seed extension, declared before any seed 5–9 job ran
+- **Screen result (exploratory, seeds 0–4):** M2_plain was selected by the P2 rule, with z − zero z = +0.185 [0.07, 0.30]. M2_plain − C_zero_z = +0.067 [−0.011, +0.144], an interval that includes 0.
+- **The extension:** under the standing seed rule, seeds 5–9 run for M2_plain, C_zero_z, C_shuffled, C_randproj and VDN on SCH, plus z probes for M2_plain and C_randproj (`scripts/nightly/p9_extend.py`).
+- **Primary contrast (10 seeds, unpaired bootstrap over seeds):** M2_plain − C_zero_z on eval_val.
+- **Secondary contrasts:** M2_plain − C_shuffled, M2_plain − C_randproj, M2_plain − VDN, and M2_plain's z − zero z probe.
+- **Status:** still exploratory, because the layout did not pass G3, and still eval_val only.
