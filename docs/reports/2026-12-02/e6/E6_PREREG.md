@@ -1,6 +1,6 @@
 # E6 pre-registration: turn intention in the Master input, on hidden-intention scenarios
 
-Written 2026-12-02 ~21:20, **before any E6 training job ran**. Branch `e6-intention`, worktree `RL-e6`. Code commit: 496246a (env and observations) plus the gate runner committed with this file.
+Written 2026-12-02 ~21:00, **before any E6 training job ran**. Branch `e6-intention`, worktree `RL-e6`. Code commit: 496246a (env and observations) plus the gate runner committed with this file.
 
 E6 answers reviewer R3 (R-13 in `docs/knowledge/REVIEWER_ALIGNMENT.md`):
 - **The critique:** the Master's global state [x, y, vx, vy, type] omits each car's turning intention, so it is not Markov.
