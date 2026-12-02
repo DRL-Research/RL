@@ -37,3 +37,8 @@ Written 2026-12-02 00:20 before any P9 job ran. Launched unattended under the us
 - **Primary contrast (10 seeds, unpaired bootstrap over seeds):** M2_plain − C_zero_z on eval_val.
 - **Secondary contrasts:** M2_plain − C_shuffled, M2_plain − C_randproj, M2_plain − VDN, and M2_plain's z − zero z probe.
 - **Status:** still exploratory, because the layout did not pass G3, and still eval_val only.
+
+## Addendum 3, 04:15: reference arms to 10 seeds
+- **Why:** VDN seeds 5–9 averaged 0.789, against 0.707 for seeds 0–4.
+- **What runs:** seeds 5–9 for vdn_priv, vdn_full and TarMAC on SCH (`p9_extend.py --refs`), so every reference comparison uses 10 seeds.
+- **The G3 decision recorded at 01:01 stands.** The 10-seed privileged − own gap is reported descriptively only.

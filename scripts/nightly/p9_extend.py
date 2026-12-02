@@ -23,10 +23,18 @@ def main():
     p.add_argument("--ncores", type=int, default=8)
     p.add_argument("--deadline", default="")
     p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--refs", action="store_true", help="seeds 5-9 for vdn_priv, vdn_full, tarmac only")
     a = p.parse_args()
     P7.NCORES = a.ncores
     P7.DEADLINE = dt.datetime.fromisoformat(a.deadline) if a.deadline else None
     arms = P7.screen_arms()
+    if a.refs:
+        jobs = P7.jobs_for(os.path.join(P7.OUT, "L", L), L, {"vdn_priv": P7.GATE_ARMS["vdn_priv"]}, SEEDS)
+        jobs += P7.jobs_for(os.path.join(P7.OUT, "S", L), L, {k: arms[k] for k in ("vdn_full", "tarmac")}, SEEDS)
+        P7.log(f"X refs start: {len(jobs)} jobs (seeds 5-9) on {L}")
+        P7.pmap(P7.run_job, jobs, a.dry_run)
+        P7.log("X refs finished")
+        return
     jobs = P7.jobs_for(os.path.join(P7.OUT, "S", L), L, {k: arms[k] for k in ARMS}, SEEDS)
     jobs += P7.jobs_for(os.path.join(P7.OUT, "L", L), L, {"vdn": P7.GATE_ARMS["vdn"]}, SEEDS)
     P7.log(f"X start: {len(jobs)} jobs (seeds 5-9) on {L}")
