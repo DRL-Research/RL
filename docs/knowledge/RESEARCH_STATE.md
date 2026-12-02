@@ -63,6 +63,8 @@ Status labels:
 | 12-01/02 | P8: ego Workers | SC, SCH | privileged worse (−0.22 / −0.12) → stop rule 1 | valid (negative), confounded |
 | 12-02 | P8 diagnosis | – | eval_val = unseen rotations; privileged block and Master input were in world axes → fix `egof` + `--master-canon` | diagnostic |
 | 12-02 | P9: egof + canonical Master | SCH (SC) | gate: priv − VDN **+0.111** at 5 seeds (< 0.15 → stop rule 1); +0.061 at 10. Exploratory screen: M2_plain z used (+0.157), beats C_zero_z **+0.070**, C_randproj +0.035, VDN +0.019 n.s., below vdn_priv −0.043 | **exploratory** |
+| 12-02 10:30 | **E0**: code audit of MAPS z = 0 vs VDN | SCH-egof | MAPS-Q with z = 0 trains **bit-identically** to VDN given the same weights; only the Q-net init draw differs. P9 gap (0.696 vs 0.748) is noise: p ≈ 0.08, all from seeds 5–9. **No architecture cost** | diagnostic (`docs/reports/2026-12-02/e23/E0_ZERO_Z_AUDIT.md`) |
+| 12-02 10:42 | **E2/E3 screen** (R3's matched hierarchies) | SCH-egof | Direct per-car 1-bit commands (E2) 0.731 ≈ no channel 0.722 (VDN + z = 0 pooled, 20 seeds). COPA-style coach K = 4 (E3) 0.776 and K = 1 (M3) 0.774 ≈ broadcast proto-plan (M2) 0.767. Every learned channel beats no channel by +0.04–0.05 (CIs just above 0), except commands. All stay below vdn_priv 0.809 / TarMAC 0.800 | **exploratory** (`docs/reports/2026-12-02/e23/E23_REPORT.md`) |
 | 12-02 22:00 | **P10: held-out confirmation** | SCH | H1 M2_plain > C_zero_z; H2 probe > 0; H3 > C_randproj; on eval_id + eval_all | **pending** |
 
 ---
@@ -81,7 +83,15 @@ Status labels:
    - Absolute coordinates let own-state Workers memorise configs.
    - World-axis relative inputs fail on unseen rotations.
    - Own-frame Workers (`egof`) plus a canonical Master (`--master-canon`) are required for rotation transfer. That flaw may have hurt the Master in every earlier night (P4–P6), which used world-axis global state. *Untested hypothesis.*
-6. **MAPS without z costs about 0.05 against plain VDN** (C_zero_z 0.696 vs VDN 0.748 on SCH-egof). z mostly repairs that cost. *Why the zero-z MAPS net is worse is unexplained.* It is the single biggest obstacle to a C4 claim.
+6. ~~MAPS without z costs about 0.05 against plain VDN.~~ **Corrected by E0 (12-02):** there is no architecture cost.
+   - With z = 0, MAPS-Q trains exactly like VDN; only the random init differs.
+   - The 0.05 gap was seed noise (p ≈ 0.08).
+   - Treat VDN + C_zero_z as one no-channel class (20 seeds, 0.722). Against it, the broadcast proto-plan gains **+0.044 [0.010, 0.081]** (eval_val).
+   - The obstacle to a C4 claim is therefore the **small size of the z gain** (+0.04–0.07), not an implementation cost. It is also below what privileged VDN reaches (+0.09 over no channel).
+6b. **Channel form (E2/E3, 12-02):**
+   - A continuous broadcast proto-plan ≈ per-agent COPA-style strategies (held 1 or 4 steps) > per-car 1-bit commands ≈ no channel.
+   - Commands are used (probe +0.07) but add nothing.
+   - The rich channel, not addressing, matters here.
 7. **Compression beats raw global input only under absolute obs** (P4–P6). Under egof, raw global (vdn_full 0.806) ≥ MAPS (0.767).
 8. **Learners sit below even the blind ceiling** (P6: best 0.75 vs h-blind bound 0.87). Every arm loses on SCH h = +30, which the oracle rates easiest. Learning, not information, is often the binding constraint.
 9. **Extra inputs can hurt RL** (P7: −0.13 to −0.16 on J10/J20), while the same inputs are harmless when supervised. The cause is ε-exploration with a bigger Q-input.
@@ -170,7 +180,7 @@ Each item lists what it would decide, its cost, and its dependencies.
 - Swapped z across episodes, and z-variance analysis.
 - Needs a small eval script, no training. Runs on the M2_plain / C_randproj checkpoints from P10.
 
-**B. Why is MAPS-without-z worse than VDN? (about 1 night, diagnostic).** C_zero_z (0.696) < VDN (0.748), and that cost is what keeps MAPS level with VDN.
+**B. DONE (E0, 12-02): no architecture cost; the gap was noise (see §3.1 item 6).** Original text kept for the record. Why is MAPS-without-z worse than VDN? (about 1 night, diagnostic). C_zero_z (0.696) < VDN (0.748), and that cost is what keeps MAPS level with VDN.
 - Check the code-path differences: input dim with zero z, the maps_q update path, z-noise, Master optimiser and learning rates, replay of plan states.
 - Run VDN vs C_zero_z with identical seeds.
 - If the cost is removed, M2_plain may beat VDN by about +0.07, which opens C4.

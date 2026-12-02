@@ -15,10 +15,10 @@ The plan below orders experiments by **how much reviewer concern each one answer
 | # | request (who) | evidence so far | gap → planned experiment |
 |---|---|---|---|
 | R-1 | **Isolate the proto-plan as the source of gains**: matched hierarchy, same trainer, budget and network (R2 W3, R3) | Same-net controls: z = 0, frozen random Master, shuffled z (P9 exploratory: M2_plain − z = 0 +0.07; probe +0.16). **P10 tests this on held-out data tonight** | Answered if P10 confirms H1/H2. Add **E2 (direct commands)** and **E3 (COPA coach)** to complete R3's list |
-| R-2 | **Direct-command hierarchy**: Master assigns per-car go/yield (R3) | none | **E2**: Master outputs N logits (go/yield bit per car), same MAPS-Q trainer. Tests "proto-plan vs explicit commands". Cheap to add to maps_q |
+| R-2 | **Direct-command hierarchy**: Master assigns per-car go/yield (R3) | **E2 run 12-02 (exploratory, val):** 1-bit per-car commands 0.731 ≈ no channel 0.722; proto-plan +0.035 [−0.006, +0.078] over commands | Held-out confirmation of M2 vs E2 in the final comparison (E4) |
 | R-3 | **Uncompressed context**: same Workers, raw global state (R3) | `vdn_full`, `uncompressed`: MAPS wins under absolute obs (+0.30 to +0.44 on SCH); under egof vdn_full 0.806 ≥ MAPS 0.767 | Report both. Fold `vdn_full` into every main comparison (already in P10) |
 | R-4 | **Centralized PPO, same observations and budget** (R3) | `central_ppo` on SC / SCH: 0.18 / 0.30 | Done. Keep in the final table |
-| R-5 | **COPA-style coach** (closest precedent) (R3) | none | **E3**: attention Master emitting per-agent strategy vectors every K steps. `M3_attn_pa` is already close (attention Master, per-agent z); a K-step hold (`--z-period`) makes it a COPA analogue. Run as a named arm |
+| R-5 | **COPA-style coach** (closest precedent) (R3) | **E3 run 12-02 (exploratory, val):** COPA-style K = 4 0.776, K = 1 0.774 ≈ broadcast proto-plan 0.767 | Include E3 in E4; the paper can say the broadcast matches a per-agent coach at 1/N the downlink |
 | R-6 | **Compare to CommNet / TarMAC** (learned communication) (R1) | P9 val: TarMAC 0.800, CommNet 0.759 vs MAPS 0.767. TarMAC is in P10 | Held-out TarMAC from P10. Add CommNet to the final comparison |
 | R-7 | **Compare to centralized intersection management (AIM)** (R1) | FCFS rule only as a diagnostic (0.858 on SCR with full information) | **E5**: AIM/FCFS reservation manager and a fixed-time traffic light as rule baselines, eval-only on every layout |
 | R-8 | **Equal tuning protocol; hyper-parameters, observation spaces, implementation sources documented** (R2 Q2) | P2 tuned baselines (6–8 points × 2 seeds); MAPS had more tuning (asymmetry); `docs/obs_spec.md` exists | **E4**: equal-budget random search per method (same trials for MAPS) on the final scenario(s), then the main comparison. Required before any "MAPS vs baselines" claim |
@@ -44,10 +44,10 @@ Each experiment is run, then written up in the knowledge folder.
 
 | order | id | what | answers | cost | depends on |
 |---|---|---|---|---|---|
-| now | **E0** | **Architecture cost of MAPS without z.** C_zero_z (0.696) < VDN (0.748). Ablations isolate the cause (audit of the code paths) | R-1, R-8 (fair matched control), and the precondition for any C4 claim | ½ day + about 3 h of compute | – |
+| done | **E0** | **Architecture cost of MAPS without z.** Result: none; maps_q z = 0 ≡ VDN up to init, the gap was noise. C_zero_z (0.696) < VDN (0.748). Ablations isolate the cause (audit of the code paths) | R-1, R-8 (fair matched control), and the precondition for any C4 claim | ½ day + about 3 h of compute | – |
 | tonight | P10 | held-out confirmation of z use (H1–H3) | R-1, R-10, R-11 | scheduled 22:00 | – |
 | next | E1 | mechanism: counterfactual z, probes, failure taxonomy | R-18, R-1 | eval-only, ~1 day | P10 checkpoints |
-| next | E2 + E3 | direct-command and COPA-style arms in the MAPS-Q trainer | R-2, R-5 | ~1 day code + 1 night | E0 fix |
+| done (screen) | E2 + E3 | direct-command and COPA-style arms (built from existing flags; E23 screen 12-02) | R-2, R-5 | ~1 day code + 1 night | E0 fix |
 | next | E6 | intention in the Master input + hidden-intention scenario (F2), gated with the usable-information gate | R-13, plus a pre-gated scenario where global information matters | 1–2 days + gate night | position-clip fix |
 | then | E4 | equal-budget tuning per method on the final scenario(s), then main comparison (≥ 10 seeds, eval_id + LOTO) incl. CommNet, TarMAC, VDN-full, central PPO, IDM, AIM (E5) | R-3/4/6/7/8/10/14 | ~3 nights | E0, E2/E3, scenario choice |
 | then | E7, E8 | clean transfer; robustness sweep | R-15/16/17 | 1 night + eval | E4 checkpoints |

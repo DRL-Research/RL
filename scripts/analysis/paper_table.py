@@ -46,6 +46,8 @@ COLS={
    "CommNet": f"{R}/P9/S/SCH/commnet/seed_*/eval_val_trained",
    "TarMAC": f"{R}/P9/S/SCH/tarmac/seed_*/eval_val_trained",
    "MAPS-Q, z = 0 (control)": f"{R}/P9/S/SCH/C_zero_z/seed_*/eval_val_trained",
+   "Direct per-car commands (E2)": f"{R}/E23/E2_cmd/seed_*/eval_val_trained",
+   "COPA-style coach, K = 4 (E3)": f"{R}/E23/E3_copa_k4/seed_*/eval_val_trained",
    "MAPS-Q (ours)": f"{R}/P9/S/SCH/M2_plain/seed_*/eval_val_trained"}},
 }
 res={}

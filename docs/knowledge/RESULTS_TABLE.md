@@ -1,6 +1,6 @@
 # Current best results in the paper's Table 1 format
 
-Generated 2026-12-02 by `scripts/analysis/paper_table.py` + `paper_table_render.py` from the per-episode eval files. Re-run both after P10 to add a held-out SCH-egof column.
+Generated 2026-12-02 (updated 11:45 with E2/E3) by `scripts/analysis/paper_table.py` + `paper_table_render.py` from the per-episode eval files. Re-run both after P10 to add a held-out SCH-egof column.
 
 **Metrics:**
 - **SR:** success rate, %. All controlled cars arrive and none crash.
@@ -24,6 +24,7 @@ IDM on SCH (both splits) was evaluated on 2026-12-02 for this table, with P2's t
 - SC, SCH: MAPS-Q v3 (`maps_q3`: residual z, z dropout 0.3, warm-up 0.3, Master lr 1e-4).
 - SCH-egof: `M2_plain` (plain z concatenation, canonical Master).
 - "MAPS-Q, z = 0" is the same network trained and run with z ≡ 0.
+- E2 = MAPS-Q whose attention Master sends each car a learned 1-bit command. E3 = MAPS-Q whose attention Master sends each car its own strategy vector, held for 4 steps (COPA analogue). Both are from the E23 screen and use the P9 settings.
 - "MAPS, PPO" is the paper's original training path after the bug fixes (MAPS-v2, P3).
 
 | Approach | SC SR ↑ | SC Coll. ↓ | SC ATT ↓ | SCH SR ↑ | SCH Coll. ↓ | SCH ATT ↓ | SCH-egof* SR ↑ | SCH-egof* Coll. ↓ | SCH-egof* ATT ↓ |
@@ -39,6 +40,8 @@ IDM on SCH (both splits) was evaluated on 2026-12-02 for this table, with P2's t
 | VDN-priv (all cars' states) | – | – | – | – | – | – | **81 ± 4** | **19 ± 4** | 8.8 ± 0.4 |
 | CommNet | – | – | – | – | – | – | 76 ± 5 | 24 ± 5 | 7.6 ± 0.2 |
 | TarMAC | – | – | – | – | – | – | <u>80 ± 5</u> | <u>20 ± 5</u> | 7.7 ± 0.1 |
+| Direct per-car commands (E2) | – | – | – | – | – | – | 73 ± 6 | 27 ± 6 | 7.6 ± 0.3 |
+| COPA-style coach, K = 4 (E3) | – | – | – | – | – | – | 78 ± 8 | 22 ± 8 | 8.1 ± 0.4 |
 | MAPS, PPO (paper method, fixed) | 50 ± 20 | 51 ± 19 | 8.1 ± 1.5 | – | – | – | – | – | – |
 | MAPS-Q, z = 0 (control) | <u>81 ± 3</u> | <u>19 ± 3</u> | 7.4 ± 0.1 | 73 ± 9 | 27 ± 9 | 7.6 ± 0.3 | 70 ± 7 | 30 ± 7 | 7.6 ± 0.4 |
 | MAPS-Q (ours) | **87 ± 5** | **13 ± 5** | 7.6 ± 0.4 | <u>74 ± 5</u> | <u>26 ± 5</u> | 7.9 ± 0.4 | 77 ± 4 | 23 ± 4 | 8.3 ± 0.4 |
@@ -51,6 +54,7 @@ IDM on SCH (both splits) was evaluated on 2026-12-02 for this table, with P2's t
 - **SCH-egof (exploratory):**
   - MAPS-Q (77%) beats its z = 0 control by +7 points (CI excludes 0 at 10 seeds) and ties VDN.
   - It is below privileged VDN, raw-global VDN and TarMAC (80–81%).
+  - Direct per-car commands (E2, 73%) do no better than having no channel. The COPA-style coach (E3, 78%) ≈ the broadcast proto-plan.
 - **ATT:** the cautious IDM rule is fastest when it succeeds. Among learners, the differences are under 1 s, except central PPO and the full-state arms.
 - **Mismatch with the paper:** the paper's Table 1 reports 99% for MAPS. That came from the legacy setup: degenerate layout S, where always-go succeeds 100%, and a buggy trainer. It does not reproduce on SC (see `RESEARCH_STATE.md`).
 - **Rounding quirk:** MAPS-PPO shows SR 50 + Coll. 51 > 100. A few episodes are counted as both a success and a collision in its eval files. The values are reported as found.
@@ -74,6 +78,8 @@ VDN-full (own+global) & 36 $\pm$ 12 & 64 $\pm$ 12 & 8.9 $\pm$ 0.8 & 44 $\pm$ 9 &
 VDN-priv (all cars' states) & -- & -- & -- & -- & -- & -- & \textbf{81 $\pm$ 4} & \textbf{19 $\pm$ 4} & 8.8 $\pm$ 0.4 \\
 CommNet & -- & -- & -- & -- & -- & -- & 76 $\pm$ 5 & 24 $\pm$ 5 & 7.6 $\pm$ 0.2 \\
 TarMAC & -- & -- & -- & -- & -- & -- & \underline{80 $\pm$ 5} & \underline{20 $\pm$ 5} & 7.7 $\pm$ 0.1 \\
+Direct per-car commands (E2) & -- & -- & -- & -- & -- & -- & 73 $\pm$ 6 & 27 $\pm$ 6 & 7.6 $\pm$ 0.3 \\
+COPA-style coach, K = 4 (E3) & -- & -- & -- & -- & -- & -- & 78 $\pm$ 8 & 22 $\pm$ 8 & 8.1 $\pm$ 0.4 \\
 MAPS, PPO (paper method, fixed) & 50 $\pm$ 20 & 51 $\pm$ 19 & 8.1 $\pm$ 1.5 & -- & -- & -- & -- & -- & -- \\
 MAPS-Q, z = 0 (control) & \underline{81 $\pm$ 3} & \underline{19 $\pm$ 3} & 7.4 $\pm$ 0.1 & 73 $\pm$ 9 & 27 $\pm$ 9 & 7.6 $\pm$ 0.3 & 70 $\pm$ 7 & 30 $\pm$ 7 & 7.6 $\pm$ 0.4 \\
 \midrule

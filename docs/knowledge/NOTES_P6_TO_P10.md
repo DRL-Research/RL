@@ -732,3 +732,22 @@ Probes (zero z, random z) on M2_plain and C_randproj, both evals, every seed.
 | Stop rule 1 | no layout passes all gates → no screen | PIPELINE7_PREREG |
 | Stop rule 2 | no MAPS variant with probe ≥ 0.02 and CI lower bound > 0 | PIPELINE7_PREREG |
 | Escalation | add seeds 5–9 when the CI crosses 0 with \|Δ\| ≥ 0.05 | PLAN §6; PIPELINE6_PREREG |
+
+---
+
+## Addendum 2026-12-02 (day): E0 and the E2/E3 screen
+
+### E0: why C_zero_z < VDN (code audit; `docs/reports/2026-12-02/e23/E0_ZERO_Z_AUDIT.md`)
+- **Method:** a read-only audit of `src/baseline/qmix.py` plus an equivalence test (`scripts/analysis/zero_z_equiv_check.py`). The test copies VDN weights into the real columns of maps_q with z = 0, uses the same replay and RNG, and runs 300 TD steps.
+- **Result:** loss difference 0.0, parameter difference 0.0. The extra z columns never change, the Master gets no gradient, and z-noise is never added to an overridden z.
+- **Only real difference:** the Q-net init. The first layer is Linear(8, 128) instead of (4, 128), so it gets a different random draw and a 1/√2 smaller init scale.
+- **P9 gap:** 0.748 vs 0.696 is Welch p 0.081 and permutation p 0.092. Seeds 0–4 give VDN 0.707 vs zero-z 0.715; the whole gap comes from seeds 5–9. Training curves overlap (arrival 78.1% vs 78.3%).
+- **Consequence:** VDN and C_zero_z form one no-channel class. Pooled, 20 seeds, val SR 0.722.
+
+### E2/E3 screen (`docs/reports/2026-12-02/e23/E23_REPORT.md`; `results/E23`)
+- **Arms:** E2_cmd (attention Master, per-car 2-code discrete z = learned 1-bit command); E3_copa_k4 (attention Master, per-car z held 4 steps); M3 extended to 10 seeds.
+- **Val SR:** E3 0.776, M3 0.774, M2 0.767, E2 0.731, no channel 0.722.
+- **Probes:** all channels are used (+0.07 to +0.16).
+- **Versus no channel:** M2 +0.044 [0.010, 0.081]. E2 +0.009 (n.s.).
+- **Versus M2:** M2 − E2 +0.035 [−0.006, 0.078]; M2 ≈ E3 ≈ M3.
+- **Conclusion:** broadcast continuous proto-plan ≈ COPA-style addressed strategies > direct commands ≈ no channel. All are below vdn_priv (0.809) and TarMAC (0.800). Exploratory, eval_val.

@@ -2,7 +2,7 @@ import json, math, sys
 D=json.load(open(sys.argv[1])); res=D["res"]
 cols=["SC","SCH","SCH-egof"]
 order=["IDM","IPPO","MAPPO","VDN","QMIX","Central PPO (global)","Uncompressed (own+global)","VDN-full (own+global)",
-       "VDN-priv (all cars' states)","CommNet","TarMAC","MAPS, PPO (paper method, fixed)","MAPS-Q, z = 0 (control)","MAPS-Q (ours)"]
+       "VDN-priv (all cars' states)","CommNet","TarMAC","Direct per-car commands (E2)","COPA-style coach, K = 4 (E3)","MAPS, PPO (paper method, fixed)","MAPS-Q, z = 0 (control)","MAPS-Q (ours)"]
 # rank: best / second-best per (col, metric); exclude the z=0 control and privileged oracle-like arm from ranking? keep all learned + IDM
 rank={}
 for c in cols:
