@@ -146,6 +146,7 @@ def episode_row(args, cfg, m, k, seed, method, arm, n, info, steps, reward, cras
         "wallclock_s": round(time.time() - t0, 3), "train_git_sha": sha, "eval_git_sha": eval_sha,
         # hidden-traffic layouts only (SCH / SC4H): the episode's hidden background value
         **({"hidden_h": float(info["hidden_h"])} if info.get("hidden_h") is not None else {}),
+        **({"bg_routes": str(info["bg_routes"])} if info.get("bg_routes") is not None else {}),
         # stochastic-arrival layouts only (SCR family): spread (max - min) of the applied shifts
         **({"jitter_spread": float(max(info["jitter"]) - min(info["jitter"]))} if info.get("jitter") else {}),
     }
@@ -265,7 +266,10 @@ def run_baseline(args, cfg: dict, run_dir: str, out: str) -> dict:
     # Stochastic-arrival layouts (SCR family): rep r of a config is the jittered episode drawn
     # from jitter_seed = env_seed (set per row below); default 10 reps per config.
     jitter = bool(inner.config.get("arrival_jitter"))
-    reps = default_reps(args, stochastic, n_hidden, jitter)
+    # Hidden-intention layouts (E6 / SCI family): rep r of a config draws the background turns from
+    # route_seed = env_seed (set per row below); default reps as for jitter layouts (10 per config).
+    routes = bool(inner.config.get("bg_routes"))
+    reps = default_reps(args, stochastic, n_hidden, jitter or routes)
     manifest = manifest[manifest["rep"] < reps].reset_index(drop=True)
     if args.limit:
         manifest = manifest.head(args.limit)
@@ -283,6 +287,8 @@ def run_baseline(args, cfg: dict, run_dir: str, out: str) -> dict:
             inner.config["hidden_bg_index"] = int(m.rep) % n_hidden
         if jitter:
             inner.config["jitter_seed"] = int(m.env_seed)
+        if routes:
+            inner.config["route_seed"] = int(m.env_seed)
         probe = EpisodeProbe(N_CTRL)
         on_step = probe
         if has_z:   # feed the broadcast z of this step to the probe (z_mean_abs)

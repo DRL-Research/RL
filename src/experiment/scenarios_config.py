@@ -1,4 +1,11 @@
+import os
+
 from src.experiment.experiment_config import Experiment
+
+# Observation clip (features_range), from the environment so layouts can widen it (E6 / SCI:
+# 150 m, 30 m/s). Defaults 100 m / 20 m/s = every earlier night, bit-identical.
+POS_RANGE = float(os.environ.get("MAPS_POS_RANGE", "100"))
+VEL_RANGE = float(os.environ.get("MAPS_VEL_RANGE", "20"))
 from src.project_globals import after_is_arrived_flags
 
 
@@ -34,10 +41,10 @@ def create_full_environment_config(env_config):
             "type": "Kinematics",
             "features": ["x", "y", "vx", "vy"],
             "features_range": {
-                "x": [-100, 100],
-                "y": [-100, 100],
-                "vx": [-20, 20],
-                "vy": [-20, 20],
+                "x": [-POS_RANGE, POS_RANGE],
+                "y": [-POS_RANGE, POS_RANGE],
+                "vx": [-VEL_RANGE, VEL_RANGE],
+                "vy": [-VEL_RANGE, VEL_RANGE],
             },
             "absolute": True,
             "flatten": False,

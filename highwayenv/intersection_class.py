@@ -24,6 +24,7 @@ from src.experiment.scenarios import (
     CONFLICT_HELD_OUT_INDICES,
 )
 from highwayenv.CustomControlledVehicle import CustomControlledVehicle
+from highwayenv.route_vehicle import RouteVehicle
 from highwayenv.custom_action import action_factory
 from src import project_globals
 
@@ -68,6 +69,12 @@ def rotate_scenario_clockwise(scenario, rotation):
         rotated_scenario.append((rotated_lane, rotated_dest, offset))
 
     return rotated_scenario
+
+
+def _turn_of(lane_key, destination) -> str:
+    """'left' / 'straight' / 'right' / 'same_arm' of a route (scenario_registry.turn_label)."""
+    diff = (int(str(destination)[-1]) - int(lane_key[0][-1])) % 4
+    return {2: "straight", 1: "right", 3: "left"}.get(diff, "same_arm")
 
 
 class IntersectionEnv(AbstractEnv):
@@ -331,6 +338,7 @@ class IntersectionEnv(AbstractEnv):
                 vehicle.plan_route_to(destination)
             else:
                 vehicle.route = [lane_key, (destination, 'ir' + destination[1:], 0)]
+            vehicle.intent_turn = _turn_of(lane_key, destination)
 
         # Place static vehicles with safety check (minimum distance = 10m)
         all_vehicles = self.road.vehicles
@@ -363,6 +371,27 @@ class IntersectionEnv(AbstractEnv):
             if not too_close_to_agent and not too_close_to_static:
                 safe_static_scenario.append((lane_key, destination, off))
 
+        # Hidden intentions (E6 / SCI; off unless config["bg_routes"] = {"turns": [...]}): every
+        # placed background car gets a turn drawn uniformly from "turns" (relative to its approach:
+        # left / straight / right) per episode. Training: global `random` stream; eval:
+        # np.random.default_rng(config["route_seed"]) (= manifest env_seed per row, eval_job.py).
+        # The turn is visible to a policy only through the Master slot's intention code
+        # (IntersectionEnv.intent_turn on each vehicle; --intent), never in a Worker's own obs.
+        self.last_routes = None
+        br = self.config.get("bg_routes")
+        if br:
+            turns = list(br["turns"])
+            rs = self.config.get("route_seed")
+            rng = np.random.default_rng(int(rs)) if rs is not None else None
+            diff = {"straight": 2, "right": 1, "left": 3}
+            drawn = []
+            for k, (lane_key, destination, off) in enumerate(safe_static_scenario):
+                t = turns[int(rng.integers(len(turns)))] if rng is not None else random.choice(turns)
+                origin = int(lane_key[0][-1])
+                safe_static_scenario[k] = (lane_key, f"o{(origin + diff[t]) % 4}", off)
+                drawn.append(t[0].upper())
+            self.last_routes = "".join(drawn)
+
         # Place the safe static vehicles
         for i in range(controlled_count, min(len(all_vehicles), controlled_count + len(safe_static_scenario))):
             static_index = i - controlled_count
@@ -380,6 +409,8 @@ class IntersectionEnv(AbstractEnv):
                 vehicle.plan_route_to(destination)
             else:
                 vehicle.route = [lane_key, (destination, 'ir' + destination[1:], 0)]
+            # Kinematic background cars drive straight whatever the destination says.
+            vehicle.intent_turn = _turn_of(lane_key, destination) if hasattr(vehicle, 'plan_route_to') else "straight"
 
         # Calculate scenario info for display
         is_conflict = chosen_scenario in all_conflict
@@ -654,7 +685,11 @@ class IntersectionEnv(AbstractEnv):
         # Regular Vehicle: Constant speed
         for other_car in other_conf.values():
             lane = self.road.network.get_lane(other_car["start_lane"])
-            other_vehicle = Vehicle(
+            # Route-following background (E6 / SCI: config["bg_routes"]): RouteVehicle holds its
+            # initial speed (never brakes, like Vehicle) and steers along its route, so a
+            # background car can turn. Otherwise the kinematic Vehicle drives straight.
+            bg_cls = RouteVehicle if self.config.get("bg_routes") else Vehicle
+            other_vehicle = bg_cls(
                 self.road,
                 lane.position(other_car["init_location"]["longitudinal"], other_car["init_location"]["lateral"]),
                 speed=other_car["speed"],

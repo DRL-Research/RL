@@ -29,7 +29,9 @@ import pandas as pd
 _REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir))
 BASES = {"SCH": "SC", "SC4H": "SC4"}
 # stochastic-arrival layouts: eval manifests get JITTER_REPS reps per config
-JITTER_BASES = {"SCR": "SC", "SC4R": "SC4", "SCR_J10": "SC", "SCR_J20": "SC"}
+JITTER_BASES = {"SCR": "SC", "SC4R": "SC4", "SCR_J10": "SC", "SCR_J20": "SC",
+                # hidden-intention layouts (E6): 10 route draws per config, like the jitter layouts
+                "SCI": "SC", "SCIS": "SC", "SCHI": "SC"}
 JITTER_REPS = 10
 
 
