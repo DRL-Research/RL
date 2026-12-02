@@ -1,0 +1,220 @@
+# Research state: MAPS z-coordination (planning brief)
+
+Last updated 2026-12-02 by Claude, from all conversation transcripts and every report up to P10's pre-registration.
+
+**Read this first when planning the next experiment.** Detailed evidence, with a source file for every number, is in the companion notes in this folder:
+
+| file | covers |
+|---|---|
+| `NOTES_EARLY_NIGHTS.md` | night 1 → night 3 (11-27 → 11-30): legacy S, P2, P3/P4, P5 |
+| `NOTES_P6_TO_P10.md` | night 4 → P10 prereg (11-30 → 12-02): P6, plan, P0, P7, diagnoses, P8, P9 |
+| `NOTES_CONVERSATIONS.md` | every user instruction, rule, decision, bug and open item, with dates |
+| `FILE_MAP.md` | worktrees, code map, CLI flags, layouts, results registry, gotchas |
+
+**How to keep this file useful:**
+- After each night, update §3 (evidence), §5 (pending) and §6 (next-experiment menu).
+- Mark anything superseded as *superseded* instead of deleting it.
+
+---
+
+## 1. The goal and where each claim stands
+
+**User's goal (12-01):** prove the paper's claim that *the Master's z embedding of the global state helps coordination*. The agreed stance: give z its best fair chance with pre-registered gates, and report nulls honestly.
+
+**Architecture.**
+- **MAPS:** one Master reads the global state (5 slots × [x, y, vx, vy, type]) and broadcasts a 4-D z. Workers act on own state + z.
+- **MAPS-Q (`maps_q`):** the value-based version that has been the main method since 11-29. Workers are Q-nets with a VDN/QMIX mixer, and the Master is trained end-to-end through the TD loss.
+- **The PPO path:** MAPS / MAPS-v2 is kept only as an ablation.
+
+| claim (plan §1) | statement | status 2026-12-02 |
+|---|---|---|
+| C0 | SC is memorisable: no gain from z expected | **Confirmed repeatedly.** P2, P4, P5: z unused, zero z ≥ Master z |
+| C1 | z is necessary: MAPS > same net trained without z | **Exploratory positive, SCH only (P9):** +0.070 [0.024, 0.117] on eval_val, 10 seeds. Held-out test = **P10, pending** |
+| C2 | z is used causally (interventions, probes) | **Partial (P9):** zeroing z costs 0.157 [0.083, 0.239]; frozen random Master shows no effect. Counterfactual z, linear probes and I(z; a) **not done** |
+| C3 | compression helps (MAPS ≥ raw-global arm) | **True under absolute obs** (P4–P6: maps_q 0.70–0.87 vs vdn_full 0.36–0.44). **Not true under egof** (P9: vdn_full 0.806 ≥ M2_plain 0.767) |
+| C4 | MAPS beats decentralised coordination (VDN, QMIX, MAPPO, CommNet, TarMAC) | **Not supported anywhere.** Best: ties VDN (P5 0.867 = 0.867; P9 +0.019 n.s.); below vdn_priv / TarMAC on SCH |
+| C5 | benefit scales with information gap / N | **Untested** |
+
+**One-line verdict.** The defensible paper claim today is mechanism-level and narrow:
+- **What can be said:** on SCH with rotation-invariant Workers, the learned z is used and beats the same architecture trained without it. This is exploratory and awaits P10.
+- **What cannot be said:** "MAPS outperforms the baselines."
+
+---
+
+## 2. The story so far, in one table
+
+Status labels:
+- *legacy*: buggy trainer or degenerate layout; not citable as method evidence.
+- *valid*: pre-registered result.
+- *exploratory*: selection data, or post hoc.
+
+| when | experiment | layout | headline result | status |
+|---|---|---|---|---|
+| 11-27/28 | Night 1 autopilot (PPO MAPS*) | S | z "matters" (−0.43 without z); team reward > own reward; d = 4 best | **legacy.** Worker log-prob bug + S degenerate (always-go = 1.0) |
+| 11-28 | P2: bug fix, SC built, baselines | SC | MAPS 0.04 → 0.42 after fix; VDN 0.86, QMIX 0.85, IDM 0.72, MAPPO 0.63; z +0.06 n.s. | valid |
+| 11-28/29 | P3: MAPS-v2 (PPO + fixes) | SC | 0.50 held-out; still seed-unstable | valid |
+| 11-28/29 | P4: MAPS-Q introduced | SC | 0.70; **zero z 0.878 > Master z**; random z ≈ Master z; beats vdn_full 0.356 | valid |
+| 11-29/30 | P5: MAPS-Q v3 (residual z, dropout, warm-up, slow Master) | SC (+ SC4/SC6 pilot) | **0.867 = VDN = QMIX** (Holm p 1.0); zero z at eval 0.900; beats MAPPO/IPPO/full-state arms | valid |
+| 11-30/12-01 | P6: hidden background shift | SCH, SC4H | maps_q3 0.743 ≈ VDN 0.748; z ignored (probe −0.009); SC4H zero z / blind numerically better | valid (negative) |
+| 12-01 | P0: SCR jitter oracle | SCR | CV oracle gap 0.211 → G1 amended 0.25 → 0.20 (disclosed) | valid |
+| 12-01 | P7: gate night | SCR, SC4R, J20, J10 | privileged VDN never beats VDN (−0.02 to −0.16) → stop rule 1 | valid (negative) |
+| 12-01 | P7 diagnosis | SCR | usable value of others' state only +0.05 to +0.08; oracle gap is unlearnable precision | diagnostic |
+| 12-01 | Coarse design + ego obs | SC, SCH | coarse hidden timing: gaps 0.04 / 0.10. Ego (rotation-invariant) Worker obs: gap 0.333 / 0.278 | oracle |
+| 12-01/02 | P8: ego Workers | SC, SCH | privileged worse (−0.22 / −0.12) → stop rule 1 | valid (negative), confounded |
+| 12-02 | P8 diagnosis | – | eval_val = unseen rotations; privileged block and Master input were in world axes → fix `egof` + `--master-canon` | diagnostic |
+| 12-02 | P9: egof + canonical Master | SCH (SC) | gate: priv − VDN **+0.111** at 5 seeds (< 0.15 → stop rule 1); +0.061 at 10. Exploratory screen: M2_plain z used (+0.157), beats C_zero_z **+0.070**, C_randproj +0.035, VDN +0.019 n.s., below vdn_priv −0.043 | **exploratory** |
+| 12-02 22:00 | **P10: held-out confirmation** | SCH | H1 M2_plain > C_zero_z; H2 probe > 0; H3 > C_randproj; on eval_id + eval_all | **pending** |
+
+---
+
+## 3. What we have learned
+
+### 3.1 Science
+1. **On SC, z has nothing to add.** Absolute own position fingerprints the config, so own-state learners memorise who yields. Own-state VDN reaches 0.87 there.
+2. **Global information is worth little in every scenario tried, once you ask what is learnable.**
+   - Open-loop oracle gaps (SCR 0.21, SCH abs 0.12, ego SC/SCH 0.33 / 0.28) overstate the usable gap.
+   - Measured usable gaps: SCR +0.05–0.08 (supervised with perfect labels; FCFS rule); SCH-egof +0.06 (privileged VDN, 10 seeds).
+   - Not one of 8 layout/obs combinations reached G3 (≥ 0.15).
+3. **Most usable information is about background cars** (FCFS: 0.858 with all cars vs 0.778 controlled-only on SCR). Background cars never brake.
+4. **Ignorable z gets ignored.** The v3 residual / dropout / warm-up design (M1, maps_q3) learned to ignore z (P5, P6). Only non-ignorable designs (M2_plain plain concat; M3 attention per-agent) used z (P9 probes +0.16 to +0.19).
+5. **The observation frame matters as much as the information.**
+   - Absolute coordinates let own-state Workers memorise configs.
+   - World-axis relative inputs fail on unseen rotations.
+   - Own-frame Workers (`egof`) plus a canonical Master (`--master-canon`) are required for rotation transfer. That flaw may have hurt the Master in every earlier night (P4–P6), which used world-axis global state. *Untested hypothesis.*
+6. **MAPS without z costs about 0.05 against plain VDN** (C_zero_z 0.696 vs VDN 0.748 on SCH-egof). z mostly repairs that cost. *Why the zero-z MAPS net is worse is unexplained.* It is the single biggest obstacle to a C4 claim.
+7. **Compression beats raw global input only under absolute obs** (P4–P6). Under egof, raw global (vdn_full 0.806) ≥ MAPS (0.767).
+8. **Learners sit below even the blind ceiling** (P6: best 0.75 vs h-blind bound 0.87). Every arm loses on SCH h = +30, which the oracle rates easiest. Learning, not information, is often the binding constraint.
+9. **Extra inputs can hurt RL** (P7: −0.13 to −0.16 on J10/J20), while the same inputs are harmless when supervised. The cause is ε-exploration with a bigger Q-input.
+10. **Team reward matters** (own reward −0.33 to −0.48, legacy). return_min vs softmin vs step_min cannot be separated.
+11. **The sensing-radius sweep is monotone** on SCH-egof (VDN own 0.707 → 15 m 0.748 → 30 m 0.767 → 60 m 0.789 → ∞ 0.819, 5 seeds). This is a ready "local sensing" baseline curve.
+
+### 3.2 Method and statistics
+1. **Seeds disagree a lot.** VDN seeds 0–4 averaged 0.707, seeds 5–9 0.789 on the same setup. The P6 escalation flipped maps_q3 − zero_z from −0.056 to +0.017. When main arms are extended, extend the reference arms too.
+2. **The seed bootstrap is far narrower than the protocol's hierarchical bootstrap** (seeds + scenarios + Holm). P9 H1: seed CI [0.024, 0.117] vs hierarchical [−0.017, 0.154].
+   - With 18 scenarios, scenario variance dominates: power about 0.45 even at 20 seeds.
+   - Use eval_all (72 configs) as co-primary, or design more scenarios.
+3. **Oracles subtract two lower bounds,** so their gap is neither an upper nor a lower bound on the learnable gap.
+   - Closed-loop learners beat the "own-state bound": ego VDN 0.833 vs 0.667.
+   - Use CV, and ≥ 40 episodes per config (10-episode gaps swing 0.03 → 0.30).
+   - Prefer **usable-information gates:** a privileged simple rule vs an own-state rule, or a supervised check with perfect labels. Both are cheap.
+4. **Know what each split tests.**
+   - eval_val = training configs at *unseen rotations*.
+   - eval_id = held-out config × rotation cells.
+   - eval_all = mostly seen configs.
+5. **The simulator is not rotation-symmetric.** Even and odd rotations diverge mid-episode; the outcome flipped in 5 of 18 checked (config, plan) pairs. This is irreducible noise for rotation-invariant policies; disclose it.
+6. **The right C1 control** is the same architecture *trained* without z (C_zero_z). Zeroing z at eval only shows dependence. Random projection separates "information" from "learned plan".
+7. **Gates and pre-registration did their job.**
+   - They stopped P7, P8 and P9 before any confirmatory MAPS test.
+   - Amendments are disclosed (G1). G3 was never moved.
+   - Exploratory work is labelled, with timestamped addenda written before the jobs ran.
+   - The cost: the only positive result is post hoc.
+8. **Tuning asymmetry favours MAPS** (more configs screened than for the baselines). It must be disclosed, or fixed with equal tuning (plan P3, never run).
+
+### 3.3 Bugs and quirks that changed conclusions
+Full list of 24 in `NOTES_CONVERSATIONS.md` §5. The ones that changed conclusions:
+- **Worker log-prob bug:** credited every transition with the first action. It invalidates all of night 1.
+- **Not really PPO:** the "PPO" was one vanilla policy-gradient step, and the value gradient swamped the shared clip.
+- **Unloaded weights:** SB3 `load()` is a classmethod, so legacy evals ran with random Workers.
+- **Collision undercount:** only car 0 was counted (`info["crashed"]`).
+- **Eval z-override bug:** zero/random-trained runs were evaluated with Master z.
+- **Position clip:** positions are clipped at ±100 m (`features_range`) while SC spawns sit 71–131 m out. *Never fixed.*
+- **World-axis inputs:** these were the P8 confound.
+- **Rotation asymmetry:** even and odd rotations behave differently.
+- **Non-braking background cars:** yielding cars get rear-ended. Yield only slows to about 5 m/s; go is about 24 m/s.
+
+---
+
+## 4. Standing rules (from the user)
+- **Seeds:** 5 per arm by default. Add more only when significance needs it; that permission is standing. The seed is the unit of analysis.
+- **Approvals:** present each night's plan for approval before launching; the user answers "Launch tonight". The exception is an explicit standing approval, as given for P9 ("continue with your recommended plan with my automatic approval").
+- **Git:** never push, never merge, never touch other branches. Never commit .pt/.pth checkpoints or `results/`; reports need `git add -f`. Leave the user's own uncommitted edits alone.
+- **Security:** a leaked `logger/token.json` exists on 4 remote branches. Only the human may rotate it and purge history. Never open, print, copy or delete it, and never check out those branches.
+- **Code safety:** never edit code that running or queued jobs import (`src/`, `highwayenv/`, `scripts/run_job.py`, `eval_job.py`, `scripts/nightly/*`). Commit before launching.
+- **Scope:** perception (occlusion or sensing noise as the story) is **out of scope**. Keep the paper's core idea: one Master, a low-dimensional z, own-state Workers.
+- **Statistics:** paired hierarchical bootstrap + Holm (`scripts/analysis/compare.py`) is primary. Select only on eval_val; touch eval_id / eval_all only in pre-registered confirmations. Label anything post hoc as exploratory.
+- **Working style:** use sub-agents for parallel work; write a review summary after each night; run nights in `screen` + `caffeinate` with a 07:50 deadline; keep cores free during the day where possible.
+
+---
+
+## 5. Pending right now
+- **P10, scheduled 2026-12-02 22:00 local** (screen `p10`; it sets `cd RL-mq` and `P7_VARIANT=egof` itself; deadline 12-03 07:50).
+  - **Prereg:** `docs/reports/2026-12-02/p10/PIPELINE10_PREREG.md`.
+  - **Outputs:** `results/P10/analysis.json`, `docs/reports/2026-12-02/p10/REPORT_P10.md`, launcher log `results/p10_launcher.log`.
+  - **Design:** M2_plain / C_zero_z / C_randproj at 20 seeds (100–119); C_shuffled, VDN, vdn_priv, vdn_full and TarMAC at 10 seeds. Trained on id_train; scored on eval_id (held-out cells) and eval_all.
+  - **Confirmation rule:** H1–H3 with Holm within each split. Fewer than 15 seeds on a family arm → reported, not confirmed.
+- **Decision tree after P10** (the paper wording is pre-registered):
+  - **H1 + H2 confirmed:** C1 + partial C2 hold on SCH (post hoc scenario). Next: mechanism (C2), then fix the zero-z cost (§6 B), then a second scenario.
+  - **H2 only:** "z is used, but training with it does not beat training without it." Pursue §6 B (the architecture cost) before anything else.
+  - **Neither:** P9 was a selection effect. Weigh writing up the negative / benchmark contribution against one more scenario attempt under the usable-information gate (§6 C).
+
+---
+
+## 6. Menu for next experiments
+Ordered by my recommendation. Each item lists what it would decide, its cost, and its dependencies.
+
+**A. Mechanism on P10 checkpoints (eval-only, cheap, after P10).** This is the C2 evidence reviewers will ask for.
+- Counterfactual z: move one conflicting car and check whether the yielding Worker's P(slow) changes in the right direction.
+- Linear probes on z: decode arrival order, time-to-conflict and h. Compare against randproj z and VDN hidden states.
+- Swapped z across episodes, and z-variance analysis.
+- Needs a small eval script, no training. Runs on the M2_plain / C_randproj checkpoints from P10.
+
+**B. Why is MAPS-without-z worse than VDN? (about 1 night, diagnostic).** C_zero_z (0.696) < VDN (0.748), and that cost is what keeps MAPS level with VDN.
+- Check the code-path differences: input dim with zero z, the maps_q update path, z-noise, Master optimiser and learning rates, replay of plan states.
+- Run VDN vs C_zero_z with identical seeds.
+- If the cost is removed, M2_plain may beat VDN by about +0.07, which opens C4.
+
+**C. A scenario that passes G3 under the usable-information gate (1–2 nights).** Everything so far is SCH-only and post hoc; a pre-gated scenario would make C1 confirmatory. Gate candidates cheaply first: a privileged rule − own-rule gap and the supervised check, about an hour each, no RL. Candidates:
+- **SC4H / SC4R under egof:** more controlled cars, so more coordination is needed.
+- **A decisive coarse hidden fact,** e.g. whether a non-braking background car exists in a lane.
+- **Hidden routes (plan F2, SCI):** turn intention known only to the Master. That is not perception, so it is in scope.
+- **Density sweep on SCH-egof** (plan F5 → C5 dose–response).
+- **Fix the ±100 m position clip first,** because jittered or far cars are currently invisible.
+
+**D. Equal tuning (plan P3, about 2 nights).** Required before any C4 claim and for fairness disclosure. 12 configs × 2 seeds per method on eval_val, then the best config at 5–10 seeds.
+
+**E. Plan P5: scale and dose (C5).** N = 3 → 4 → 6 zero-shot transfer, a z-size sweep, a density sweep. Only after C1 is confirmed somewhere.
+
+**F. Classical baselines.** An AIM / FCFS reservation manager, a fixed-time traffic light, priority-to-right + IDM. Cheap rules; the FCFS code already exists (`scripts/diag_fcfs.py`).
+
+**G. Simulator hygiene.** Either restrict rotation-held-out evals to the same parity, or fix the even/odd asymmetry. Freeze `docs/PREREGISTRATION.md` (still a draft; its [DECIDE] items are listed in `NOTES_CONVERSATIONS.md` §6).
+
+**Not recommended right now:**
+- More screening of MAPS variants on SC or SCH-abs, where z is provably unused.
+- Lowering G3 after the fact.
+- Perception-based scenarios (out of scope).
+- Chain topology (plan P7), until C1 is confirmed.
+
+---
+
+## 7. Things that need the user (not experiments)
+- Rotate the leaked token and purge it from history.
+- Branch consolidation. Four unmerged branches; `maps-q` is a superset. Decide whether and how `maps-q` becomes the paper branch, so that S1 holds: every number from one commit.
+- Paper framing for each P10 outcome (see `PIPELINE10_PREREG.md`) and the related-work risk: MAPS-Q trains the Master through the TD loss, which is DIAL/CommNet-like.
+- Disclosures to carry into the paper:
+  - the ego / egof observation choice (report absolute-obs SC 0.87 alongside);
+  - SCH chosen post hoc;
+  - tuning asymmetry;
+  - simulator asymmetry;
+  - the position clip.
+
+---
+
+## 8. Where things are (condensed; full map in `FILE_MAP.md`)
+
+| what | where |
+|---|---|
+| Active worktree / branch | `/Users/gil/PycharmProjects/RL-mq` on `maps-q`, a superset of the other branches. Others: `RL` (`resubmission`, base), `RL-night` (night 1, legacy), `RL-sb` (`stab-baselines`; holds results P2/P3 only) |
+| Python | `~/.venvs/maps-resub/bin/python` |
+| Learners | `src/baseline/`: `qmix.py` (vdn, qmix, *_full, maps_q + all Master/z options), `comm.py` (commnet, tarmac), `ppo.py` (mappo, ippo, central_ppo, uncompressed), `idm.py`, `common.py` (env harness, obs kinds local/full/nbr:R, ego/, egof/; canon_gs) |
+| Original MAPS (PPO) | `scripts/training/train_single_master.py`, `src/model/`, `src/training/` |
+| Environment | `highwayenv/intersection_class.py` (scenario sets, rotations, hidden_bg, arrival_jitter incl. discrete mode) |
+| Layouts and splits | `src/experiment/scenario_registry.py`; `eval_manifests/<LAYOUT>/` (S, SC, SC4, SC6, SCH, SC4H, SCR, SC4R, SCR_J10, SCR_J20) with tune_train / eval_val / id_train / eval_id / eval_all / lobo / loto / loro CSVs |
+| One job | `scripts/run_job.py` (train + evals into a run dir; job-hash idempotent); `scripts/eval_job.py` (probes `--proto-plan zero/random`) |
+| Night pipelines | `scripts/nightly/pipeline2..7.py`. Pipeline 7 is the gate → screen → sensing template (`P7_VARIANT=ego/egof`, `P7_EXPLORE`); then `p9_extend.py` and `p10_confirm.py` |
+| Statistics | `scripts/analysis/compare.py` (hierarchical bootstrap + Holm) |
+| Oracles and diagnostics | `scripts/hidden_oracle.py`, `jitter_oracle.py`, `coarse_oracle.py`, `ego_oracle.py`, `diag_priv.py`, `diag_fcfs.py` |
+| Plans and preregs | `docs/EXPERIMENT_PLAN_Z_COORDINATION.md` (claims, gates, phases), `docs/PREREGISTRATION.md` (draft), `docs/NIGHTLY_RUNBOOK.md`, `docs/reports/<date>/PIPELINE*_PREREG.md` |
+| Reports | `docs/reports/2026-11-28` (night 1), `-28b` (P2), `-29` (P3/P4), `-30` (P5), `2026-12-01` (P6, P0), `2026-12-02` (P7, diag, coarse, p9, p10), `2026-12-03` (P8) |
+| Results | `results/P4..P10/<stage>/<layout>/<arm>/seed_<s>/` with `config.json`, `summary.json`, `episode_metrics.csv`, `eval_<split>_trained/episodes.csv`, `probe_*`; `decisions.json` and `pipeline.log` per pipeline. Gitignored; legacy night-1 dirs are force-tracked |
+
+**Run-dir semantics.** A run dir is one (arm, seed). The training split is `tune` in screens and `id` in confirmations. Arm flag strings live in `pipeline7.SCREEN_ARMS` / `GATE_ARMS` and are listed in `FILE_MAP.md` §4.
