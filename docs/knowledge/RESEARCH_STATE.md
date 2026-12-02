@@ -1,13 +1,13 @@
 # Research state: MAPS z-coordination (planning brief)
 
-Last updated 2026-12-02 by Claude, from all conversation transcripts and every report up to P10's pre-registration.
+Last updated 2026-12-03 by Claude, from all conversation transcripts and every report up to P10's results (`docs/reports/2026-12-02/p10/REPORT_P10.md`).
 
 **Read this first when planning the next experiment.** Detailed evidence, with a source file for every number, is in the companion notes in this folder:
 
 | file | covers |
 |---|---|
 | `NOTES_EARLY_NIGHTS.md` | night 1 → night 3 (11-27 → 11-30): legacy S, P2, P3/P4, P5 |
-| `NOTES_P6_TO_P10.md` | night 4 → P10 prereg (11-30 → 12-02): P6, plan, P0, P7, diagnoses, P8, P9 |
+| `NOTES_P6_TO_P10.md` | night 4 → P10 results (11-30 → 12-03): P6, plan, P0, P7, diagnoses, P8, P9, E0, E2/E3, E6 build, P10 |
 | `NOTES_CONVERSATIONS.md` | every user instruction, rule, decision, bug and open item, with dates |
 | `FILE_MAP.md` | worktrees, code map, CLI flags, layouts, results registry, gotchas |
 
@@ -26,18 +26,19 @@ Last updated 2026-12-02 by Claude, from all conversation transcripts and every r
 - **MAPS-Q (`maps_q`):** the value-based version that has been the main method since 11-29. Workers are Q-nets with a VDN/QMIX mixer, and the Master is trained end-to-end through the TD loss.
 - **The PPO path:** MAPS / MAPS-v2 is kept only as an ablation.
 
-| claim (plan §1) | statement                                                                 | status 2026-12-02                                                                                                                                      |
+| claim (plan §1) | statement                                                                 | status 2026-12-03                                                                                                                                      |
 | --------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | C0              | SC is memorisable: no gain from z expected                                | **Confirmed repeatedly.** P2, P4, P5: z unused, zero z ≥ Master z                                                                                      |
-| C1              | z is necessary: MAPS > same net trained without z                         | **Exploratory positive, SCH only (P9):** +0.070 [0.024, 0.117] on eval_val, 10 seeds. Held-out test = **P10, pending**                                 |
-| C2              | z is used causally (interventions, probes)                                | **Partial (P9):** zeroing z costs 0.157 [0.083, 0.239]; frozen random Master shows no effect. Counterfactual z, linear probes and I(z; a) **not done** |
+| C1              | z is necessary: MAPS > same net trained without z                         | **Confirmed by the prereg rule on eval_all only, SCH only (post hoc scenario), P10:** M2_plain − C_zero_z +0.061 [+0.020, +0.104], Holm p 0.015 (20 seeds); vs frozen random Master +0.047 confirmed. **Not significant on held-out eval_id:** +0.029 [−0.039, +0.097], Holm p 0.78. P9 val: +0.070 |
+| C2              | z is used causally (interventions, probes)                                | **Partial, confirmed probe (P10):** zeroing z costs 0.190 [0.078, 0.313] on eval_id and 0.201 on eval_all (Holm-confirmed both); frozen random Master's z unused (≈ 0). Counterfactual z, linear probes and I(z; a) **not done** (E1) |
 | C3              | compression helps (MAPS ≥ raw-global arm)                                 | **True under absolute obs** (P4–P6: maps_q 0.70–0.87 vs vdn_full 0.36–0.44). **Not true under egof** (P9: vdn_full 0.806 ≥ M2_plain 0.767)             |
-| C4              | MAPS beats decentralised coordination (VDN, QMIX, MAPPO, CommNet, TarMAC) | **Not supported anywhere.** Best: ties VDN (P5 0.867 = 0.867; P9 +0.019 n.s.); below vdn_priv / TarMAC on SCH                                          |
+| C4              | MAPS beats decentralised coordination (VDN, QMIX, MAPPO, CommNet, TarMAC) | **Not supported anywhere.** Best: ties VDN (P5 0.867 = 0.867; P9 +0.019 n.s.; P10 +0.021 eval_id, +0.036 eval_all, both n.s.); ≈ vdn_full, below vdn_priv / TarMAC on SCH |
 | C5              | benefit scales with information gap / N                                   | **Untested**                                                                                                                                           |
 
 **One-line verdict.** The defensible paper claim today is mechanism-level and narrow:
-- **What can be said:** on SCH with rotation-invariant Workers, the learned z is used and beats the same architecture trained without it. This is exploratory and awaits P10.
-- **What cannot be said:** "MAPS outperforms the baselines."
+- **What can be said (P10, pre-registered wording):** "The Master's learned z is used by the Workers and improves coordination over the same architecture without it" (and over a random projection of the same state), on SCH with rotation-invariant Workers.
+  - **Caveats that go with it:** confirmed on eval_all only; on held-out eval_id the gain is +0.029, not significant (only "z is used" is confirmed there). SCH was selected post hoc (failed G3 in P9). The gain is small (+0.03 to +0.06).
+- **What cannot be said:** "MAPS outperforms the baselines." P10: M2_plain ≈ vdn_full (−0.002 eval_all), below vdn_priv (0.824) and TarMAC on eval_id; non-inferior to VDN at 0.03 on eval_all only.
 
 ---
 
@@ -65,7 +66,7 @@ Status labels:
 | 12-02 | P9: egof + canonical Master | SCH (SC) | gate: priv − VDN **+0.111** at 5 seeds (< 0.15 → stop rule 1); +0.061 at 10. Exploratory screen: M2_plain z used (+0.157), beats C_zero_z **+0.070**, C_randproj +0.035, VDN +0.019 n.s., below vdn_priv −0.043 | **exploratory** |
 | 12-02 10:30 | **E0**: code audit of MAPS z = 0 vs VDN | SCH-egof | MAPS-Q with z = 0 trains **bit-identically** to VDN given the same weights; only the Q-net init draw differs. P9 gap (0.696 vs 0.748) is noise: p ≈ 0.08, all from seeds 5–9. **No architecture cost** | diagnostic (`docs/reports/2026-12-02/e23/E0_ZERO_Z_AUDIT.md`) |
 | 12-02 10:42 | **E2/E3 screen** (R3's matched hierarchies) | SCH-egof | Direct per-car 1-bit commands (E2) 0.731 ≈ no channel 0.722 (VDN + z = 0 pooled, 20 seeds). COPA-style coach K = 4 (E3) 0.776 and K = 1 (M3) 0.774 ≈ broadcast proto-plan (M2) 0.767. Every learned channel beats no channel by +0.04–0.05 (CIs just above 0), except commands. All stay below vdn_priv 0.809 / TarMAC 0.800 | **exploratory** (`docs/reports/2026-12-02/e23/E23_REPORT.md`) |
-| 12-02 22:00 | **P10: held-out confirmation** | SCH | H1 M2_plain > C_zero_z; H2 probe > 0; H3 > C_randproj; on eval_id + eval_all | **pending** |
+| 12-02 20:50 → 12-03 01:10 | **P10: held-out confirmation** | SCH-egof | **eval_all:** H1 +0.061, H3 +0.047, H2 probe +0.201, all Holm-confirmed; non-inferior to VDN. **eval_id (held-out):** H1 +0.029 [−0.039, +0.097] and H3 +0.024 n.s.; H2 +0.190 confirmed; not non-inferior to VDN. vdn_priv best (0.824 both splits); M2_plain ≈ vdn_full | **valid** (pre-registered; scenario post hoc) (`docs/reports/2026-12-02/p10/REPORT_P10.md`) |
 
 ---
 
@@ -149,29 +150,23 @@ Full list of 24 in `NOTES_CONVERSATIONS.md` §5. The ones that changed conclusio
 ---
 
 ## 5. Pending right now
-- **P10 is running.** It started early, at **2026-12-02 20:50** (screen `p10`, `cd RL-mq`, `P7_VARIANT=egof`, deadline 12-03 07:50).
-  - **Why early:** the machine was idle after E23.
-  - **Stale waiter removed:** a second waiter left over from the first launch (no `cd`, no `P7_VARIANT`) would also have fired at 22:00. It was killed.
-  - **Prereg:** `docs/reports/2026-12-02/p10/PIPELINE10_PREREG.md`.
-  - **Outputs:** `results/P10/analysis.json`, `docs/reports/2026-12-02/p10/REPORT_P10.md`, launcher log `results/p10_launcher.log`.
-  - **Design:** M2_plain / C_zero_z / C_randproj at 20 seeds (100–119); C_shuffled, VDN, vdn_priv, vdn_full and TarMAC at 10 seeds. Trained on id_train; scored on eval_id (held-out cells) and eval_all.
-  - **Confirmation rule:** H1–H3 with Holm within each split. Fewer than 15 seeds on a family arm → reported, not confirmed.
-- **The E6 gate is running in parallel** (worktree `RL-e6`, branch `e6-intention`, screen `e6g`, started 21:03, deadline 12-03 07:30).
-  - **Size:** 2 layouts (SCI, SCIS) × 3 arms (vdn, vdn_full, vdn_full_I) × 5 seeds, 2 jobs at a time on the 2 cores P10 leaves free.
-  - **Prereg:** `RL-e6/docs/reports/2026-12-02/e6/E6_PREREG.md`. Decision file: `RL-e6/results/E6/gate_decisions.json`.
-  - **If a layout passes G3/G4/G5,** stage S (`scripts/nightly/e6_screen.py`, 7 arms, held-out eval) runs after P10 on 8 cores. P10's result may change only the family seed count (prereg rule 4).
-  - **Scheduler note:** the side jobs run under alias names (`tb_alias.py` / `ev_alias.py`), so P10's `pgrep` slot count does not see them.
-- **Decision tree after P10** (the paper wording is pre-registered):
-  - **H1 + H2 confirmed:** C1 + partial C2 hold on SCH (post hoc scenario). Next: mechanism (C2), then fix the zero-z cost (§6 B), then a second scenario.
-  - **H2 only:** "z is used, but training with it does not beat training without it." Pursue §6 B (the architecture cost) before anything else.
-  - **Neither:** P9 was a selection effect. Weigh writing up the negative / benchmark contribution against one more scenario attempt under the usable-information gate (§6 C).
+- **P10 is done** (2026-12-02 20:50 → 12-03 01:10, no failures or skips). Results in §1 / §2 and `NOTES_P6_TO_P10.md` (P10 results section).
+  - **Outcome branch:** "H1 + H2 confirmed" (on eval_all). On eval_id only H2 holds, so the honest summary sits between the first two branches below.
+  - **Bookkeeping:** 8 runs record HEAD 68d1efd, 102 record 041c30e (docs-only commit mid-run; code identical). Evals ran 54 / 216 episodes per seed (18 / 72 configs × 3 h), not the 90 / 360 the prereg text states.
+- **E6 gate: finishing** (worktree `RL-e6`, branch `e6-intention`, screen `e6g`, started 12-02 21:03, deadline 12-03 07:30). Decision file: `RL-e6/results/E6/gate_decisions.json`; prereg `RL-e6/docs/reports/2026-12-02/e6/E6_PREREG.md`.
+  - **Next: stage S** (`scripts/nightly/e6_screen.py`, 7 arms, held-out eval, 8 cores) if a layout passes G3/G4/G5.
+  - **Family seeds = 20 (0–19)**, fixed by prereg rule 4: P10's eval_id H1 CI half-width ≈ 0.068 > 0.05.
+- **Decision tree after P10** (kept for the record; the paper wording is pre-registered):
+  - **H1 + H2 confirmed (what happened, on eval_all):** C1 + partial C2 hold on SCH (post hoc scenario). Next: mechanism (E1, C2), then a pre-gated scenario (E6).
+  - **H2 only (what happened on eval_id):** "z is used, but training with it does not beat training without it."
+  - **Neither:** P9 was a selection effect.
 
 ---
 
 ## 6. Menu for next experiments
 > **Superseded as the ordering (2026-12-02):** `REVIEWER_ALIGNMENT.md` now holds the experiment order, mapped to every reviewer request.
-> - E0 = item B below: the architecture cost of MAPS without z. **Running now.**
-> - E1 = A.
+> - E0 = item B below: the architecture cost of MAPS without z. **Done.**
+> - E1 = A. **Next (2026-12-03): P10 is done, so E1 runs on its checkpoints.**
 > - E2 / E3 = direct-command and COPA arms (new).
 > - E4 = D + F.
 > - E6 = intention in the Master input + hidden-intention scenario (new; part of C).
@@ -183,11 +178,12 @@ Full list of 24 in `NOTES_CONVERSATIONS.md` §5. The ones that changed conclusio
 
 Each item lists what it would decide, its cost, and its dependencies.
 
-**A. Mechanism on P10 checkpoints (eval-only, cheap, after P10).** This is the C2 evidence reviewers will ask for.
+**A. NEXT. Mechanism on P10 checkpoints (eval-only, cheap; P10 done 12-03).** This is the C2 evidence reviewers will ask for.
 - Counterfactual z: move one conflicting car and check whether the yielding Worker's P(slow) changes in the right direction.
 - Linear probes on z: decode arrival order, time-to-conflict and h. Compare against randproj z and VDN hidden states.
 - Swapped z across episodes, and z-variance analysis.
-- Needs a small eval script, no training. Runs on the M2_plain / C_randproj checkpoints from P10.
+- Needs a small eval script, no training. Runs on the M2_plain / C_randproj checkpoints from P10 (`results/P10/<arm>/seed_1xx/model.pt`, 20 seeds each).
+- Also worth doing: split eval_id by cell to see whether the small held-out H1 (+0.029) is broad or carried by a few cells.
 
 **B. DONE (E0, 12-02): no architecture cost; the gap was noise (see §3.1 item 6).** Original text kept for the record. Why is MAPS-without-z worse than VDN? (about 1 night, diagnostic). C_zero_z (0.696) < VDN (0.748), and that cost is what keeps MAPS level with VDN.
 - Check the code-path differences: input dim with zero z, the maps_q update path, z-noise, Master optimiser and learning rates, replay of plan states.

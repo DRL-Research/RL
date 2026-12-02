@@ -454,7 +454,7 @@ Total: 130 jobs ok (R/P9/pipeline.log), 0 failures.
 - z recovers about a third of the +0.06 global-information value. Most of that offsets the cost of the MAPS architecture without z (C_zero_z is 0.05 below VDN).
 - The global-information effect shrank from +0.11 (5 seeds) to +0.06 (10 seeds).
 
-### 1.10 P10: pre-registration (D2/p10/PIPELINE10_PREREG.md, 12-02 08:30). NOT RUN YET (scheduled 22:00)
+### 1.10 P10: pre-registration (D2/p10/PIPELINE10_PREREG.md, 12-02 08:30). Ran 12-02 20:50 → 12-03 01:10; results in "P10 results" at the end
 
 **Goal.** Confirm P9 on data that played no part in any selection, with fresh seeds. Any confirmed result is reported as "confirmed on a scenario chosen after the gate failed".
 
@@ -772,3 +772,51 @@ Source: E6 prereg (`RL-e6/docs/reports/2026-12-02/e6/E6_PREREG.md`) and this ses
 **Design choices**
 - **The open-loop oracle gates G1/G2 were dropped for E6.** The RL gate measures the learnable gap directly, and earlier oracles overstated it. Disclosed in the prereg.
 - **New gate G5** (vdn_full_I − vdn_full ≥ 0.05, CI > 0) checks that the gain comes from the intention, not from positions.
+
+---
+
+## P10 results (2026-12-02 20:50 → 12-03 01:10)
+
+Sources: `docs/reports/2026-12-02/p10/REPORT_P10.md` (auto-report + manual read-out), `results/P10/analysis.json`, `results/P10/pipeline.log`, prereg `docs/reports/2026-12-02/p10/PIPELINE10_PREREG.md`.
+
+**Run**
+- 110 training jobs + 160 probe evals, no failures, no deadline skips. Seeds 100–119 for M2_plain / C_zero_z / C_randproj, 100–109 for the rest. Trained on id_train (54 configs).
+- **Episodes:** 54 per seed on eval_id (18 held-out cells × 3 h) and 216 on eval_all (72 × 3 h). The prereg text says 90 / 360 (× 5 reps); the pipeline ran the manifests as-is. Disclosed.
+- **HEAD sha:** 8 runs record 68d1efd, 102 record 041c30e (knowledge commit landed mid-run; docs-only diff, code identical). All `-dirty` from the uncommitted plan doc.
+
+**SR by split** (mean [95% CI])
+
+| arm | seeds | eval_id | eval_all |
+|---|---:|---|---|
+| vdn_priv | 10 | 0.824 [0.774, 0.875] | 0.824 [0.788, 0.860] |
+| tarmac | 10 | 0.819 [0.776, 0.861] | 0.779 [0.749, 0.808] |
+| M2_plain | 20 | 0.792 [0.768, 0.815] | 0.802 [0.782, 0.822] |
+| vdn_full | 10 | 0.783 [0.723, 0.843] | 0.804 [0.755, 0.853] |
+| vdn | 10 | 0.770 [0.738, 0.802] | 0.766 [0.751, 0.780] |
+| C_randproj | 20 | 0.768 [0.751, 0.784] | 0.755 [0.740, 0.769] |
+| C_zero_z | 20 | 0.763 [0.730, 0.795] | 0.741 [0.713, 0.769] |
+| C_shuffled | 10 | 0.759 [0.726, 0.792] | 0.749 [0.718, 0.779] |
+
+**Confirmatory family** (hierarchical bootstrap, Holm within split)
+
+| contrast | eval_id | eval_all |
+|---|---|---|
+| H1 M2_plain − C_zero_z | +0.029 [−0.039, +0.097], Holm p 0.78, **no** | +0.061 [+0.020, +0.104], Holm p 0.015, **yes** |
+| H2 probe (Master z − zero z) | +0.190 [+0.078, +0.313], Holm p 0.007, **yes** | +0.201 [+0.119, +0.294], Holm p 0.0003, **yes** |
+| H3 M2_plain − C_randproj | +0.024 [−0.033, +0.083], **no** | +0.047 [+0.010, +0.082], Holm p 0.015, **yes** |
+
+**Secondary (reported as measured)**
+- M2_plain − VDN: +0.021 (eval_id, not non-inferior at 0.03) / +0.036 [−0.004, +0.073] (eval_all, non-inferior, not superior).
+- M2_plain − vdn_full +0.008 / −0.002; − vdn_priv −0.032 / −0.022; − TarMAC −0.027 / +0.023. All n.s.
+- vdn_priv − VDN +0.054 (n.s.) / +0.058 [+0.006, +0.114]. The usable value of global state on SCH stays about +0.06, as in P9.
+- C_randproj probe ≈ 0 on both splits: a frozen Master's z is ignored.
+
+**Reading**
+- **Prereg verdict:** "H1 and H2 confirmed on at least one primary split" holds (eval_all), so the pre-registered sentence applies, with H3: learned z beats both z = 0 and a random projection of the same state.
+- **But on the held-out split** (the one R2 asked for) only "z is used" is confirmed; the training gain is +0.029, n.s. Point estimates agree in sign; 18 cells make eval_id underpowered (CI half-width ≈ 0.068).
+- **SCH was chosen post hoc** (failed G3 in P9). Exploratory-to-confirmatory chain: P9 val +0.070 → P10 eval_all +0.061 → eval_id +0.029.
+- **No baseline claim (C4):** M2_plain ≈ vdn_full ≈ VDN, below vdn_priv and (on eval_id) TarMAC.
+
+**Consequences**
+- **E6:** prereg rule 4 → stage-S family arms get 20 seeds (0–19), because the eval_id H1 CI half-width 0.068 > 0.05.
+- **Next in RL-mq:** E1 mechanism on P10 checkpoints (counterfactual z, linear probes, failure taxonomy; per-cell breakdown of the eval_id H1).

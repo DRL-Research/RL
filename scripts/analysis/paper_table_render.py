@@ -1,8 +1,8 @@
 import json, math, sys
 D=json.load(open(sys.argv[1])); res=D["res"]
-cols=["SC","SCH","SCH-egof"]
+cols=["SC","SCH","SCH-egof","SCH-egof-id"]
 order=["IDM","IPPO","MAPPO","VDN","QMIX","Central PPO (global)","Uncompressed (own+global)","VDN-full (own+global)",
-       "VDN-priv (all cars' states)","CommNet","TarMAC","Direct per-car commands (E2)","COPA-style coach, K = 4 (E3)","MAPS, PPO (paper method, fixed)","MAPS-Q, z = 0 (control)","MAPS-Q (ours)"]
+       "VDN-priv (all cars' states)","CommNet","TarMAC","Direct per-car commands (E2)","COPA-style coach, K = 4 (E3)","MAPS, PPO (paper method, fixed)","MAPS-Q, shuffled z (control)","MAPS-Q, frozen random Master (control)","MAPS-Q, z = 0 (control)","MAPS-Q (ours)"]
 # rank: best / second-best per (col, metric); exclude the z=0 control and privileged oracle-like arm from ranking? keep all learned + IDM
 rank={}
 for c in cols:
@@ -16,12 +16,12 @@ def cell(r,c,m,fmt):
     s=(f"{mu:.0f}" if m<2 else f"{mu:.1f}") + ("" if (sd!=sd) else (f" ± {sd:.0f}" if m<2 else f" ± {sd:.1f}"))
     t="best" if mur==rank[(c,m)][0] else ("second" if len(rank[(c,m)])>1 and mur==rank[(c,m)][1] else "")
     return s,t
-md=["| Approach | SC SR ↑ | SC Coll. ↓ | SC ATT ↓ | SCH SR ↑ | SCH Coll. ↓ | SCH ATT ↓ | SCH-egof* SR ↑ | SCH-egof* Coll. ↓ | SCH-egof* ATT ↓ |",
-    "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
-tex=[r"\begin{tabular}{l ccc ccc ccc}", r"\toprule",
-     r" & \multicolumn{3}{c}{SC (held-out)} & \multicolumn{3}{c}{SCH (held-out)} & \multicolumn{3}{c}{SCH-egof$^{*}$ (val)} \\",
-     r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}",
-     r"Approach & $SR\uparrow$ & Coll.$\downarrow$ & $ATT\downarrow$ & $SR\uparrow$ & Coll.$\downarrow$ & $ATT\downarrow$ & $SR\uparrow$ & Coll.$\downarrow$ & $ATT\downarrow$ \\", r"\midrule"]
+md=["| Approach | SC SR ↑ | SC Coll. ↓ | SC ATT ↓ | SCH SR ↑ | SCH Coll. ↓ | SCH ATT ↓ | SCH-egof* SR ↑ | SCH-egof* Coll. ↓ | SCH-egof* ATT ↓ | SCH-egof† SR ↑ | SCH-egof† Coll. ↓ | SCH-egof† ATT ↓ |",
+    "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+tex=[r"\begin{tabular}{l ccc ccc ccc ccc}", r"\toprule",
+     r" & \multicolumn{3}{c}{SC (held-out)} & \multicolumn{3}{c}{SCH (held-out)} & \multicolumn{3}{c}{SCH-egof$^{*}$ (val)} & \multicolumn{3}{c}{SCH-egof$^{\dagger}$ (held-out)} \\",
+     r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}",
+     r"Approach & $SR\uparrow$ & Coll.$\downarrow$ & $ATT\downarrow$ & $SR\uparrow$ & Coll.$\downarrow$ & $ATT\downarrow$ & $SR\uparrow$ & Coll.$\downarrow$ & $ATT\downarrow$ & $SR\uparrow$ & Coll.$\downarrow$ & $ATT\downarrow$ \\", r"\midrule"]
 for r in order:
     if r not in res: continue
     if r=="MAPS-Q (ours)": tex.append(r"\midrule")

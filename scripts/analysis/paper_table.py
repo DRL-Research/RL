@@ -49,6 +49,16 @@ COLS={
    "Direct per-car commands (E2)": f"{R}/E23/E2_cmd/seed_*/eval_val_trained",
    "COPA-style coach, K = 4 (E3)": f"{R}/E23/E3_copa_k4/seed_*/eval_val_trained",
    "MAPS-Q (ours)": f"{R}/P9/S/SCH/M2_plain/seed_*/eval_val_trained"}},
+ "SCH-egof-id": {"split":"eval_id (held-out configs), P10 confirmation; SCH chosen post hoc", "rows":{
+   "IDM": f"{R}/IDM_SCH/seed_*/eval_id_trained",
+   "VDN": f"{R}/P10/vdn/seed_*/eval_id_trained",
+   "VDN-full (own+global)": f"{R}/P10/vdn_full/seed_*/eval_id_trained",
+   "VDN-priv (all cars' states)": f"{R}/P10/vdn_priv/seed_*/eval_id_trained",
+   "TarMAC": f"{R}/P10/tarmac/seed_*/eval_id_trained",
+   "MAPS-Q, shuffled z (control)": f"{R}/P10/C_shuffled/seed_*/eval_id_trained",
+   "MAPS-Q, frozen random Master (control)": f"{R}/P10/C_randproj/seed_*/eval_id_trained",
+   "MAPS-Q, z = 0 (control)": f"{R}/P10/C_zero_z/seed_*/eval_id_trained",
+   "MAPS-Q (ours)": f"{R}/P10/M2_plain/seed_*/eval_id_trained"}},
 }
 res={}
 for c,spec in COLS.items():

@@ -131,7 +131,7 @@ RL-mq/
 │       2026-12-01   P6: PIPELINE6_PREREG, REPORT_P6, SCH/SC4H stats, HIDDEN_ORACLE, SUMMARY_NIGHT4, p0/ (SCR jitter oracle + sweep W1-3)
 │       2026-12-02   P7: PIPELINE7_PREREG, REPORT_P7; coarse/ (SCENARIO_DESIGN, coarse + jitter oracles SC/SCH);
 │                    diag/ (DIAGNOSIS_P7, diag_fcfs, diag_priv_supervised); p9/ (PIPELINE9_PREREG, REPORT_P9,
-│                    REPORT_P9_seeds0-4, SUMMARY_P9); p10/ (PIPELINE10_PREREG — REPORT_P10 is written by p10 stage A)
+│                    REPORT_P9_seeds0-4, SUMMARY_P9); p10/ (PIPELINE10_PREREG, REPORT_P10 = stage-A auto-report + manual read-out)
 │       2026-12-03   P8: PIPELINE8_PREREG, REPORT_P8, DIAGNOSIS_P8 (dated ahead; written night of 12-01/02)
 └── results/                     gitignored outputs (section 6)
 ```
@@ -275,7 +275,7 @@ Every layout dir has: `INDEX.json` (layout, seed 20261127, reps, n_configs, spli
 | P7 | 8.4M | pipeline7 (12-01): only stage L ran on SCR, SC4R, SCR_J20, SCR_J10; gated_layouts = [] (stop rule 1) |
 | P8 | 3.7M | pipeline7 variant ego (12-01 night): L on SC, SCH; gated_layouts = [] |
 | P9 | 48M | pipeline7 variant egof (12-02): L, S, K on SCH (exploratory, gates failed: SCH G3 +0.111 < 0.15), seeds 0-9 on key arms; decisions gates, gated_layouts, exploratory_layouts=[SCH], P2 selection (M2_plain z−zero +0.185) |
-| P10 | (not inspected) | p10_confirm, scheduled 2026-12-02 22:00. DO NOT TOUCH |
+| P10 | `<arm>/seed_1xx/` (8 arms; model.pt, eval_id_trained, eval_all_trained, probe_{id,all}_{zero,random}), analysis.json, pipeline.log, PIPELINE_DONE | p10_confirm, ran 12-02 20:50 → 12-03 01:10; done. Checkpoints are the E1 inputs |
 P2 and P3 results are in /Users/gil/PycharmProjects/RL-sb/results (also stab_screen there). RL-night/results has S0_shipped_checkpoints and X_pooled. RL/results has WP0_reproduce.
 
 ---------------------------------------------------------------------------------------------------
