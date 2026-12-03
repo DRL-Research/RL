@@ -834,3 +834,23 @@ Sources: `docs/reports/2026-12-02/p10/REPORT_P10.md` (auto-report + manual read-
 - **Why:** random background routes mostly remove conflicts, so the scenarios are easy for own-state Workers. The intention bit adds nothing over positions.
 - **Not run:** SCHI. It was built but not pre-registered as a candidate, so running it now would be post hoc.
 - **Report:** `RL-e6/docs/reports/2026-12-02/e6/REPORT_E6_GATE.md`.
+
+
+## E1 mechanism (2026-12-03 09:25 → 09:49)
+- **Setup:** prereg `docs/reports/2026-12-03/e1/E1_PREREG.md`, deviations in its §5 (committed 09:35, before the full run). 100 eval jobs, 13 min on 8 cores. All runs match P10's episodes.csv exactly (0 / 13 500 success mismatches).
+- **Results:**
+
+  | test | eval_id | eval_all | verdict |
+  |---|---|---|---|
+  | E1a: counterfactual z − randproj | −0.031 [−0.062, +0.001] | −0.019 | null |
+  | E1b: arrival-order probe − randproj | −0.091 | −0.052 | reversed |
+  | E1c: shuffled-z SR drop | +0.113 [+0.073, +0.151] | +0.153 [+0.128, +0.178] | confirmed |
+
+- **E1a detail:** M2's counterfactual sign agreement is 0.49 / 0.50. Moving a car shifts Q(slow) − Q(go) by about 5% and flips the greedy action in 1.4% of cases.
+- **E1b detail:** episode-level CV leaks within a cell. Under cell-grouped CV, both arms sit at about the majority rate.
+- **Surprise:** C_randproj's z variance is 0.004, against 0.58 for M2. The control is effectively a constant z, which weakens P10's H3 as stated.
+- **Exploratory:**
+  - z decodes h (0.43 vs randproj 0.27, chance 0.33);
+  - M2's crash reduction vs C_zero_z comes mostly from controlled–background crashes, at h = +30;
+  - the eval_id H1 split by cell gives 8 + / 7 − / 3 tie, so the gain is not broad.
+- **Reading:** z carries episode context, possibly background timing, and the Workers depend on it, but there is no evidence of a who-goes-first plan. Any "z encodes h" claim needs its own pre-registered test.

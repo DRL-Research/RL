@@ -1,6 +1,6 @@
 # E1 pre-registration: what does the Master's z do? (mechanism on P10 checkpoints)
 
-Written 2026-12-03 ~01:45, **before any E1 analysis code ran on P10 checkpoints**. E1 is eval-only and trains nothing.
+Written 2026-12-03 ~09:25 (the original header said ~01:45; that was wrong, and the git commit e3f644a at 09:29 is authoritative), **before any E1 analysis code ran on P10 checkpoints**. E1 is eval-only and trains nothing.
 
 **What it answers:** reviewer R-18 ("what z encodes", failure taxonomy) and the mechanism half of R-1. It also asks whether P10's small held-out gain (eval_id H1 +0.029, n.s.) is broad or carried by a few cells.
 

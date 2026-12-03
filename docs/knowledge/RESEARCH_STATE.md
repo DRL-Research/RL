@@ -30,7 +30,7 @@ Last updated 2026-12-03 by Claude, from all conversation transcripts and every r
 | --------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | C0              | SC is memorisable: no gain from z expected                                | **Confirmed repeatedly.** P2, P4, P5: z unused, zero z ≥ Master z                                                                                      |
 | C1              | z is necessary: MAPS > same net trained without z                         | **Confirmed by the prereg rule on eval_all only, SCH only (post hoc scenario), P10:** M2_plain − C_zero_z +0.061 [+0.020, +0.104], Holm p 0.015 (20 seeds); vs frozen random Master +0.047 confirmed. **Not significant on held-out eval_id:** +0.029 [−0.039, +0.097], Holm p 0.78. P9 val: +0.070 |
-| C2              | z is used causally (interventions, probes)                                | **Partial, confirmed probe (P10):** zeroing z costs 0.190 [0.078, 0.313] on eval_id and 0.201 on eval_all (Holm-confirmed both); frozen random Master's z unused (≈ 0). Counterfactual z, linear probes and I(z; a) **not done** (E1) |
+| C2              | z is used causally (interventions, probes)                                | **Mixed (P10 + E1, SCH post hoc):** z is episode-specific and relied on: zero z costs 0.19–0.20, an eval-time shuffled z costs 0.11 / 0.15 (E1c, Holm-confirmed). **No who-goes-first mechanism found:** the counterfactual moves Q(slow) − Q(go) the wrong way or not at all (E1a agreement 0.49–0.50, n.s.); arrival order is decoded no better than a random projection (E1b reversed). Exploratory: z decodes the hidden background shift h (0.43 vs 0.27) |
 | C3              | compression helps (MAPS ≥ raw-global arm)                                 | **True under absolute obs** (P4–P6: maps_q 0.70–0.87 vs vdn_full 0.36–0.44). **Not true under egof** (P9: vdn_full 0.806 ≥ M2_plain 0.767)             |
 | C4              | MAPS beats decentralised coordination (VDN, QMIX, MAPPO, CommNet, TarMAC) | **Not supported anywhere.** Best: ties VDN (P5 0.867 = 0.867; P9 +0.019 n.s.; P10 +0.021 eval_id, +0.036 eval_all, both n.s.); ≈ vdn_full, below vdn_priv / TarMAC on SCH |
 | C5              | benefit scales with information gap / N                                   | **Untested**                                                                                                                                           |
@@ -68,6 +68,7 @@ Status labels:
 | 12-02 10:42 | **E2/E3 screen** (R3's matched hierarchies) | SCH-egof | Direct per-car 1-bit commands (E2) 0.731 ≈ no channel 0.722 (VDN + z = 0 pooled, 20 seeds). COPA-style coach K = 4 (E3) 0.776 and K = 1 (M3) 0.774 ≈ broadcast proto-plan (M2) 0.767. Every learned channel beats no channel by +0.04–0.05 (CIs just above 0), except commands. All stay below vdn_priv 0.809 / TarMAC 0.800 | **exploratory** (`docs/reports/2026-12-02/e23/E23_REPORT.md`) |
 | 12-02 20:50 → 12-03 01:10 | **P10: held-out confirmation** | SCH-egof | **eval_all:** H1 +0.061, H3 +0.047, H2 probe +0.201, all Holm-confirmed; non-inferior to VDN. **eval_id (held-out):** H1 +0.029 [−0.039, +0.097] and H3 +0.024 n.s.; H2 +0.190 confirmed; not non-inferior to VDN. vdn_priv best (0.824 both splits); M2_plain ≈ vdn_full | **valid** (pre-registered; scenario post hoc) (`docs/reports/2026-12-02/p10/REPORT_P10.md`) |
 | 12-02 21:03 → 12-03 01:25 | **E6 gate**: announced turn intention (F2) | SCI, SCIS | own-state VDN 0.917 / 0.844 (> 0.80, no headroom); intention adds +0.017 / +0.007 over full state (n.s.); full state (no intention) +0.076 on SCIS, below 0.15 → **stop rule, no stage S** | **valid (negative)** (`RL-e6/docs/reports/2026-12-02/e6/REPORT_E6_GATE.md`) |
+| 12-03 09:35 → 09:49 | **E1: mechanism** (eval-only, P10 checkpoints) | SCH-egof | E1c shuffled z drop +0.113 / +0.153 (confirmed); E1a counterfactual agreement − randproj −0.031 / −0.019 (n.s.; M2 ≈ 0.5); E1b order-probe − randproj −0.091 / −0.052 (reversed; ≈ majority under cell-grouped CV). eval_id H1 per cell: 8+ / 7− / 3 tie, carried by 3 cells. Exploratory: z tracks h; M2's crash reduction is mostly vs background cars | **valid** (pre-registered; scenario post hoc) (`docs/reports/2026-12-03/e1/REPORT_E1.md`) |
 
 ---
 
@@ -156,7 +157,9 @@ Full list of 24 in `NOTES_CONVERSATIONS.md` §5. The ones that changed conclusio
   - **Outcome branch:** "H1 + H2 confirmed" (on eval_all). On eval_id only H2 holds, so the honest summary sits between the first two branches below.
   - **Bookkeeping:** 8 runs record HEAD 68d1efd, 102 record 041c30e (docs-only commit mid-run; code identical). Evals ran 54 / 216 episodes per seed (18 / 72 configs × 3 h), not the 90 / 360 the prereg text states.
 - **E6 gate: done, stop rule fired** (RL-e6 `e6-intention`, 12-02 21:03 → 12-03 01:25, 30/30 jobs). Neither SCI nor SCIS passes G3/G4/G5, so stage S was **not run** (prereg). Read-out: `RL-e6/docs/reports/2026-12-02/e6/REPORT_E6_GATE.md` (commit e2fea37).
-- **Machine idle since 01:25.** Next planned: E1 (mechanism, eval-only on P10 checkpoints); its eval script still has to be written.
+- **E1 done (12-03 09:49):** `docs/reports/2026-12-03/e1/REPORT_E1.md` (commits e3f644a / 59e139b prereg, 786c846 deviations, 72eeb54 code + report). Only E1c (shuffled z hurts) is confirmed; E1a is null and E1b reversed. None of the prereg §4 sentences applies cleanly.
+- **Important for P10's H3:** C_randproj's z has ~150× less variance than M2_plain's (0.004 vs 0.58). The frozen random Master is effectively a *constant* z, so H3 ("learned beats random projection") is closer to "learned z beats a constant input". Fix in any future control by rescaling the random projection to match z variance.
+- **Machine idle.** Candidate next steps: (i) a pre-registered E1-h follow-up (does z carry the background shift h; counterfactual on background-car position); (ii) E4/E5 per REVIEWER_ALIGNMENT.
 - **Decision tree after P10** (kept for the record; the paper wording is pre-registered):
   - **H1 + H2 confirmed (what happened, on eval_all):** C1 + partial C2 hold on SCH (post hoc scenario). Next: mechanism (E1, C2), then a pre-gated scenario (E6).
   - **H2 only (what happened on eval_id):** "z is used, but training with it does not beat training without it."
@@ -167,7 +170,7 @@ Full list of 24 in `NOTES_CONVERSATIONS.md` §5. The ones that changed conclusio
 ## 6. Menu for next experiments
 > **Superseded as the ordering (2026-12-02):** `REVIEWER_ALIGNMENT.md` now holds the experiment order, mapped to every reviewer request.
 > - E0 = item B below: the architecture cost of MAPS without z. **Done.**
-> - E1 = A. **Next (2026-12-03): P10 is done, so E1 runs on its checkpoints.**
+> - E1 = A. **Done 2026-12-03 (see §5).**
 > - E2 / E3 = direct-command and COPA arms (new).
 > - E4 = D + F.
 > - E6 = intention in the Master input + hidden-intention scenario (new; part of C).
