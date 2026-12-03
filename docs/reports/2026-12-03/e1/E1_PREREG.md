@@ -33,7 +33,7 @@ Written 2026-12-03 ~01:45, **before any E1 analysis code ran on P10 checkpoints*
 **E1b. Linear probe: z decodes arrival order.**
 - **Target:** at t = 0, the index of the controlled car with the smallest time-to-centre (distance to intersection centre / speed). Of 3 cars, this is a 3-class target with chance about 1/3.
 - **Probe:** a multinomial logistic regression (L2, C = 1.0) on standardised z.
-  - Inputs are z concatenated with each car's slot-relative ordering. This does not exist, so z alone is used. Because z is not tied to a car index, the target is defined in the Master's canonical slot order: the class is the slot index after `--master-canon` ordering.
+  - The input is z alone (4-d). z is a broadcast and is not tied to a car index, so the target is defined in the Master's canonical slot order: the class is the slot index after `--master-canon` ordering. If the canonical order already sorts by time-to-centre, that makes the target trivial. In that case the target becomes "the car that enters the intersection first in the episode"; the switch is recorded under §5 before any full run.
   - 5-fold CV across episodes within a seed; the per-seed statistic is CV accuracy.
 - **Test:** M2_plain accuracy − C_randproj accuracy > 0.
 - C_randproj z is a random 4-d projection of the same state, so it carries about the same linear information. A positive difference therefore means **learned selection** of order-relevant information, not mere availability.
