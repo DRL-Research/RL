@@ -1,0 +1,665 @@
+{
+  "rng_seed": 20261204,
+  "seeds": [
+    200,
+    201
+  ],
+  "configs": {
+    "vdn": [
+      {
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method vdn --lr 0.001 --eps-decay-episodes 450 --own-obs egof --hidden 128,128 --target-update-episodes 50"
+      },
+      {
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method vdn --lr 0.003 --eps-decay-episodes 450 --own-obs egof --hidden 128,128 --target-update-episodes 50"
+      },
+      {
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25"
+        },
+        "flags": "--method vdn --lr 0.003 --eps-decay-episodes 900 --own-obs egof --hidden 256,256 --target-update-episodes 25"
+      },
+      {
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "300",
+          "--hidden": "256,256",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method vdn --lr 0.001 --eps-decay-episodes 300 --own-obs egof --hidden 256,256 --target-update-episodes 50"
+      },
+      {
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25"
+        },
+        "flags": "--method vdn --lr 0.0003 --eps-decay-episodes 450 --own-obs egof --hidden 256,256 --target-update-episodes 25"
+      },
+      {
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "64,64",
+          "--target-update-episodes": "100"
+        },
+        "flags": "--method vdn --lr 0.003 --eps-decay-episodes 450 --own-obs egof --hidden 64,64 --target-update-episodes 100"
+      },
+      {
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method vdn --lr 0.0003 --eps-decay-episodes 900 --own-obs egof --hidden 128,128 --target-update-episodes 50"
+      },
+      {
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "100"
+        },
+        "flags": "--method vdn --lr 0.0003 --eps-decay-episodes 900 --own-obs egof --hidden 256,256 --target-update-episodes 100"
+      }
+    ],
+    "vdn_full": [
+      {
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method vdn_full --lr 0.001 --eps-decay-episodes 450 --own-obs egof --hidden 128,128 --target-update-episodes 50"
+      },
+      {
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method vdn_full --lr 0.003 --eps-decay-episodes 450 --own-obs egof --hidden 128,128 --target-update-episodes 50"
+      },
+      {
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25"
+        },
+        "flags": "--method vdn_full --lr 0.003 --eps-decay-episodes 900 --own-obs egof --hidden 256,256 --target-update-episodes 25"
+      },
+      {
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "300",
+          "--hidden": "256,256",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method vdn_full --lr 0.001 --eps-decay-episodes 300 --own-obs egof --hidden 256,256 --target-update-episodes 50"
+      },
+      {
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25"
+        },
+        "flags": "--method vdn_full --lr 0.0003 --eps-decay-episodes 450 --own-obs egof --hidden 256,256 --target-update-episodes 25"
+      },
+      {
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "64,64",
+          "--target-update-episodes": "100"
+        },
+        "flags": "--method vdn_full --lr 0.003 --eps-decay-episodes 450 --own-obs egof --hidden 64,64 --target-update-episodes 100"
+      },
+      {
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method vdn_full --lr 0.0003 --eps-decay-episodes 900 --own-obs egof --hidden 128,128 --target-update-episodes 50"
+      },
+      {
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "100"
+        },
+        "flags": "--method vdn_full --lr 0.0003 --eps-decay-episodes 900 --own-obs egof --hidden 256,256 --target-update-episodes 100"
+      }
+    ],
+    "vdn_priv": [
+      {
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method vdn --lr 0.001 --eps-decay-episodes 450 --sense-radius inf --own-obs egof --hidden 128,128 --target-update-episodes 50"
+      },
+      {
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method vdn --lr 0.003 --eps-decay-episodes 450 --sense-radius inf --own-obs egof --hidden 128,128 --target-update-episodes 50"
+      },
+      {
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25"
+        },
+        "flags": "--method vdn --lr 0.003 --eps-decay-episodes 900 --sense-radius inf --own-obs egof --hidden 256,256 --target-update-episodes 25"
+      },
+      {
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "300",
+          "--hidden": "256,256",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method vdn --lr 0.001 --eps-decay-episodes 300 --sense-radius inf --own-obs egof --hidden 256,256 --target-update-episodes 50"
+      },
+      {
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25"
+        },
+        "flags": "--method vdn --lr 0.0003 --eps-decay-episodes 450 --sense-radius inf --own-obs egof --hidden 256,256 --target-update-episodes 25"
+      },
+      {
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "64,64",
+          "--target-update-episodes": "100"
+        },
+        "flags": "--method vdn --lr 0.003 --eps-decay-episodes 450 --sense-radius inf --own-obs egof --hidden 64,64 --target-update-episodes 100"
+      },
+      {
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method vdn --lr 0.0003 --eps-decay-episodes 900 --sense-radius inf --own-obs egof --hidden 128,128 --target-update-episodes 50"
+      },
+      {
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "100"
+        },
+        "flags": "--method vdn --lr 0.0003 --eps-decay-episodes 900 --sense-radius inf --own-obs egof --hidden 256,256 --target-update-episodes 100"
+      }
+    ],
+    "tarmac": [
+      {
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50",
+          "--msg-dim": "4",
+          "--comm-rounds": "1"
+        },
+        "flags": "--method tarmac --lr 0.001 --eps-decay-episodes 450 --own-obs egof --hidden 128,128 --target-update-episodes 50 --msg-dim 4 --comm-rounds 1"
+      },
+      {
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50",
+          "--msg-dim": "8",
+          "--comm-rounds": "1"
+        },
+        "flags": "--method tarmac --lr 0.003 --eps-decay-episodes 450 --own-obs egof --hidden 128,128 --target-update-episodes 50 --msg-dim 8 --comm-rounds 1"
+      },
+      {
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25",
+          "--msg-dim": "2",
+          "--comm-rounds": "2"
+        },
+        "flags": "--method tarmac --lr 0.003 --eps-decay-episodes 900 --own-obs egof --hidden 256,256 --target-update-episodes 25 --msg-dim 2 --comm-rounds 2"
+      },
+      {
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "300",
+          "--hidden": "256,256",
+          "--target-update-episodes": "50",
+          "--msg-dim": "2",
+          "--comm-rounds": "1"
+        },
+        "flags": "--method tarmac --lr 0.001 --eps-decay-episodes 300 --own-obs egof --hidden 256,256 --target-update-episodes 50 --msg-dim 2 --comm-rounds 1"
+      },
+      {
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25",
+          "--msg-dim": "2",
+          "--comm-rounds": "2"
+        },
+        "flags": "--method tarmac --lr 0.0003 --eps-decay-episodes 450 --own-obs egof --hidden 256,256 --target-update-episodes 25 --msg-dim 2 --comm-rounds 2"
+      },
+      {
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "64,64",
+          "--target-update-episodes": "100",
+          "--msg-dim": "8",
+          "--comm-rounds": "2"
+        },
+        "flags": "--method tarmac --lr 0.003 --eps-decay-episodes 450 --own-obs egof --hidden 64,64 --target-update-episodes 100 --msg-dim 8 --comm-rounds 2"
+      },
+      {
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50",
+          "--msg-dim": "8",
+          "--comm-rounds": "2"
+        },
+        "flags": "--method tarmac --lr 0.0003 --eps-decay-episodes 900 --own-obs egof --hidden 128,128 --target-update-episodes 50 --msg-dim 8 --comm-rounds 2"
+      },
+      {
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "100",
+          "--msg-dim": "4",
+          "--comm-rounds": "1"
+        },
+        "flags": "--method tarmac --lr 0.0003 --eps-decay-episodes 900 --own-obs egof --hidden 256,256 --target-update-episodes 100 --msg-dim 4 --comm-rounds 1"
+      }
+    ],
+    "commnet": [
+      {
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50",
+          "--msg-dim": "4",
+          "--comm-rounds": "1"
+        },
+        "flags": "--method commnet --lr 0.001 --eps-decay-episodes 450 --own-obs egof --hidden 128,128 --target-update-episodes 50 --msg-dim 4 --comm-rounds 1"
+      },
+      {
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50",
+          "--msg-dim": "8",
+          "--comm-rounds": "1"
+        },
+        "flags": "--method commnet --lr 0.003 --eps-decay-episodes 450 --own-obs egof --hidden 128,128 --target-update-episodes 50 --msg-dim 8 --comm-rounds 1"
+      },
+      {
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25",
+          "--msg-dim": "2",
+          "--comm-rounds": "2"
+        },
+        "flags": "--method commnet --lr 0.003 --eps-decay-episodes 900 --own-obs egof --hidden 256,256 --target-update-episodes 25 --msg-dim 2 --comm-rounds 2"
+      },
+      {
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "300",
+          "--hidden": "256,256",
+          "--target-update-episodes": "50",
+          "--msg-dim": "2",
+          "--comm-rounds": "1"
+        },
+        "flags": "--method commnet --lr 0.001 --eps-decay-episodes 300 --own-obs egof --hidden 256,256 --target-update-episodes 50 --msg-dim 2 --comm-rounds 1"
+      },
+      {
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25",
+          "--msg-dim": "2",
+          "--comm-rounds": "2"
+        },
+        "flags": "--method commnet --lr 0.0003 --eps-decay-episodes 450 --own-obs egof --hidden 256,256 --target-update-episodes 25 --msg-dim 2 --comm-rounds 2"
+      },
+      {
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "64,64",
+          "--target-update-episodes": "100",
+          "--msg-dim": "8",
+          "--comm-rounds": "2"
+        },
+        "flags": "--method commnet --lr 0.003 --eps-decay-episodes 450 --own-obs egof --hidden 64,64 --target-update-episodes 100 --msg-dim 8 --comm-rounds 2"
+      },
+      {
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50",
+          "--msg-dim": "8",
+          "--comm-rounds": "2"
+        },
+        "flags": "--method commnet --lr 0.0003 --eps-decay-episodes 900 --own-obs egof --hidden 128,128 --target-update-episodes 50 --msg-dim 8 --comm-rounds 2"
+      },
+      {
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "100",
+          "--msg-dim": "4",
+          "--comm-rounds": "1"
+        },
+        "flags": "--method commnet --lr 0.0003 --eps-decay-episodes 900 --own-obs egof --hidden 256,256 --target-update-episodes 100 --msg-dim 4 --comm-rounds 1"
+      }
+    ],
+    "M2_plain": [
+      {
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50",
+          "--master-lr": "0.0001",
+          "--z-noise": "0.1"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.001 --eps-decay-episodes 450 --z-noise 0.1 --master-lr 0.0001 --own-obs egof --master-canon --hidden 128,128 --target-update-episodes 50"
+      },
+      {
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50",
+          "--master-lr": "0.0003",
+          "--z-noise": "0.1"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.003 --eps-decay-episodes 450 --z-noise 0.1 --master-lr 0.0003 --own-obs egof --master-canon --hidden 128,128 --target-update-episodes 50"
+      },
+      {
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25",
+          "--master-lr": "0.0003",
+          "--z-noise": "0.2"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.003 --eps-decay-episodes 900 --z-noise 0.2 --master-lr 0.0003 --own-obs egof --master-canon --hidden 256,256 --target-update-episodes 25"
+      },
+      {
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "300",
+          "--hidden": "256,256",
+          "--target-update-episodes": "50",
+          "--master-lr": "3e-05",
+          "--z-noise": "0.0"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.001 --eps-decay-episodes 300 --z-noise 0.0 --master-lr 3e-05 --own-obs egof --master-canon --hidden 256,256 --target-update-episodes 50"
+      },
+      {
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25",
+          "--master-lr": "3e-05",
+          "--z-noise": "0.2"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.0003 --eps-decay-episodes 450 --z-noise 0.2 --master-lr 3e-05 --own-obs egof --master-canon --hidden 256,256 --target-update-episodes 25"
+      },
+      {
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "64,64",
+          "--target-update-episodes": "100",
+          "--master-lr": "3e-05",
+          "--z-noise": "0.0"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.003 --eps-decay-episodes 450 --z-noise 0.0 --master-lr 3e-05 --own-obs egof --master-canon --hidden 64,64 --target-update-episodes 100"
+      },
+      {
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50",
+          "--master-lr": "0.0001",
+          "--z-noise": "0.0"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.0003 --eps-decay-episodes 900 --z-noise 0.0 --master-lr 0.0001 --own-obs egof --master-canon --hidden 128,128 --target-update-episodes 50"
+      },
+      {
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "100",
+          "--master-lr": "3e-05",
+          "--z-noise": "0.2"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.0003 --eps-decay-episodes 900 --z-noise 0.2 --master-lr 3e-05 --own-obs egof --master-canon --hidden 256,256 --target-update-episodes 100"
+      }
+    ],
+    "C_zero_z": [
+      {
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.001 --eps-decay-episodes 450 --z-noise 0.1 --master-lr 0.0001 --z-override zero --own-obs egof --master-canon --hidden 128,128 --target-update-episodes 50"
+      },
+      {
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.003 --eps-decay-episodes 450 --z-noise 0.1 --master-lr 0.0001 --z-override zero --own-obs egof --master-canon --hidden 128,128 --target-update-episodes 50"
+      },
+      {
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.003 --eps-decay-episodes 900 --z-noise 0.1 --master-lr 0.0001 --z-override zero --own-obs egof --master-canon --hidden 256,256 --target-update-episodes 25"
+      },
+      {
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "300",
+          "--hidden": "256,256",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.001 --eps-decay-episodes 300 --z-noise 0.1 --master-lr 0.0001 --z-override zero --own-obs egof --master-canon --hidden 256,256 --target-update-episodes 50"
+      },
+      {
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.0003 --eps-decay-episodes 450 --z-noise 0.1 --master-lr 0.0001 --z-override zero --own-obs egof --master-canon --hidden 256,256 --target-update-episodes 25"
+      },
+      {
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "64,64",
+          "--target-update-episodes": "100"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.003 --eps-decay-episodes 450 --z-noise 0.1 --master-lr 0.0001 --z-override zero --own-obs egof --master-canon --hidden 64,64 --target-update-episodes 100"
+      },
+      {
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.0003 --eps-decay-episodes 900 --z-noise 0.1 --master-lr 0.0001 --z-override zero --own-obs egof --master-canon --hidden 128,128 --target-update-episodes 50"
+      },
+      {
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "100"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.0003 --eps-decay-episodes 900 --z-noise 0.1 --master-lr 0.0001 --z-override zero --own-obs egof --master-canon --hidden 256,256 --target-update-episodes 100"
+      }
+    ],
+    "E3_copa_k4": [
+      {
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50",
+          "--master-lr": "0.0001",
+          "--z-noise": "0.1"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.001 --eps-decay-episodes 450 --z-noise 0.1 --master-lr 0.0001 --own-obs egof --master-canon --master-arch attn --per-agent-z --z-period 4 --hidden 128,128 --target-update-episodes 50"
+      },
+      {
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50",
+          "--master-lr": "0.0003",
+          "--z-noise": "0.1"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.003 --eps-decay-episodes 450 --z-noise 0.1 --master-lr 0.0003 --own-obs egof --master-canon --master-arch attn --per-agent-z --z-period 4 --hidden 128,128 --target-update-episodes 50"
+      },
+      {
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25",
+          "--master-lr": "0.0003",
+          "--z-noise": "0.2"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.003 --eps-decay-episodes 900 --z-noise 0.2 --master-lr 0.0003 --own-obs egof --master-canon --master-arch attn --per-agent-z --z-period 4 --hidden 256,256 --target-update-episodes 25"
+      },
+      {
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "300",
+          "--hidden": "256,256",
+          "--target-update-episodes": "50",
+          "--master-lr": "3e-05",
+          "--z-noise": "0.0"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.001 --eps-decay-episodes 300 --z-noise 0.0 --master-lr 3e-05 --own-obs egof --master-canon --master-arch attn --per-agent-z --z-period 4 --hidden 256,256 --target-update-episodes 50"
+      },
+      {
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25",
+          "--master-lr": "3e-05",
+          "--z-noise": "0.2"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.0003 --eps-decay-episodes 450 --z-noise 0.2 --master-lr 3e-05 --own-obs egof --master-canon --master-arch attn --per-agent-z --z-period 4 --hidden 256,256 --target-update-episodes 25"
+      },
+      {
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "64,64",
+          "--target-update-episodes": "100",
+          "--master-lr": "3e-05",
+          "--z-noise": "0.0"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.003 --eps-decay-episodes 450 --z-noise 0.0 --master-lr 3e-05 --own-obs egof --master-canon --master-arch attn --per-agent-z --z-period 4 --hidden 64,64 --target-update-episodes 100"
+      },
+      {
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50",
+          "--master-lr": "0.0001",
+          "--z-noise": "0.0"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.0003 --eps-decay-episodes 900 --z-noise 0.0 --master-lr 0.0001 --own-obs egof --master-canon --master-arch attn --per-agent-z --z-period 4 --hidden 128,128 --target-update-episodes 50"
+      },
+      {
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "100",
+          "--master-lr": "3e-05",
+          "--z-noise": "0.2"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.0003 --eps-decay-episodes 900 --z-noise 0.2 --master-lr 3e-05 --own-obs egof --master-canon --master-arch attn --per-agent-z --z-period 4 --hidden 256,256 --target-update-episodes 100"
+      }
+    ]
+  }
+}

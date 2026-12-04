@@ -1,0 +1,1146 @@
+{
+  "vdn": {
+    "rows": [
+      {
+        "cfg": 0,
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method vdn --lr 0.001 --eps-decay-episodes 450 --own-obs egof --hidden 128,128 --target-update-episodes 50",
+        "per_seed": {
+          "200": 0.8148148148148148,
+          "201": 0.7037037037037037
+        },
+        "mean": 0.7592592592592593,
+        "eligible": true
+      },
+      {
+        "cfg": 1,
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method vdn --lr 0.003 --eps-decay-episodes 450 --own-obs egof --hidden 128,128 --target-update-episodes 50",
+        "per_seed": {
+          "200": 0.7592592592592593,
+          "201": 0.7222222222222222
+        },
+        "mean": 0.7407407407407407,
+        "eligible": true
+      },
+      {
+        "cfg": 2,
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25"
+        },
+        "flags": "--method vdn --lr 0.003 --eps-decay-episodes 900 --own-obs egof --hidden 256,256 --target-update-episodes 25",
+        "per_seed": {
+          "200": 0.6851851851851852,
+          "201": 0.7407407407407407
+        },
+        "mean": 0.712962962962963,
+        "eligible": true
+      },
+      {
+        "cfg": 3,
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "300",
+          "--hidden": "256,256",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method vdn --lr 0.001 --eps-decay-episodes 300 --own-obs egof --hidden 256,256 --target-update-episodes 50",
+        "per_seed": {
+          "200": 0.6111111111111112,
+          "201": 0.7777777777777778
+        },
+        "mean": 0.6944444444444444,
+        "eligible": true
+      },
+      {
+        "cfg": 4,
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25"
+        },
+        "flags": "--method vdn --lr 0.0003 --eps-decay-episodes 450 --own-obs egof --hidden 256,256 --target-update-episodes 25",
+        "per_seed": {
+          "200": 0.7592592592592593,
+          "201": 0.7037037037037037
+        },
+        "mean": 0.7314814814814815,
+        "eligible": true
+      },
+      {
+        "cfg": 5,
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "64,64",
+          "--target-update-episodes": "100"
+        },
+        "flags": "--method vdn --lr 0.003 --eps-decay-episodes 450 --own-obs egof --hidden 64,64 --target-update-episodes 100",
+        "per_seed": {
+          "200": 0.7962962962962963,
+          "201": 0.6481481481481481
+        },
+        "mean": 0.7222222222222222,
+        "eligible": true
+      },
+      {
+        "cfg": 6,
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method vdn --lr 0.0003 --eps-decay-episodes 900 --own-obs egof --hidden 128,128 --target-update-episodes 50",
+        "per_seed": {
+          "200": 0.7592592592592593,
+          "201": 0.7037037037037037
+        },
+        "mean": 0.7314814814814815,
+        "eligible": true
+      },
+      {
+        "cfg": 7,
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "100"
+        },
+        "flags": "--method vdn --lr 0.0003 --eps-decay-episodes 900 --own-obs egof --hidden 256,256 --target-update-episodes 100",
+        "per_seed": {
+          "200": 0.7777777777777778,
+          "201": 0.6666666666666666
+        },
+        "mean": 0.7222222222222222,
+        "eligible": true
+      }
+    ],
+    "selected": 0,
+    "selected_flags": "--method vdn --lr 0.001 --eps-decay-episodes 450 --own-obs egof --hidden 128,128 --target-update-episodes 50",
+    "fallback_default": false
+  },
+  "vdn_full": {
+    "rows": [
+      {
+        "cfg": 0,
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method vdn_full --lr 0.001 --eps-decay-episodes 450 --own-obs egof --hidden 128,128 --target-update-episodes 50",
+        "per_seed": {
+          "200": 0.8148148148148148,
+          "201": 0.7777777777777778
+        },
+        "mean": 0.7962962962962963,
+        "eligible": true
+      },
+      {
+        "cfg": 1,
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method vdn_full --lr 0.003 --eps-decay-episodes 450 --own-obs egof --hidden 128,128 --target-update-episodes 50",
+        "per_seed": {
+          "200": 0.7592592592592593,
+          "201": 0.8148148148148148
+        },
+        "mean": 0.787037037037037,
+        "eligible": true
+      },
+      {
+        "cfg": 2,
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25"
+        },
+        "flags": "--method vdn_full --lr 0.003 --eps-decay-episodes 900 --own-obs egof --hidden 256,256 --target-update-episodes 25",
+        "per_seed": {
+          "200": 0.7592592592592593,
+          "201": 0.8518518518518519
+        },
+        "mean": 0.8055555555555556,
+        "eligible": true
+      },
+      {
+        "cfg": 3,
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "300",
+          "--hidden": "256,256",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method vdn_full --lr 0.001 --eps-decay-episodes 300 --own-obs egof --hidden 256,256 --target-update-episodes 50",
+        "per_seed": {
+          "200": 0.7222222222222222,
+          "201": 0.8333333333333334
+        },
+        "mean": 0.7777777777777778,
+        "eligible": true
+      },
+      {
+        "cfg": 4,
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25"
+        },
+        "flags": "--method vdn_full --lr 0.0003 --eps-decay-episodes 450 --own-obs egof --hidden 256,256 --target-update-episodes 25",
+        "per_seed": {
+          "200": 0.8148148148148148,
+          "201": 0.7222222222222222
+        },
+        "mean": 0.7685185185185185,
+        "eligible": true
+      },
+      {
+        "cfg": 5,
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "64,64",
+          "--target-update-episodes": "100"
+        },
+        "flags": "--method vdn_full --lr 0.003 --eps-decay-episodes 450 --own-obs egof --hidden 64,64 --target-update-episodes 100",
+        "per_seed": {
+          "200": 0.7962962962962963,
+          "201": 0.6296296296296297
+        },
+        "mean": 0.712962962962963,
+        "eligible": true
+      },
+      {
+        "cfg": 6,
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method vdn_full --lr 0.0003 --eps-decay-episodes 900 --own-obs egof --hidden 128,128 --target-update-episodes 50",
+        "per_seed": {
+          "200": 0.6296296296296297,
+          "201": 0.7037037037037037
+        },
+        "mean": 0.6666666666666667,
+        "eligible": true
+      },
+      {
+        "cfg": 7,
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "100"
+        },
+        "flags": "--method vdn_full --lr 0.0003 --eps-decay-episodes 900 --own-obs egof --hidden 256,256 --target-update-episodes 100",
+        "per_seed": {
+          "200": 0.7777777777777778,
+          "201": 0.6666666666666666
+        },
+        "mean": 0.7222222222222222,
+        "eligible": true
+      }
+    ],
+    "selected": 2,
+    "selected_flags": "--method vdn_full --lr 0.003 --eps-decay-episodes 900 --own-obs egof --hidden 256,256 --target-update-episodes 25",
+    "fallback_default": false
+  },
+  "vdn_priv": {
+    "rows": [
+      {
+        "cfg": 0,
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method vdn --lr 0.001 --eps-decay-episodes 450 --sense-radius inf --own-obs egof --hidden 128,128 --target-update-episodes 50",
+        "per_seed": {
+          "200": 0.8148148148148148,
+          "201": 0.8148148148148148
+        },
+        "mean": 0.8148148148148148,
+        "eligible": true
+      },
+      {
+        "cfg": 1,
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method vdn --lr 0.003 --eps-decay-episodes 450 --sense-radius inf --own-obs egof --hidden 128,128 --target-update-episodes 50",
+        "per_seed": {
+          "200": 0.6296296296296297,
+          "201": 0.7592592592592593
+        },
+        "mean": 0.6944444444444444,
+        "eligible": true
+      },
+      {
+        "cfg": 2,
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25"
+        },
+        "flags": "--method vdn --lr 0.003 --eps-decay-episodes 900 --sense-radius inf --own-obs egof --hidden 256,256 --target-update-episodes 25",
+        "per_seed": {
+          "200": 0.8148148148148148,
+          "201": 0.8703703703703703
+        },
+        "mean": 0.8425925925925926,
+        "eligible": true
+      },
+      {
+        "cfg": 3,
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "300",
+          "--hidden": "256,256",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method vdn --lr 0.001 --eps-decay-episodes 300 --sense-radius inf --own-obs egof --hidden 256,256 --target-update-episodes 50",
+        "per_seed": {
+          "200": 0.8703703703703703,
+          "201": 0.8148148148148148
+        },
+        "mean": 0.8425925925925926,
+        "eligible": true
+      },
+      {
+        "cfg": 4,
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25"
+        },
+        "flags": "--method vdn --lr 0.0003 --eps-decay-episodes 450 --sense-radius inf --own-obs egof --hidden 256,256 --target-update-episodes 25",
+        "per_seed": {
+          "200": 0.8518518518518519,
+          "201": 0.7777777777777778
+        },
+        "mean": 0.8148148148148149,
+        "eligible": true
+      },
+      {
+        "cfg": 5,
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "64,64",
+          "--target-update-episodes": "100"
+        },
+        "flags": "--method vdn --lr 0.003 --eps-decay-episodes 450 --sense-radius inf --own-obs egof --hidden 64,64 --target-update-episodes 100",
+        "per_seed": {
+          "200": 0.8148148148148148,
+          "201": 0.7962962962962963
+        },
+        "mean": 0.8055555555555556,
+        "eligible": true
+      },
+      {
+        "cfg": 6,
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method vdn --lr 0.0003 --eps-decay-episodes 900 --sense-radius inf --own-obs egof --hidden 128,128 --target-update-episodes 50",
+        "per_seed": {
+          "200": 0.7962962962962963,
+          "201": 0.7962962962962963
+        },
+        "mean": 0.7962962962962963,
+        "eligible": true
+      },
+      {
+        "cfg": 7,
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "100"
+        },
+        "flags": "--method vdn --lr 0.0003 --eps-decay-episodes 900 --sense-radius inf --own-obs egof --hidden 256,256 --target-update-episodes 100",
+        "per_seed": {
+          "200": 0.6481481481481481,
+          "201": 0.7222222222222222
+        },
+        "mean": 0.6851851851851851,
+        "eligible": true
+      }
+    ],
+    "selected": 2,
+    "selected_flags": "--method vdn --lr 0.003 --eps-decay-episodes 900 --sense-radius inf --own-obs egof --hidden 256,256 --target-update-episodes 25",
+    "fallback_default": false
+  },
+  "tarmac": {
+    "rows": [
+      {
+        "cfg": 0,
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50",
+          "--msg-dim": "4",
+          "--comm-rounds": "1"
+        },
+        "flags": "--method tarmac --lr 0.001 --eps-decay-episodes 450 --own-obs egof --hidden 128,128 --target-update-episodes 50 --msg-dim 4 --comm-rounds 1",
+        "per_seed": {
+          "200": 0.7407407407407407,
+          "201": 0.7777777777777778
+        },
+        "mean": 0.7592592592592593,
+        "eligible": true
+      },
+      {
+        "cfg": 1,
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50",
+          "--msg-dim": "8",
+          "--comm-rounds": "1"
+        },
+        "flags": "--method tarmac --lr 0.003 --eps-decay-episodes 450 --own-obs egof --hidden 128,128 --target-update-episodes 50 --msg-dim 8 --comm-rounds 1",
+        "per_seed": {
+          "200": 0.7407407407407407,
+          "201": 0.8333333333333334
+        },
+        "mean": 0.787037037037037,
+        "eligible": true
+      },
+      {
+        "cfg": 2,
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25",
+          "--msg-dim": "2",
+          "--comm-rounds": "2"
+        },
+        "flags": "--method tarmac --lr 0.003 --eps-decay-episodes 900 --own-obs egof --hidden 256,256 --target-update-episodes 25 --msg-dim 2 --comm-rounds 2",
+        "per_seed": {
+          "200": 0.7407407407407407,
+          "201": 0.7037037037037037
+        },
+        "mean": 0.7222222222222222,
+        "eligible": true
+      },
+      {
+        "cfg": 3,
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "300",
+          "--hidden": "256,256",
+          "--target-update-episodes": "50",
+          "--msg-dim": "2",
+          "--comm-rounds": "1"
+        },
+        "flags": "--method tarmac --lr 0.001 --eps-decay-episodes 300 --own-obs egof --hidden 256,256 --target-update-episodes 50 --msg-dim 2 --comm-rounds 1",
+        "per_seed": {
+          "200": 0.8333333333333334,
+          "201": 0.8333333333333334
+        },
+        "mean": 0.8333333333333334,
+        "eligible": true
+      },
+      {
+        "cfg": 4,
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25",
+          "--msg-dim": "2",
+          "--comm-rounds": "2"
+        },
+        "flags": "--method tarmac --lr 0.0003 --eps-decay-episodes 450 --own-obs egof --hidden 256,256 --target-update-episodes 25 --msg-dim 2 --comm-rounds 2",
+        "per_seed": {
+          "200": 0.7962962962962963,
+          "201": 0.8518518518518519
+        },
+        "mean": 0.8240740740740741,
+        "eligible": true
+      },
+      {
+        "cfg": 5,
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "64,64",
+          "--target-update-episodes": "100",
+          "--msg-dim": "8",
+          "--comm-rounds": "2"
+        },
+        "flags": "--method tarmac --lr 0.003 --eps-decay-episodes 450 --own-obs egof --hidden 64,64 --target-update-episodes 100 --msg-dim 8 --comm-rounds 2",
+        "per_seed": {
+          "200": 0.7962962962962963,
+          "201": 0.8518518518518519
+        },
+        "mean": 0.8240740740740741,
+        "eligible": true
+      },
+      {
+        "cfg": 6,
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50",
+          "--msg-dim": "8",
+          "--comm-rounds": "2"
+        },
+        "flags": "--method tarmac --lr 0.0003 --eps-decay-episodes 900 --own-obs egof --hidden 128,128 --target-update-episodes 50 --msg-dim 8 --comm-rounds 2",
+        "per_seed": {
+          "200": 0.8333333333333334,
+          "201": 0.8333333333333334
+        },
+        "mean": 0.8333333333333334,
+        "eligible": true
+      },
+      {
+        "cfg": 7,
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "100",
+          "--msg-dim": "4",
+          "--comm-rounds": "1"
+        },
+        "flags": "--method tarmac --lr 0.0003 --eps-decay-episodes 900 --own-obs egof --hidden 256,256 --target-update-episodes 100 --msg-dim 4 --comm-rounds 1",
+        "per_seed": {
+          "200": 0.7777777777777778,
+          "201": 0.7407407407407407
+        },
+        "mean": 0.7592592592592593,
+        "eligible": true
+      }
+    ],
+    "selected": 3,
+    "selected_flags": "--method tarmac --lr 0.001 --eps-decay-episodes 300 --own-obs egof --hidden 256,256 --target-update-episodes 50 --msg-dim 2 --comm-rounds 1",
+    "fallback_default": false
+  },
+  "commnet": {
+    "rows": [
+      {
+        "cfg": 0,
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50",
+          "--msg-dim": "4",
+          "--comm-rounds": "1"
+        },
+        "flags": "--method commnet --lr 0.001 --eps-decay-episodes 450 --own-obs egof --hidden 128,128 --target-update-episodes 50 --msg-dim 4 --comm-rounds 1",
+        "per_seed": {
+          "200": 0.7222222222222222,
+          "201": 0.8333333333333334
+        },
+        "mean": 0.7777777777777778,
+        "eligible": true
+      },
+      {
+        "cfg": 1,
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50",
+          "--msg-dim": "8",
+          "--comm-rounds": "1"
+        },
+        "flags": "--method commnet --lr 0.003 --eps-decay-episodes 450 --own-obs egof --hidden 128,128 --target-update-episodes 50 --msg-dim 8 --comm-rounds 1",
+        "per_seed": {
+          "200": 0.8888888888888888,
+          "201": 0.8518518518518519
+        },
+        "mean": 0.8703703703703703,
+        "eligible": true
+      },
+      {
+        "cfg": 2,
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25",
+          "--msg-dim": "2",
+          "--comm-rounds": "2"
+        },
+        "flags": "--method commnet --lr 0.003 --eps-decay-episodes 900 --own-obs egof --hidden 256,256 --target-update-episodes 25 --msg-dim 2 --comm-rounds 2",
+        "per_seed": {
+          "200": 0.8148148148148148,
+          "201": 0.7592592592592593
+        },
+        "mean": 0.787037037037037,
+        "eligible": true
+      },
+      {
+        "cfg": 3,
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "300",
+          "--hidden": "256,256",
+          "--target-update-episodes": "50",
+          "--msg-dim": "2",
+          "--comm-rounds": "1"
+        },
+        "flags": "--method commnet --lr 0.001 --eps-decay-episodes 300 --own-obs egof --hidden 256,256 --target-update-episodes 50 --msg-dim 2 --comm-rounds 1",
+        "per_seed": {
+          "200": 0.8333333333333334,
+          "201": 0.7777777777777778
+        },
+        "mean": 0.8055555555555556,
+        "eligible": true
+      },
+      {
+        "cfg": 4,
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25",
+          "--msg-dim": "2",
+          "--comm-rounds": "2"
+        },
+        "flags": "--method commnet --lr 0.0003 --eps-decay-episodes 450 --own-obs egof --hidden 256,256 --target-update-episodes 25 --msg-dim 2 --comm-rounds 2",
+        "per_seed": {
+          "200": 0.8703703703703703,
+          "201": 0.7592592592592593
+        },
+        "mean": 0.8148148148148149,
+        "eligible": true
+      },
+      {
+        "cfg": 5,
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "64,64",
+          "--target-update-episodes": "100",
+          "--msg-dim": "8",
+          "--comm-rounds": "2"
+        },
+        "flags": "--method commnet --lr 0.003 --eps-decay-episodes 450 --own-obs egof --hidden 64,64 --target-update-episodes 100 --msg-dim 8 --comm-rounds 2",
+        "per_seed": {
+          "200": 0.8333333333333334,
+          "201": 0.7962962962962963
+        },
+        "mean": 0.8148148148148149,
+        "eligible": true
+      },
+      {
+        "cfg": 6,
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50",
+          "--msg-dim": "8",
+          "--comm-rounds": "2"
+        },
+        "flags": "--method commnet --lr 0.0003 --eps-decay-episodes 900 --own-obs egof --hidden 128,128 --target-update-episodes 50 --msg-dim 8 --comm-rounds 2",
+        "per_seed": {
+          "200": 0.7592592592592593,
+          "201": 0.7962962962962963
+        },
+        "mean": 0.7777777777777778,
+        "eligible": true
+      },
+      {
+        "cfg": 7,
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "100",
+          "--msg-dim": "4",
+          "--comm-rounds": "1"
+        },
+        "flags": "--method commnet --lr 0.0003 --eps-decay-episodes 900 --own-obs egof --hidden 256,256 --target-update-episodes 100 --msg-dim 4 --comm-rounds 1",
+        "per_seed": {
+          "200": 0.8148148148148148,
+          "201": 0.7962962962962963
+        },
+        "mean": 0.8055555555555556,
+        "eligible": true
+      }
+    ],
+    "selected": 1,
+    "selected_flags": "--method commnet --lr 0.003 --eps-decay-episodes 450 --own-obs egof --hidden 128,128 --target-update-episodes 50 --msg-dim 8 --comm-rounds 1",
+    "fallback_default": false
+  },
+  "M2_plain": {
+    "rows": [
+      {
+        "cfg": 0,
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50",
+          "--master-lr": "0.0001",
+          "--z-noise": "0.1"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.001 --eps-decay-episodes 450 --z-noise 0.1 --master-lr 0.0001 --own-obs egof --master-canon --hidden 128,128 --target-update-episodes 50",
+        "per_seed": {
+          "200": 0.7592592592592593,
+          "201": 0.7592592592592593
+        },
+        "mean": 0.7592592592592593,
+        "eligible": true
+      },
+      {
+        "cfg": 1,
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50",
+          "--master-lr": "0.0003",
+          "--z-noise": "0.1"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.003 --eps-decay-episodes 450 --z-noise 0.1 --master-lr 0.0003 --own-obs egof --master-canon --hidden 128,128 --target-update-episodes 50",
+        "per_seed": {
+          "200": 0.8703703703703703,
+          "201": 0.7222222222222222
+        },
+        "mean": 0.7962962962962963,
+        "eligible": true
+      },
+      {
+        "cfg": 2,
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25",
+          "--master-lr": "0.0003",
+          "--z-noise": "0.2"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.003 --eps-decay-episodes 900 --z-noise 0.2 --master-lr 0.0003 --own-obs egof --master-canon --hidden 256,256 --target-update-episodes 25",
+        "per_seed": {
+          "200": 0.8518518518518519,
+          "201": 0.7777777777777778
+        },
+        "mean": 0.8148148148148149,
+        "eligible": true
+      },
+      {
+        "cfg": 3,
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "300",
+          "--hidden": "256,256",
+          "--target-update-episodes": "50",
+          "--master-lr": "3e-05",
+          "--z-noise": "0.0"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.001 --eps-decay-episodes 300 --z-noise 0.0 --master-lr 3e-05 --own-obs egof --master-canon --hidden 256,256 --target-update-episodes 50",
+        "per_seed": {
+          "200": 0.8518518518518519,
+          "201": 0.8333333333333334
+        },
+        "mean": 0.8425925925925926,
+        "eligible": true
+      },
+      {
+        "cfg": 4,
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25",
+          "--master-lr": "3e-05",
+          "--z-noise": "0.2"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.0003 --eps-decay-episodes 450 --z-noise 0.2 --master-lr 3e-05 --own-obs egof --master-canon --hidden 256,256 --target-update-episodes 25",
+        "per_seed": {
+          "200": 0.7037037037037037,
+          "201": 0.7407407407407407
+        },
+        "mean": 0.7222222222222222,
+        "eligible": true
+      },
+      {
+        "cfg": 5,
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "64,64",
+          "--target-update-episodes": "100",
+          "--master-lr": "3e-05",
+          "--z-noise": "0.0"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.003 --eps-decay-episodes 450 --z-noise 0.0 --master-lr 3e-05 --own-obs egof --master-canon --hidden 64,64 --target-update-episodes 100",
+        "per_seed": {
+          "200": 0.8333333333333334,
+          "201": 0.8703703703703703
+        },
+        "mean": 0.8518518518518519,
+        "eligible": true
+      },
+      {
+        "cfg": 6,
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50",
+          "--master-lr": "0.0001",
+          "--z-noise": "0.0"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.0003 --eps-decay-episodes 900 --z-noise 0.0 --master-lr 0.0001 --own-obs egof --master-canon --hidden 128,128 --target-update-episodes 50",
+        "per_seed": {
+          "200": 0.7222222222222222,
+          "201": 0.7037037037037037
+        },
+        "mean": 0.712962962962963,
+        "eligible": true
+      },
+      {
+        "cfg": 7,
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "100",
+          "--master-lr": "3e-05",
+          "--z-noise": "0.2"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.0003 --eps-decay-episodes 900 --z-noise 0.2 --master-lr 3e-05 --own-obs egof --master-canon --hidden 256,256 --target-update-episodes 100",
+        "per_seed": {
+          "200": 0.6111111111111112,
+          "201": 0.6481481481481481
+        },
+        "mean": 0.6296296296296297,
+        "eligible": true
+      }
+    ],
+    "selected": 5,
+    "selected_flags": "--method maps_q --mixer vdn --lr 0.003 --eps-decay-episodes 450 --z-noise 0.0 --master-lr 3e-05 --own-obs egof --master-canon --hidden 64,64 --target-update-episodes 100",
+    "fallback_default": false
+  },
+  "C_zero_z": {
+    "rows": [
+      {
+        "cfg": 0,
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.001 --eps-decay-episodes 450 --z-noise 0.1 --master-lr 0.0001 --z-override zero --own-obs egof --master-canon --hidden 128,128 --target-update-episodes 50",
+        "per_seed": {
+          "200": 0.8148148148148148,
+          "201": 0.6666666666666666
+        },
+        "mean": 0.7407407407407407,
+        "eligible": true
+      },
+      {
+        "cfg": 1,
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.003 --eps-decay-episodes 450 --z-noise 0.1 --master-lr 0.0001 --z-override zero --own-obs egof --master-canon --hidden 128,128 --target-update-episodes 50",
+        "per_seed": {
+          "200": 0.7037037037037037,
+          "201": 0.7962962962962963
+        },
+        "mean": 0.75,
+        "eligible": true
+      },
+      {
+        "cfg": 2,
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.003 --eps-decay-episodes 900 --z-noise 0.1 --master-lr 0.0001 --z-override zero --own-obs egof --master-canon --hidden 256,256 --target-update-episodes 25",
+        "per_seed": {
+          "200": 0.6481481481481481,
+          "201": 0.6851851851851852
+        },
+        "mean": 0.6666666666666667,
+        "eligible": true
+      },
+      {
+        "cfg": 3,
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "300",
+          "--hidden": "256,256",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.001 --eps-decay-episodes 300 --z-noise 0.1 --master-lr 0.0001 --z-override zero --own-obs egof --master-canon --hidden 256,256 --target-update-episodes 50",
+        "per_seed": {
+          "200": 0.6666666666666666,
+          "201": 0.7777777777777778
+        },
+        "mean": 0.7222222222222222,
+        "eligible": true
+      },
+      {
+        "cfg": 4,
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.0003 --eps-decay-episodes 450 --z-noise 0.1 --master-lr 0.0001 --z-override zero --own-obs egof --master-canon --hidden 256,256 --target-update-episodes 25",
+        "per_seed": {
+          "200": 0.8148148148148148,
+          "201": 0.7407407407407407
+        },
+        "mean": 0.7777777777777777,
+        "eligible": true
+      },
+      {
+        "cfg": 5,
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "64,64",
+          "--target-update-episodes": "100"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.003 --eps-decay-episodes 450 --z-noise 0.1 --master-lr 0.0001 --z-override zero --own-obs egof --master-canon --hidden 64,64 --target-update-episodes 100",
+        "per_seed": {
+          "200": 0.6666666666666666,
+          "201": 0.7222222222222222
+        },
+        "mean": 0.6944444444444444,
+        "eligible": true
+      },
+      {
+        "cfg": 6,
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.0003 --eps-decay-episodes 900 --z-noise 0.1 --master-lr 0.0001 --z-override zero --own-obs egof --master-canon --hidden 128,128 --target-update-episodes 50",
+        "per_seed": {
+          "200": 0.7777777777777778,
+          "201": 0.7777777777777778
+        },
+        "mean": 0.7777777777777778,
+        "eligible": true
+      },
+      {
+        "cfg": 7,
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "100"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.0003 --eps-decay-episodes 900 --z-noise 0.1 --master-lr 0.0001 --z-override zero --own-obs egof --master-canon --hidden 256,256 --target-update-episodes 100",
+        "per_seed": {
+          "200": 0.6666666666666666,
+          "201": 0.8148148148148148
+        },
+        "mean": 0.7407407407407407,
+        "eligible": true
+      }
+    ],
+    "selected": 6,
+    "selected_flags": "--method maps_q --mixer vdn --lr 0.0003 --eps-decay-episodes 900 --z-noise 0.1 --master-lr 0.0001 --z-override zero --own-obs egof --master-canon --hidden 128,128 --target-update-episodes 50",
+    "fallback_default": false
+  },
+  "E3_copa_k4": {
+    "rows": [
+      {
+        "cfg": 0,
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50",
+          "--master-lr": "0.0001",
+          "--z-noise": "0.1"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.001 --eps-decay-episodes 450 --z-noise 0.1 --master-lr 0.0001 --own-obs egof --master-canon --master-arch attn --per-agent-z --z-period 4 --hidden 128,128 --target-update-episodes 50",
+        "per_seed": {
+          "200": 0.7962962962962963,
+          "201": 0.7962962962962963
+        },
+        "mean": 0.7962962962962963,
+        "eligible": true
+      },
+      {
+        "cfg": 1,
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50",
+          "--master-lr": "0.0003",
+          "--z-noise": "0.1"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.003 --eps-decay-episodes 450 --z-noise 0.1 --master-lr 0.0003 --own-obs egof --master-canon --master-arch attn --per-agent-z --z-period 4 --hidden 128,128 --target-update-episodes 50",
+        "per_seed": {
+          "200": 0.7037037037037037,
+          "201": 0.7962962962962963
+        },
+        "mean": 0.75,
+        "eligible": true
+      },
+      {
+        "cfg": 2,
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25",
+          "--master-lr": "0.0003",
+          "--z-noise": "0.2"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.003 --eps-decay-episodes 900 --z-noise 0.2 --master-lr 0.0003 --own-obs egof --master-canon --master-arch attn --per-agent-z --z-period 4 --hidden 256,256 --target-update-episodes 25",
+        "per_seed": {
+          "200": 0.7777777777777778,
+          "201": 0.8333333333333334
+        },
+        "mean": 0.8055555555555556,
+        "eligible": true
+      },
+      {
+        "cfg": 3,
+        "params": {
+          "--lr": "0.001",
+          "--eps-decay-episodes": "300",
+          "--hidden": "256,256",
+          "--target-update-episodes": "50",
+          "--master-lr": "3e-05",
+          "--z-noise": "0.0"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.001 --eps-decay-episodes 300 --z-noise 0.0 --master-lr 3e-05 --own-obs egof --master-canon --master-arch attn --per-agent-z --z-period 4 --hidden 256,256 --target-update-episodes 50",
+        "per_seed": {
+          "200": 0.8518518518518519,
+          "201": 0.7222222222222222
+        },
+        "mean": 0.787037037037037,
+        "eligible": true
+      },
+      {
+        "cfg": 4,
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "256,256",
+          "--target-update-episodes": "25",
+          "--master-lr": "3e-05",
+          "--z-noise": "0.2"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.0003 --eps-decay-episodes 450 --z-noise 0.2 --master-lr 3e-05 --own-obs egof --master-canon --master-arch attn --per-agent-z --z-period 4 --hidden 256,256 --target-update-episodes 25",
+        "per_seed": {
+          "200": 0.6851851851851852,
+          "201": 0.7962962962962963
+        },
+        "mean": 0.7407407407407407,
+        "eligible": true
+      },
+      {
+        "cfg": 5,
+        "params": {
+          "--lr": "0.003",
+          "--eps-decay-episodes": "450",
+          "--hidden": "64,64",
+          "--target-update-episodes": "100",
+          "--master-lr": "3e-05",
+          "--z-noise": "0.0"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.003 --eps-decay-episodes 450 --z-noise 0.0 --master-lr 3e-05 --own-obs egof --master-canon --master-arch attn --per-agent-z --z-period 4 --hidden 64,64 --target-update-episodes 100",
+        "per_seed": {
+          "200": 0.7037037037037037,
+          "201": 0.7037037037037037
+        },
+        "mean": 0.7037037037037037,
+        "eligible": true
+      },
+      {
+        "cfg": 6,
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "128,128",
+          "--target-update-episodes": "50",
+          "--master-lr": "0.0001",
+          "--z-noise": "0.0"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.0003 --eps-decay-episodes 900 --z-noise 0.0 --master-lr 0.0001 --own-obs egof --master-canon --master-arch attn --per-agent-z --z-period 4 --hidden 128,128 --target-update-episodes 50",
+        "per_seed": {
+          "200": 0.7037037037037037,
+          "201": 0.8703703703703703
+        },
+        "mean": 0.787037037037037,
+        "eligible": true
+      },
+      {
+        "cfg": 7,
+        "params": {
+          "--lr": "0.0003",
+          "--eps-decay-episodes": "900",
+          "--hidden": "256,256",
+          "--target-update-episodes": "100",
+          "--master-lr": "3e-05",
+          "--z-noise": "0.2"
+        },
+        "flags": "--method maps_q --mixer vdn --lr 0.0003 --eps-decay-episodes 900 --z-noise 0.2 --master-lr 3e-05 --own-obs egof --master-canon --master-arch attn --per-agent-z --z-period 4 --hidden 256,256 --target-update-episodes 100",
+        "per_seed": {
+          "200": 0.7592592592592593,
+          "201": 0.7037037037037037
+        },
+        "mean": 0.7314814814814815,
+        "eligible": true
+      }
+    ],
+    "selected": 2,
+    "selected_flags": "--method maps_q --mixer vdn --lr 0.003 --eps-decay-episodes 900 --z-noise 0.2 --master-lr 0.0003 --own-obs egof --master-canon --master-arch attn --per-agent-z --z-period 4 --hidden 256,256 --target-update-episodes 25",
+    "fallback_default": false
+  }
+}
