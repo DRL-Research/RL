@@ -1,0 +1,13 @@
+{
+  "method": "traffic_light",
+  "args": {
+    "seed": 0,
+    "method": "traffic_light",
+    "cycle": 6.0,
+    "split": 0.5
+  },
+  "hierarchy_mode": "baseline",
+  "env_id": "RELintersection-v0",
+  "git_sha": "e40eb335bc95e464fb0ebe0d3594113d45182d2e",
+  "experiment": "E5"
+}

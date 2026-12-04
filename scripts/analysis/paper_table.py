@@ -17,6 +17,8 @@ def seeds(pattern):
 COLS={
  "SC": {"split":"eval_id (held-out configs), P2/P5", "rows":{
    "IDM": f"{SB}/P2/F/idm/seed_*/eval_id_trained",
+   "AIM/FCFS (rule)": f"{R}/E5/fcfs/SC/eval_id",
+   "Fixed-time light (rule)": f"{R}/E5/traffic_light/SC/eval_id",
    "IPPO": f"{R}/P5/F4/ippo/seed_*/eval_id_trained",
    "MAPPO": f"{R}/P5/F4/mappo/seed_*/eval_id_trained",
    "VDN": f"{R}/P5/F4/vdn/seed_*/eval_id_trained",
@@ -29,6 +31,8 @@ COLS={
    "MAPS-Q (ours)": f"{R}/P5/F4/maps_q3/seed_*/eval_id_trained"}},
  "SCH": {"split":"eval_id (held-out configs), P6", "rows":{
    "IDM": f"{R}/IDM_SCH/seed_*/eval_id_trained",
+   "AIM/FCFS (rule)": f"{R}/E5/fcfs/SCH/eval_id",
+   "Fixed-time light (rule)": f"{R}/E5/traffic_light/SCH/eval_id",
    "IPPO": f"{R}/P6/SCH/ippo/seed_*/eval_id_trained",
    "MAPPO": f"{R}/P6/SCH/mappo/seed_*/eval_id_trained",
    "VDN": f"{R}/P6/SCH/vdn/seed_*/eval_id_trained",
@@ -51,6 +55,8 @@ COLS={
    "MAPS-Q (ours)": f"{R}/P9/S/SCH/M2_plain/seed_*/eval_val_trained"}},
  "SCH-egof-id": {"split":"eval_id (held-out configs), P10 confirmation; SCH chosen post hoc", "rows":{
    "IDM": f"{R}/IDM_SCH/seed_*/eval_id_trained",
+   "AIM/FCFS (rule)": f"{R}/E5/fcfs/SCH/eval_id",   # E5: rules ignore the obs frame
+   "Fixed-time light (rule)": f"{R}/E5/traffic_light/SCH/eval_id",
    "VDN": f"{R}/P10/vdn/seed_*/eval_id_trained",
    "VDN-full (own+global)": f"{R}/P10/vdn_full/seed_*/eval_id_trained",
    "VDN-priv (all cars' states)": f"{R}/P10/vdn_priv/seed_*/eval_id_trained",

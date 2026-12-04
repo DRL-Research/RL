@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-mq/results/E5/traffic_light/SCH/eval_id,/Users/gil/PycharmProjects/RL-mq/eval_manifests/SCH/eval_id.csv,na,3,False,0.0,0.0,0,0.0,54,0.7407407407407407,0.25925925925925924,0.0,19.88888888888889,17.35,5b96f34f26267154ecdcf59fa5b9dd8421508303c2c4116cb6151491474c7517

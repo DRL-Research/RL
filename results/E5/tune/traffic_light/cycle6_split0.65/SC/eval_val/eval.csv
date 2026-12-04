@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-mq/results/E5/tune/traffic_light/cycle6_split0.65/SC/eval_val,/Users/gil/PycharmProjects/RL-mq/eval_manifests/SC/eval_val.csv,na,1,False,0.0,0.0,0,0.0,18,0.7777777777777778,0.2222222222222222,0.0,19.222222222222225,17.642857142857142,acc481a4a28d7268c88b2e2ad360b1fb7fb855b6d00675ee29f91459e10c5d1c

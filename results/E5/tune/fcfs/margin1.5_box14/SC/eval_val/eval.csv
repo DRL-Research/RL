@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-mq/results/E5/tune/fcfs/margin1.5_box14/SC/eval_val,/Users/gil/PycharmProjects/RL-mq/eval_manifests/SC/eval_val.csv,na,1,False,0.0,0.0,0,0.0,18,1.0,0.0,0.0,12.09259259259259,17.055555555555557,b364feb2b3455fbb7aee2cf1f17a17ef469027d3f589cf872b9e8672e7af023a
