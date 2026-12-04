@@ -541,6 +541,15 @@ def _vehicle_kinematics(vehicle, features_range: dict) -> np.ndarray:
     return out
 
 
+# E6 intention code in the Master slot's id field: ordinal in path length through the junction;
+# 0 = no intention announced (absent car, or --intent off).
+INTENT_CODE = {"right": 1.0 / 3.0, "straight": 2.0 / 3.0, "left": 1.0}
+
+
+def _intent_code(vehicle) -> float:
+    return float(INTENT_CODE.get(getattr(vehicle, "intent_turn", None), 0.0))
+
+
 def _single_master_views(drv: Driver, experiment):
     """
     Build the paper's Master input directly from the simulator (not from the
@@ -559,7 +568,12 @@ def _single_master_views(drv: Driver, experiment):
     for i, v in enumerate(ctrl[: int(experiment.CARS_AMOUNT)]):
         ctrl_states[i] = _vehicle_kinematics(v, frange)
 
+    # E6 (--intent -> env config "intent_obs"): the slot's id field carries the car's announced
+    # turn (INTENT_CODE); otherwise it stays 0.0 as in every earlier run.
+    intent = bool(env.config.get("intent_obs", False))
+    ids = [_intent_code(v) if intent else 0.0 for v in ctrl[: int(experiment.CARS_AMOUNT)]]
     rows = [ctrl_states[i] for i in range(ctrl_states.shape[0])]
+    ids += [0.0] * (len(rows) - len(ids))
     n_bg = 0
     if getattr(experiment, "MASTER_SEES_BACKGROUND", True):
         ctrl_ids = {id(v) for v in ctrl}
@@ -567,6 +581,7 @@ def _single_master_views(drv: Driver, experiment):
         bg.sort(key=lambda v: float(np.linalg.norm(v.position)))
         for v in bg:
             rows.append(_vehicle_kinematics(v, frange))
+            ids.append(_intent_code(v) if intent else 0.0)
             n_bg += 1
 
     num_slots = _num_master_slots(experiment)
@@ -575,9 +590,10 @@ def _single_master_views(drv: Driver, experiment):
     slot_vec_dim = int(getattr(experiment, "AGENT_STATE_SIZE", 4))
     norm_master = MasterModel.NORMALIZE_INPUTS or getattr(experiment, "NORMALIZE_MASTER_INPUTS", False)
     slots = []
-    for r in rows[:num_slots]:
+    for r, ident in zip(rows[:num_slots], ids[:num_slots]):
         st = _normalize_kinematics4(r) if norm_master else r
-        slots.append(_master_slot(st, 0.0, slot_vec_dim))
+        # an arrived / absent car (all-zero state) carries no intention either
+        slots.append(_master_slot(st, ident if np.any(st != 0) else 0.0, slot_vec_dim))
     while len(slots) < num_slots:
         slots.append(np.zeros(slot_vec_dim + 1, dtype=np.float32))
     master_in = np.concatenate(slots).astype(np.float32)

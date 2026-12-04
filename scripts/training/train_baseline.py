@@ -120,6 +120,9 @@ def parse_args(argv=None):
     p.add_argument("--z-discrete", type=int, default=0,
                    help="maps_q: K>0 = discrete plan tokens (straight-through Gumbel-softmax, K codes "
                         "embedded to --embedding-size); 0 = continuous tanh z")
+    p.add_argument("--intent", action="store_true",
+                   help="E6: announced turns in the Master slots' id field (global state), so the Master, "
+                        "the mixer state and 'full'-observation methods see every car's intention")
     p.add_argument("--master-canon", action="store_true",
                    help="maps_q: rotate the Master's global state so controlled car 0 starts on the +x axis")
     p.add_argument("--z-control", choices=("none", "randproj", "shuffled"), default="none",

@@ -28,7 +28,10 @@ import numpy as np
 
 from src.baseline.common import N_CTRL, N_SLOTS
 
-POS_SCALE, VEL_SCALE = 100.0, 20.0
+import os
+
+POS_SCALE = float(os.environ.get("MAPS_POS_RANGE", "100"))
+VEL_SCALE = float(os.environ.get("MAPS_VEL_RANGE", "20"))
 
 
 class IDMPolicy:

@@ -52,6 +52,11 @@ LAYOUTS = {
     "SC4R": ("4_cars_conflict", conflict_scenarios_4_cars),
     "SCR_J10": ("3_cars_conflict", conflict_scenarios_3_cars),
     "SCR_J20": ("3_cars_conflict", conflict_scenarios_3_cars),
+    # Hidden-intention variants (E6): same configs as SC (SCHI: as SCH), plus a per-episode turn
+    # of every background car (BG_ROUTES; IntersectionEnv._reset via config["bg_routes"]).
+    "SCI": ("3_cars_conflict", conflict_scenarios_3_cars),
+    "SCIS": ("3_cars_conflict", conflict_scenarios_3_cars),
+    "SCHI": ("3_cars_conflict", conflict_scenarios_3_cars),
 }
 
 # layout -> env config["hidden_bg"] (absent = no hidden context)
@@ -59,6 +64,7 @@ LAYOUTS = {
 # 40 m later / as placed / 30 m earlier along their lanes (shortened to keep the 10 m spawn gap).
 HIDDEN_BG = {
     "SCH": {"kind": "shift", "values": [-40.0, 0.0, 30.0]},
+    "SCHI": {"kind": "shift", "values": [-40.0, 0.0, 30.0]},
     "SC4H": {"kind": "shift", "values": [-40.0, 0.0, 30.0]},
 }
 
@@ -73,6 +79,18 @@ ARRIVAL_JITTER = {
     "SCR_J10": {"lo": -10.0, "hi": 10.0},
     "SCR_J20": {"lo": -20.0, "hi": 20.0},
 }
+# Hidden-intention layouts (E6): every placed background car follows a route whose turn is drawn
+# uniformly from "turns" per episode (background cars are route-following, constant speed, never
+# brake). Eval: config["route_seed"] = manifest env_seed per row (scripts/eval_job.py).
+BG_ROUTES = {
+    "SCI": {"turns": ["left", "straight", "right"]},
+    "SCIS": {"turns": ["straight", "right"]},
+    "SCHI": {"turns": ["left", "straight", "right"]},
+}
+# Layouts that need the widened observation clip (positions +-150 m, speeds +-30 m/s) instead of
+# the legacy +-100 m / +-20 m/s, which hid cars spawned 100-131 m out and every car above 20 m/s.
+WIDE_RANGE = {"SCI", "SCIS", "SCHI"}
+
 # Default eval reps per config for a deterministic policy on a jitter layout (eval_job.py).
 JITTER_EVAL_REPS = 10
 
@@ -88,6 +106,9 @@ LAYOUT_CARS = {
     "SC4R": (4, 2, 6),
     "SCR_J10": (3, 2, 5),
     "SCR_J20": (3, 2, 5),
+    "SCI": (3, 2, 5),
+    "SCIS": (3, 2, 5),
+    "SCHI": (3, 2, 5),
 }
 
 
@@ -103,7 +124,10 @@ def layout_env_vars(layout: str) -> dict:
     at import): {"MAPS_N_CTRL": "4", "MAPS_N_SLOTS": "6"} for SC4, etc."""
     scenario_set_for_layout(layout)
     n_ctrl, _, n_slots = LAYOUT_CARS[layout]
-    return {"MAPS_N_CTRL": str(n_ctrl), "MAPS_N_SLOTS": str(n_slots)}
+    out = {"MAPS_N_CTRL": str(n_ctrl), "MAPS_N_SLOTS": str(n_slots)}
+    if layout in WIDE_RANGE:
+        out.update({"MAPS_POS_RANGE": "150", "MAPS_VEL_RANGE": "30"})
+    return out
 
 
 def check_env_n_ctrl(layout: str, environ=None) -> None:

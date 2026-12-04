@@ -41,9 +41,12 @@ ENV_ID = "RELintersection-v0"
 # ── env ──────────────────────────────────────────────────────────────────────
 
 def check_layout_n_ctrl(layout: str) -> None:
-    """Raise if this process's MAPS_N_CTRL / MAPS_N_SLOTS do not match ``layout``."""
+    """Raise if this process's MAPS_N_CTRL / MAPS_N_SLOTS (or observation clip) do not match ``layout``."""
     from src.experiment.scenario_registry import layout_env_vars
     want = layout_env_vars(layout)
+    for k, dflt in (("MAPS_POS_RANGE", "100"), ("MAPS_VEL_RANGE", "20")):
+        if float(os.environ.get(k, dflt)) != float(want.get(k, dflt)):
+            raise RuntimeError(f"layout {layout!r} needs {k}={want.get(k, dflt)} (scenario_registry.layout_env_vars)")
     if int(want["MAPS_N_CTRL"]) != N_CTRL or int(want["MAPS_N_SLOTS"]) != N_SLOTS:
         raise RuntimeError(
             f"layout {layout!r} needs MAPS_N_CTRL={want['MAPS_N_CTRL']} MAPS_N_SLOTS={want['MAPS_N_SLOTS']}, "
@@ -60,12 +63,17 @@ def env_config_for_layout(layout: str, a: dict | None = None) -> dict:
               starvation_reward=a.get("starvation_reward", -5), high_speed_reward=a.get("high_speed_reward", 5))
     from src.experiment.scenario_registry import HIDDEN_BG
     n_ctrl, n_bg, scen_set = layout_cars(layout)
-    if layout in ("S", "SC", "SCH", "SCR", "SCR_J10", "SCR_J20"):
+    if layout in ("S", "SC", "SCH", "SCR", "SCR_J10", "SCR_J20", "SCI", "SCIS", "SCHI"):
         cfg = sc.make_env_config_exp5(**rk)
     else:
         cfg = sc.make_env_config_n(n_ctrl, n_bg, scen_set, **rk)
     if layout in HIDDEN_BG:
         cfg["hidden_bg"] = dict(HIDDEN_BG[layout])
+    from src.experiment.scenario_registry import BG_ROUTES
+    if layout in BG_ROUTES:   # hidden-intention layouts (E6 / SCI family), see scenario_registry
+        cfg["bg_routes"] = dict(BG_ROUTES[layout])
+    if a.get("intent"):       # --intent: announced turns in the Master slots' id field (E6)
+        cfg["intent_obs"] = True
     from src.experiment.scenario_registry import ARRIVAL_JITTER
     if layout in ARRIVAL_JITTER:   # stochastic-arrival layouts (SCR family), see scenario_registry
         cfg["arrival_jitter"] = dict(ARRIVAL_JITTER[layout])
@@ -205,6 +213,7 @@ def run_episode(env: BaselineEnv, act_fn, *, team_mode: str = "return_min", soft
         "scenario_index": int(getattr(inner, "last_scenario_index", -1)),
         "static_placed": int(getattr(inner, "last_static_placed", -1)),
         "hidden_h": getattr(inner, "last_hidden", None),
+        "bg_routes": getattr(inner, "last_routes", None),
         "n_background_observed": int(n_bg),
         "steps": int(steps),
         "truncated": traj["truncated"],
@@ -217,7 +226,7 @@ def run_episode(env: BaselineEnv, act_fn, *, team_mode: str = "return_min", soft
 
 # ── observations ─────────────────────────────────────────────────────────────
 
-POS_SCALE_M = 100.0   # features_range x, y = [-100, 100] m -> [-1, 1]: one normalised unit = 100 m
+POS_SCALE_M = float(os.environ.get("MAPS_POS_RANGE", "100"))   # features_range x, y = [-R, R] m -> [-1, 1]
 NBR_FEAT = STATE_DIM + 1   # relative [dx, dy, dvx, dvy] + present bit
 
 
