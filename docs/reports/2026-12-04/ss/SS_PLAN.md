@@ -111,3 +111,9 @@ Symmetric gate with the best of 4 configs per side (flat A/B + attention A/B), 3
 
 - **Decision:** none of the jittered many-car layouts passes. SC6W stays the only confirmed layout.
 - **Reading:** the planner information value on these layouts is large (FCFS − IDM = +0.6 to +0.8), but with 3600 episodes no learner, privileged or not, exceeds ~0.82. They are learning-limited. A follow-up with a larger budget could reopen them; it is not run now.
+
+### R3 (added 12-04 23:25, before any learner result on these layouts): SC8W and SC10W gate
+- **Why:** SC6W, the no-jitter wide layout, passed with a large margin, while every jittered layout fell short. R3 tests whether the no-jitter pattern generalises to more cars, to get a second confirmed scenario.
+- **New layouts:** `SC8W`, `SC10W` and `SC12W`. They use the SC8/10/12 pools with no arrival jitter and the wide clip (manifests via `make_hidden_manifests.py`).
+- **Rules on eval_val:** SC8W FCFS 1.000 / IDM 0.313; SC10W 0.938 / 0.125; SC12W 0.563 / 0.000. SC12W is not gated, since even the global planner fails 44%.
+- **Arms:** flat A/B and attention A on each side (3 configs per side, symmetric); 3 seeds; same G3/G4. A layout that passes goes to a 5-fresh-seed confirmation, as SC6W did.

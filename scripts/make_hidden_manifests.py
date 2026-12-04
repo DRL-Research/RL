@@ -35,7 +35,7 @@ JITTER_BASES = {"SCR": "SC", "SC4R": "SC4", "SCR_J10": "SC", "SCR_J20": "SC",
                 # many-car jittered layouts (scenario search 2026-12-04)
                 "SC8R": "SC8", "SC10R": "SC10", "SC12R": "SC12"}
 # wide-clip copies (scenario_registry.WIDE_BASES): same rows as the base, renamed
-WIDE = {b + "W": b for b in ["SC", "SCH", "SCR", "SC4", "SC4H", "SC4R", "SC6", "SC6R", "SC8R", "SC10R", "SC12R"]}
+WIDE = {b + "W": b for b in ["SC", "SCH", "SCR", "SC4", "SC4H", "SC4R", "SC6", "SC6R", "SC8R", "SC10R", "SC12R", "SC8", "SC10", "SC12"]}
 JITTER_REPS = 10
 
 

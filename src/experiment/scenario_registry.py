@@ -130,7 +130,7 @@ LAYOUT_CARS = {
 # The legacy +-100 m / +-20 m/s clip hid every car spawned beyond 100 m (95-100 % of episodes on
 # SC / SCH / SCR / SC4R / SC6 have one) and every speed above 20 m/s (cars cruise at up to 30), so
 # own-state and global-state inputs were both partly blind. Base layouts are unchanged.
-WIDE_BASES = ["SC", "SCH", "SCR", "SC4", "SC4H", "SC4R", "SC6", "SC6R"] + [f"SC{_n}R" for _n in MANY_CAR_N]
+WIDE_BASES = ["SC", "SCH", "SCR", "SC4", "SC4H", "SC4R", "SC6", "SC6R"] + [f"SC{_n}{_s}" for _n in MANY_CAR_N for _s in ("R", "")]
 BASE_OF = {}
 for _b in WIDE_BASES:
     _w = _b + "W"
