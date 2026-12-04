@@ -52,6 +52,7 @@ LAYOUTS = {
     "SC4R": ("4_cars_conflict", conflict_scenarios_4_cars),
     "SCR_J10": ("3_cars_conflict", conflict_scenarios_3_cars),
     "SCR_J20": ("3_cars_conflict", conflict_scenarios_3_cars),
+    "SC6R": ("6_cars_conflict", conflict_scenarios_6_cars),   # 6 controlled, 0 background, jittered
     # Hidden-intention variants (E6): same configs as SC (SCHI: as SCH), plus a per-episode turn
     # of every background car (BG_ROUTES; IntersectionEnv._reset via config["bg_routes"]).
     "SCI": ("3_cars_conflict", conflict_scenarios_3_cars),
@@ -78,6 +79,7 @@ ARRIVAL_JITTER = {
     "SC4R": {"lo": -40.0, "hi": 30.0},
     "SCR_J10": {"lo": -10.0, "hi": 10.0},
     "SCR_J20": {"lo": -20.0, "hi": 20.0},
+    "SC6R": {"lo": -40.0, "hi": 30.0},
 }
 # Hidden-intention layouts (E6): every placed background car follows a route whose turn is drawn
 # uniformly from "turns" per episode (background cars are route-following, constant speed, never
@@ -109,7 +111,31 @@ LAYOUT_CARS = {
     "SCI": (3, 2, 5),
     "SCIS": (3, 2, 5),
     "SCHI": (3, 2, 5),
+    "SC6R": (6, 0, 6),
 }
+
+# Wide-clip family (scenario search, 2026-12-04): "<base>W" = the base layout's configs, hidden
+# context, jitter and manifests, but with the observation clip widened to +-200 m / +-30 m/s.
+# The legacy +-100 m / +-20 m/s clip hid every car spawned beyond 100 m (95-100 % of episodes on
+# SC / SCH / SCR / SC4R / SC6 have one) and every speed above 20 m/s (cars cruise at up to 30), so
+# own-state and global-state inputs were both partly blind. Base layouts are unchanged.
+WIDE_BASES = ["SC", "SCH", "SCR", "SC4", "SC4H", "SC4R", "SC6", "SC6R"]
+BASE_OF = {}
+for _b in WIDE_BASES:
+    _w = _b + "W"
+    LAYOUTS[_w] = LAYOUTS[_b]
+    LAYOUT_CARS[_w] = LAYOUT_CARS[_b]
+    BASE_OF[_w] = _b
+    if _b in HIDDEN_BG:
+        HIDDEN_BG[_w] = dict(HIDDEN_BG[_b])
+    if _b in ARRIVAL_JITTER:
+        ARRIVAL_JITTER[_w] = dict(ARRIVAL_JITTER[_b])
+WIDE200 = {_b + "W" for _b in WIDE_BASES}
+
+
+def base_layout(layout: str) -> str:
+    """The layout whose env construction a derived layout reuses (SCRW -> SCR, else itself)."""
+    return BASE_OF.get(layout, layout)
 
 
 def layout_cars(layout: str):
@@ -127,6 +153,8 @@ def layout_env_vars(layout: str) -> dict:
     out = {"MAPS_N_CTRL": str(n_ctrl), "MAPS_N_SLOTS": str(n_slots)}
     if layout in WIDE_RANGE:
         out.update({"MAPS_POS_RANGE": "150", "MAPS_VEL_RANGE": "30"})
+    elif layout in WIDE200:
+        out.update({"MAPS_POS_RANGE": "200", "MAPS_VEL_RANGE": "30"})
     return out
 
 

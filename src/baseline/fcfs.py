@@ -56,7 +56,10 @@ import numpy as np
 
 from src.baseline.common import N_CTRL, N_SLOTS
 
-POS_SCALE, VEL_SCALE = 100.0, 20.0
+import os
+# Observation clip (features_range) of this process: legacy 100 m / 20 m/s, wide layouts 150-200 / 30.
+POS_SCALE = float(os.environ.get("MAPS_POS_RANGE", "100"))
+VEL_SCALE = float(os.environ.get("MAPS_VEL_RANGE", "20"))
 CAR_LEN = 5.0
 TAU = 0.6           # ControlledVehicle: KP_A = 1 / 0.6
 V_MIN, V_MAX, DV = 5.0, 30.0, 5.0

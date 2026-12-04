@@ -63,7 +63,8 @@ def env_config_for_layout(layout: str, a: dict | None = None) -> dict:
               starvation_reward=a.get("starvation_reward", -5), high_speed_reward=a.get("high_speed_reward", 5))
     from src.experiment.scenario_registry import HIDDEN_BG
     n_ctrl, n_bg, scen_set = layout_cars(layout)
-    if layout in ("S", "SC", "SCH", "SCR", "SCR_J10", "SCR_J20", "SCI", "SCIS", "SCHI"):
+    from src.experiment.scenario_registry import base_layout
+    if base_layout(layout) in ("S", "SC", "SCH", "SCR", "SCR_J10", "SCR_J20", "SCI", "SCIS", "SCHI"):
         cfg = sc.make_env_config_exp5(**rk)
     else:
         cfg = sc.make_env_config_n(n_ctrl, n_bg, scen_set, **rk)

@@ -1,0 +1,41 @@
+# Scenario search: plan and pre-registration (living document)
+
+Started 2026-12-04 ~15:20 on branch `scenario-search` (worktree `RL-ss`, from maps-q aaf1460 + the E6 branch merged for the observation-clip fix).
+
+## Goal
+- **Find scenarios where global information clearly matters to a learner.** The criterion is the gate below, measured before any MAPS run.
+- **On those scenarios, test whether MAPS-Q beats the original paper's baselines.** The baselines are IPPO, MAPPO, VDN, QMIX, central PPO and IDM, plus the strong references kept from the resubmission (VDN-full, VDN-priv, TarMAC, CommNet and the E5 FCFS rule).
+
+## How scenarios are chosen (disclosure, kept for the paper)
+- **The search is deliberate:** we are looking for settings where infrastructure information should matter, because the paper's claim is conditional on that.
+- **Every candidate and every round is listed here before it runs,** whether it passes or not, and the paper reports the full list.
+- **MAPS results never decide which scenarios are kept.** Only the gate does (privileged vs own-state learners), and the gate never involves MAPS.
+- **Confirmation follows selection.** Scenarios that pass are confirmed on fresh seeds before the MAPS comparison. The final comparison uses held-out configs (eval_id), all configs (eval_all) and new jittered or new-seed episodes.
+
+## Finding 0 (12-04 15:05): the legacy observation clip hid information on every layout
+- **What the check showed:**
+  - In 95–100% of episodes on SC, SCH, SCR, SC4R, SC4H and SC6, at least one car spawns beyond the ±100 m position clip; the largest spawn distance is 111–171 m.
+  - Every episode reaches speeds above the ±20 m/s velocity clip; cars cruise at up to 30 m/s.
+  - So own-state and global inputs were both partly saturated. Script: `scratchpad clipcheck.py`, reproduced in the R1 report.
+- **Fix:** a new layout family `<base>W` with the clip widened to ±200 m / ±30 m/s, with the same configs, manifests (renamed), hidden context and jitter. Base layouts are untouched, so old results stay reproducible.
+- **New layout `SC6R`/`SC6RW`:** 6 controlled cars, no background, every car's arrival jittered U[−40, +30] m. Own state therefore says nothing about the other five cars' timing.
+- **FCFS rule:** now reads the clip from the environment.
+
+## Round R1: gate screen (plan `R1.json`)
+- **Layouts:** SCW, SCHW, SCRW, SC4W, SC4HW, SC4RW, SC6W, SC6RW.
+- **Arms:** own-state VDN (`egof`) and privileged VDN (`egof`, `--sense-radius inf`, every car's state). Each runs in two configs:
+  - **A:** the P10 default: lr 1e-3, ε-decay 450, hidden 128, target 50.
+  - **B:** the E4 best privileged config: lr 3e-3, ε-decay 900, hidden 256, target 25.
+- **Budget:** both arms get the same 2 configs. 3 seeds (0–2), 3600 episodes, tune_train → eval_val.
+- **Gate per layout:** best-config privileged mean minus best-config own mean. "Best" is the max of the 2 configs, applied symmetrically.
+  - **G3:** gap ≥ 0.15 and the seed-bootstrap 95% CI lower bound > 0.
+  - **G4:** best own ≤ 0.80.
+- **Descriptive extras:**
+  - FCFS (global information) and IDM (own and leader only) rules on eval_val, giving the information value for a planner;
+  - sensing-radius curves later.
+- **Decision after R1:**
+  1. **Layouts that pass** are confirmed with 5 fresh seeds (10–14) at their best configs. A layout must pass again on fresh seeds.
+  2. **If none passes,** the next round targets the bottleneck R1 points to. Information-limited points to more cars, more jitter or less sensing; learning-limited points to a larger budget or a better learner. That round is written here before it runs.
+
+## Rounds log
+(append below: round, time, what ran, result, decision)

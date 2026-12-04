@@ -31,7 +31,9 @@ BASES = {"SCH": "SC", "SC4H": "SC4"}
 # stochastic-arrival layouts: eval manifests get JITTER_REPS reps per config
 JITTER_BASES = {"SCR": "SC", "SC4R": "SC4", "SCR_J10": "SC", "SCR_J20": "SC",
                 # hidden-intention layouts (E6): 10 route draws per config, like the jitter layouts
-                "SCI": "SC", "SCIS": "SC", "SCHI": "SC"}
+                "SCI": "SC", "SCIS": "SC", "SCHI": "SC", "SC6R": "SC6"}
+# wide-clip copies (scenario_registry.WIDE_BASES): same rows as the base, renamed
+WIDE = {b + "W": b for b in ["SC", "SCH", "SCR", "SC4", "SC4H", "SC4R", "SC6", "SC6R"]}
 JITTER_REPS = 10
 
 
@@ -90,7 +92,9 @@ def build(new: str, base: str, reps: int = 0):
 
 if __name__ == "__main__":
     for new in (sys.argv[1:] or [*BASES, *JITTER_BASES]):
-        if new in JITTER_BASES:
+        if new in WIDE:
+            build(new, WIDE[new])
+        elif new in JITTER_BASES:
             build(new, JITTER_BASES[new], reps=JITTER_REPS)
         else:
             build(new, BASES[new])
