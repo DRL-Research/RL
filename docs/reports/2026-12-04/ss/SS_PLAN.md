@@ -98,3 +98,16 @@ Started 2026-12-04 ~14:50 on branch `scenario-search` (worktree `RL-ss`, from ma
 ### R1conf result (12-04 23:05, 5/5 fresh seeds 10–14): **SC6W confirmed**
 - own_A 0.630, priv_A 0.930, gap **+0.300 [+0.220, +0.380]**; G3 and G4 pass.
 - SC6W is the first pre-gated, confirmed scenario where global information clearly matters to a learner. It is the primary layout for the MAPS comparison.
+
+### R1c and R2g results (12-04 23:15; R2 at 46/48 jobs, the last 2 are SC12RW priv_attn)
+Symmetric gate with the best of 4 configs per side (flat A/B + attention A/B), 3 seeds:
+
+| layout | best own | best priv | gap [95% CI] | pass |
+|---|---|---|---|---|
+| SC6RW | own_A | priv_A | +0.058 [+0.043, +0.082] | no |
+| SC8RW | own_B | priv_attn_A | +0.140 [+0.046, +0.233] | no (G3 0.15) |
+| SC10RW | own_B | priv_A | +0.096 [+0.006, +0.185] | no |
+| SC12RW | own_attn_A | priv_attn_B | +0.140 [−0.088, +0.317] | no |
+
+- **Decision:** none of the jittered many-car layouts passes. SC6W stays the only confirmed layout.
+- **Reading:** the planner information value on these layouts is large (FCFS − IDM = +0.6 to +0.8), but with 3600 episodes no learner, privileged or not, exceeds ~0.82. They are learning-limited. A follow-up with a larger budget could reopen them; it is not run now.
