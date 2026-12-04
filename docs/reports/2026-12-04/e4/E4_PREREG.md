@@ -86,3 +86,14 @@ Jobs not started by **2026-12-04 08:30** are skipped and listed in the report (`
 
 - No re-runs of stage T configs, no additional configs or seeds after the results are seen.
 - No use of eval_id / eval_all / LOTO in any selection.
+
+## 4. Addendum (2026-12-04 06:35, written before stage F runs and before stage T is read out)
+**What is added to stage F:** a third evaluation split, `eval_jit`. It is built as in E1-h: SCH eval_all cells × 3 h × 3 arrival-jitter draws (±5 m, `jitter_seed` = 70M + row), giving 648 episodes per seed.
+
+**The confirmatory family grows** from 3 contrasts to the same 3 contrasts on each of the three splits. Holm is applied within each split, as before.
+
+**Why it is added:** E1-hj (`docs/reports/2026-12-04/e1h/REPORT_E1HJ.md`) found that on jittered episodes the P10 MAPS advantage over z = 0 shrinks from +0.061 to +0.006. On those episodes, arms that don't receive other cars' state did not change. A final comparison that leaves this split out would overstate any eval_all gain.
+
+**Two constraints on the new split:**
+- **It is not used for selection.** Stage T still selects on eval_val only.
+- **It does not demote the existing splits.** eval_id and eval_all stay primary, and eval_jit is a third primary split.
