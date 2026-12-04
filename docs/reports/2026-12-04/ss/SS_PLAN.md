@@ -39,3 +39,9 @@ Started 2026-12-04 ~14:50 on branch `scenario-search` (worktree `RL-ss`, from ma
 
 ## Rounds log
 (append below: round, time, what ran, result, decision)
+
+### R1b (added 12-04 16:15, before any learner result on it): SC8RW gate
+- **What it is:** 8 controlled cars, no background, every arrival jittered U[−40, +30] m, wide clip. Pool built by `build_conflict_pool_n.py`: 16 bases × 4 rotations.
+- **Run:** same arms, configs, seeds and gate as R1 (plan `R1b.json`).
+- **Already known (rules on eval_val):** FCFS 0.981, IDM 0.350. A planner with global information gains about +0.63 over the own-and-leader rule. This is the largest information value of any layout so far.
+- **Partial R1 note** (3-car layouts, read before this was added): on SCW / SCHW, own-state VDN reaches 0.83–1.00 with the wide clip, and privileged information adds nothing (gap −0.09 / +0.01). This is why the larger layouts are being added.
