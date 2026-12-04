@@ -103,6 +103,8 @@ def parse_args(argv=None):
     p.add_argument("--mixer-z", action="store_true", help="maps_q + qmix mixer: hyper-net conditioned on z, not s.")
     p.add_argument("--z-period", type=int, default=1, help="maps_q: Master refreshes z every k steps (held).")
     p.add_argument("--z-ib", type=float, default=0.0, help="maps_q: beta * E[z^2] bottleneck penalty.")
+    p.add_argument("--master-aux", type=float, default=0.0,
+                   help="maps_q + --per-agent-z: weight of the self-supervised arrival-order loss on z_i.")
     p.add_argument("--z-override", choices=("none", "zero", "random"), default="none",
                    help="maps_q: zero -> z ≡ 0 (no channel), random -> z ~ U(-1,1) iid per step "
                         "(train and, via eval_job --proto-plan auto, eval).")

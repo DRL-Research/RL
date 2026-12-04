@@ -29,6 +29,7 @@ Variants (same learner, same hyper-parameters):
 
 from __future__ import annotations
 
+import os
 import random
 
 import numpy as np
@@ -222,6 +223,13 @@ class QMixLearner:
             raise ValueError("--mixer-z needs --mixer qmix")
         self.z_period = max(1, int(a.get("z_period") or 1)) if hm else 1   # C6
         self.z_ib = float(a.get("z_ib") or 0.0) if hm else 0.0             # C7
+        # Scenario search: --master-aux lambda. Self-supervised auxiliary loss on the per-agent plan
+        # z_i: a linear head must read car i's arrival order (rank of time-to-centre among the cars
+        # present) and the time gap to the car arriving just before it, both computed from the
+        # current global state (no expert, no future). Needs --per-agent-z.
+        self.master_aux = float(a.get("master_aux") or 0.0) if hm else 0.0
+        if self.master_aux > 0 and not self.per_agent_z:
+            raise ValueError("--master-aux needs --per-agent-z")
         # ── P0 (z-coordination plan) ──
         self.master_arch = str(a.get("master_arch") or "mlp") if hm else "mlp"      # M3
         self.z_discrete = int(a.get("z_discrete") or 0) if hm else 0                # M4
@@ -253,6 +261,7 @@ class QMixLearner:
             if self.z_control == "randproj":   # frozen random Master: z = a fixed random function of s
                 for p_ in self.master.parameters():
                     p_.requires_grad_(False)
+        self.aux_head = nn.Linear(self.z_dim, 2) if self.master_aux > 0 else None
         self._plan_step, self._plan_z = 0, None
         self._training = True
         self._sync()
@@ -261,6 +270,8 @@ class QMixLearner:
         if self.has_master:
             mlr = a.get("master_lr")
             m_params = [p_ for p_ in self.master.parameters() if p_.requires_grad]
+            if self.aux_head is not None:
+                m_params += list(self.aux_head.parameters())
             groups = [{"params": params}]
             if m_params:
                 groups.append({"params": m_params, "lr": float(mlr) if mlr is not None else lr})
@@ -436,6 +447,34 @@ class QMixLearner:
         self.opt.step()
         return float(loss.item())
 
+    def _aux_targets(self, sp):
+        """(B, N_CTRL, 2) targets and (B, N_CTRL) mask from global states sp (B, GLOBAL_DIM):
+        [arrival rank / (n_present - 1), clip(gap to the previous arrival, 0, 5 s) / 5], where
+        arrival time = distance to the centre / speed over every present car (controlled and
+        background); cars already past the centre (moving away) arrive at 0."""
+        from src.baseline.common import POS_SCALE_M
+        vel_scale = float(os.environ.get("MAPS_VEL_RANGE", "20"))
+        sl = sp.view(sp.shape[0], N_SLOTS, -1)[:, :, :4]
+        present = sl.abs().sum(-1) > 0
+        pos, vel = sl[:, :, :2] * POS_SCALE_M, sl[:, :, 2:4] * vel_scale
+        dist = pos.norm(dim=-1)
+        closing = -(pos * vel).sum(-1) / dist.clamp_min(1e-3)          # speed towards the centre
+        t = torch.where(closing > 0.5, dist / closing.clamp_min(0.5), torch.zeros_like(dist))
+        t = torch.where(present, t, torch.full_like(t, 1e6))
+        tc = t[:, :N_CTRL]
+        earlier = (t.unsqueeze(1) < tc.unsqueeze(2)) & present.unsqueeze(1)      # (B, N_CTRL, N_SLOTS)
+        n_pres = present.sum(-1, keepdim=True).clamp_min(2).float()
+        rank = earlier.sum(-1).float() / (n_pres - 1)
+        prev = torch.where(earlier, t.unsqueeze(1), torch.full_like(t.unsqueeze(1), -1e6)).max(-1).values
+        gap = torch.where(prev > -1e5, (tc - prev).clamp(0, 5.0), torch.full_like(tc, 5.0)) / 5.0
+        return torch.stack([rank, gap], -1), present[:, :N_CTRL]
+
+    def _aux_loss(self, z, sp):
+        tgt, mask = self._aux_targets(sp)
+        pred = self.aux_head(z.view(z.shape[0], N_CTRL, self.z_dim))
+        err = ((pred - tgt) ** 2).sum(-1) * mask.float()
+        return err.sum() / mask.float().sum().clamp_min(1.0)
+
     def _train_step_maps_q(self) -> float:
         o, s, a, m, r, no, ns, nm, d = self.replay.sample(self.batch)
         B = o.shape[0]
@@ -457,6 +496,8 @@ class QMixLearner:
             q_next = q_next_t.gather(-1, a_star).squeeze(-1) * nm.float()
             y = r + self.gamma * (1.0 - d) * self.mixer_t(q_next, z_t if self.mixer_z else ns)
         loss = F.mse_loss(q_tot, y)
+        if self.master_aux > 0 and z_clean.requires_grad:
+            loss = loss + self.master_aux * self._aux_loss(z_clean, sp)
         if self.z_ib > 0 and z_clean.requires_grad:
             loss = loss + self.z_ib * z_clean.pow(2).mean()
         self.opt.zero_grad()
