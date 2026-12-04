@@ -1,6 +1,6 @@
 # Scenario search: plan and pre-registration (living document)
 
-Started 2026-12-04 ~15:20 on branch `scenario-search` (worktree `RL-ss`, from maps-q aaf1460 + the E6 branch merged for the observation-clip fix).
+Started 2026-12-04 ~14:50 on branch `scenario-search` (worktree `RL-ss`, from maps-q aaf1460 + the E6 branch merged for the observation-clip fix).
 
 ## Goal
 - **Find scenarios where global information clearly matters to a learner.** The criterion is the gate below, measured before any MAPS run.
@@ -12,7 +12,7 @@ Started 2026-12-04 ~15:20 on branch `scenario-search` (worktree `RL-ss`, from ma
 - **MAPS results never decide which scenarios are kept.** Only the gate does (privileged vs own-state learners), and the gate never involves MAPS.
 - **Confirmation follows selection.** Scenarios that pass are confirmed on fresh seeds before the MAPS comparison. The final comparison uses held-out configs (eval_id), all configs (eval_all) and new jittered or new-seed episodes.
 
-## Finding 0 (12-04 15:05): the legacy observation clip hid information on every layout
+## Finding 0 (12-04 ~14:45): the legacy observation clip hid information on every layout
 - **What the check showed:**
   - In 95–100% of episodes on SC, SCH, SCR, SC4R, SC4H and SC6, at least one car spawns beyond the ±100 m position clip; the largest spawn distance is 111–171 m.
   - Every episode reaches speeds above the ±20 m/s velocity clip; cars cruise at up to 30 m/s.
