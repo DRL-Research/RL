@@ -45,3 +45,9 @@ Started 2026-12-04 ~14:50 on branch `scenario-search` (worktree `RL-ss`, from ma
 - **Run:** same arms, configs, seeds and gate as R1 (plan `R1b.json`).
 - **Already known (rules on eval_val):** FCFS 0.981, IDM 0.350. A planner with global information gains about +0.63 over the own-and-leader rule. This is the largest information value of any layout so far.
 - **Partial R1 note** (3-car layouts, read before this was added): on SCW / SCHW, own-state VDN reaches 0.83–1.00 with the wide clip, and privileged information adds nothing (gap −0.09 / +0.01). This is why the larger layouts are being added.
+
+### R1c (added 12-04 ~18:00, before any learner result on it): SC10RW and SC12RW gate
+- **What it is:** 10 and 12 controlled cars, no background, U[−40, +30] m arrival jitter, wide clip. Same pool builder (`build_conflict_pool_n.py`). Of 300 candidates, 225 (SC10) and 265 (SC12) fail both always-go and always-yield; 16 bases × 4 rotations each. `tests/test_many_car_layouts.py`: 19 passed.
+- **Run:** same arms, configs, seeds and gate as R1 (plan `R1c.json`).
+- **Rules on eval_val:** SC10RW FCFS 0.963 / IDM 0.163; SC12RW FCFS 0.838 / IDM 0.088.
+- **Interim R1 note (67/96 jobs, read before this was added):** no 3–4-car layout passes. The privileged VDN is often *below* the own-state VDN (SC4W −0.12, SC4RW −0.07), while the rules show large information value. That points to the flat-MLP privileged learner being learning-limited, not to the information being useless.

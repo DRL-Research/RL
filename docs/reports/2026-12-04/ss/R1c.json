@@ -1,0 +1,33 @@
+{
+  "round": "R1c",
+  "layouts": [
+    "SC10RW",
+    "SC12RW"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "episodes": 3600,
+  "train_split": "tune",
+  "eval": "val",
+  "arms": {
+    "own_A": "--method vdn --own-obs egof --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+    "own_B": "--method vdn --own-obs egof --lr 0.003 --eps-decay-episodes 900 --hidden 256,256 --target-update-episodes 25",
+    "priv_A": "--method vdn --own-obs egof --sense-radius inf --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+    "priv_B": "--method vdn --own-obs egof --sense-radius inf --lr 0.003 --eps-decay-episodes 900 --hidden 256,256 --target-update-episodes 25"
+  },
+  "gate": {
+    "own": [
+      "own_A",
+      "own_B"
+    ],
+    "priv": [
+      "priv_A",
+      "priv_B"
+    ],
+    "G3": 0.15,
+    "G4": 0.8
+  }
+}
