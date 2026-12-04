@@ -1,0 +1,30 @@
+{
+  "round": "R1conf",
+  "layouts": [
+    "SC6W"
+  ],
+  "seeds": [
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "episodes": 3600,
+  "train_split": "tune",
+  "eval": "val",
+  "arms": {
+    "own_A": "--method vdn --own-obs egof --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+    "priv_A": "--method vdn --own-obs egof --sense-radius inf --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50"
+  },
+  "gate": {
+    "own": [
+      "own_A"
+    ],
+    "priv": [
+      "priv_A"
+    ],
+    "G3": 0.15,
+    "G4": 0.8
+  }
+}

@@ -58,3 +58,18 @@ Started 2026-12-04 ~14:50 on branch `scenario-search` (worktree `RL-ss`, from ma
 - **Run (plan `R2.json`):** layouts SC6RW, SC8RW, SC10RW, SC12RW; arms own_attn_A/B and priv_attn_A/B with the R1 configs A/B; seeds 0–2; 3600 episodes; tune → val.
 - **Gate (analysis `R2g.json`, symmetric):** best of {own_A, own_B, own_attn_A, own_attn_B} vs best of {priv_A, priv_B, priv_attn_A, priv_attn_B}, using the R1/R1b/R1c VDN arms of the same layout. Same G3/G4. Each side gets 4 configs.
 - **MAPS is not run before this gate is read.**
+
+### R1 result (12-04 18:19, all 96 jobs, eval_val, 3 seeds)
+| layout | best own | best priv | gap [95% CI] | G3 | G4 | pass |
+|---|---:|---:|---|---|---|---|
+| SCW | 1.000 (B) | 0.907 (B) | −0.093 [−0.167, +0.000] | no | no | no |
+| SCHW | 0.833 (A) | 0.846 (B) | +0.012 [−0.025, +0.056] | no | no | no |
+| SCRW | 0.793 (B) | 0.811 (B) | +0.019 [−0.011, +0.041] | no | yes | no |
+| SC4W | 0.917 (A) | 0.800 (A) | −0.117 [−0.183, −0.017] | no | no | no |
+| SC4HW | 0.728 (A) | 0.828 (A) | +0.100 [+0.078, +0.128] | no | yes | no |
+| SC4RW | 0.780 (A) | 0.705 (A) | −0.075 [−0.115, −0.035] | no | yes | no |
+| **SC6W** | 0.683 (A) | 0.850 (A) | **+0.167 [+0.083, +0.250]** | yes | yes | **yes** |
+| SC6RW | 0.767 (A) | 0.825 (A) | +0.058 [+0.043, +0.082] | no | yes | no |
+
+- **Decision (per rule 1):** SC6W goes to confirmation. Plan `R1conf.json`: own_A vs priv_A, fresh seeds 10–14, same gate.
+- **Reading:** with 3 cars, own state is enough. The information gap opens at 6 cars. Config A beats B for the privileged learner everywhere except SCRW.
