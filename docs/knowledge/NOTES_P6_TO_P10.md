@@ -896,3 +896,19 @@ Sources: `docs/reports/2026-12-02/p10/REPORT_P10.md` (auto-report + manual read-
 - **Latency costs about 0.02 SR per step.** Latency 4 is worse than no z on eval_id (descriptive).
 - **Noise:** noise on the Master's input is harmless. Under Worker noise the M2 − C_zero_z gap widens to +0.07–0.10.
 - **Implementation:** maps_q z perturbations needed in-process patches, because eval_job exits on those flags for maps_q.
+
+**E1-hj: all P10 arms on the jittered set** (note a84df72, code cb7210f, report 44a3880)
+- **M2 dropped:** −0.035 (0.802 → 0.767).
+- **Arms without other cars' state are flat or up:** vdn +0.003, tarmac +0.007, C_zero_z +0.019, C_randproj +0.009, C_shuffled +0.026.
+- **Privileged arms dropped too:** vdn_priv −0.024, vdn_full −0.012.
+- **Contrasts on the jittered set:**
+
+  | contrast | jittered | P10 eval_all |
+  |---|---:|---:|
+  | M2 − z = 0 | +0.006 | +0.061 |
+  | M2 − vdn | −0.002 | +0.036 |
+  | M2 − vdn_priv | −0.034 | −0.022 |
+
+- **Reading:** the eval_all gain looks like exploitation of exact training geometries. This fits the eval_id null.
+- **Action:** E4 prereg addendum, made before stage F, adds eval_jit as a third primary split.
+- **Run note:** the sub-agent handed back before its jobs ended, so the parent session ran `analyse` and wrote the report.
