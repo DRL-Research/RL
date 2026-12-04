@@ -172,7 +172,13 @@ Full list of 24 in `NOTES_CONVERSATIONS.md` §5. The ones that changed conclusio
   - **New layouts:** SC6R, and SC8/10/12 (+R/RW). The rules show information value grows with car count: FCFS vs IDM is 0.98 vs 0.35 (SC8RW), 0.96 vs 0.16 (SC10RW) and 0.84 vs 0.09 (SC12RW).
   - **R1 gate (privileged vs own-state VDN, 3 seeds):** only **SC6W** passes: +0.167 [+0.083, +0.250], own 0.683. The 3–4-car layouts are null, so with the clip fixed own state is enough there.
   - **New code:** `--worker-arch attn` (permutation-invariant per-car Q-net) and `--master-aux` (arrival-order auxiliary loss on per-agent z).
-  - **Running:** R1conf (SC6W, fresh seeds 10–14), R1b/R1c (8/10/12-car gates), R2 (attention-learner gate) and M1 (MAPS vs VDN/QMIX/MAPPO/IPPO/central PPO tuning screen on SC6W, 4 configs per method).
+  - **SC6W confirmed on fresh seeds** for VDN: +0.300 [+0.220, +0.380].
+  - **But own-state QMIX (lr 5e-4) reaches 0.933 there,** equal to privileged VDN. With no jitter, the schedule can be memorised from own state, so the information is needed only in training.
+  - **MAPS on SC6W:** best 0.867 (VDN mixer, lr 1e-3, z 8). That is +0.10 over VDN and well above MAPPO/IPPO/central PPO (≤0.53), but below tuned QMIX. **Lesson:** gates must include QMIX on the own side.
+  - **No other gate passes:**
+    - jittered 6–12 cars (flat and attention learners): gaps +0.06 to +0.14;
+    - SC8W / SC10W: wide CIs.
+  - **Running:** R4, the jittered SC8RW/SC6RW layouts with 12 000 episodes and QMIX in the gate, with MAPS arms alongside but not part of the gate.
 - **Decision tree after P10** (kept for the record; the paper wording is pre-registered):
   - **H1 + H2 confirmed (what happened, on eval_all):** C1 + partial C2 hold on SCH (post hoc scenario). Next: mechanism (E1, C2), then a pre-gated scenario (E6).
   - **H2 only (what happened on eval_id):** "z is used, but training with it does not beat training without it."
