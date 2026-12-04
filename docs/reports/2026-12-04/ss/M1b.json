@@ -1,0 +1,28 @@
+{
+  "round": "M1b",
+  "layouts": [
+    "SC6W"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "episodes": 3600,
+  "train_split": "tune",
+  "eval": "val",
+  "arms": {
+    "mA_bcast8": "--method maps_q --own-obs egof --master-canon --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --embedding-size 8",
+    "mA_pa8": "--method maps_q --own-obs egof --master-canon --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --master-arch attn --per-agent-z --embedding-size 8",
+    "mA_pa8_aux": "--method maps_q --own-obs egof --master-canon --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --master-arch attn --per-agent-z --embedding-size 8 --master-aux 0.1",
+    "mA_pa16_ml3e4": "--method maps_q --own-obs egof --master-canon --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --master-arch attn --per-agent-z --embedding-size 16 --master-lr 0.0003",
+    "vdn_E": "--method vdn --own-obs egof --lr 0.001 --eps-decay-episodes 900 --hidden 256,256 --target-update-episodes 50",
+    "vdn_F": "--method vdn --own-obs egof --lr 0.0003 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+    "qmix_E": "--method qmix --own-obs egof --lr 0.001 --eps-decay-episodes 450 --hidden 256,256 --target-update-episodes 50",
+    "qmix_F": "--method qmix --own-obs egof --lr 0.001 --eps-decay-episodes 900 --hidden 128,128 --target-update-episodes 25",
+    "mappo_E": "--method mappo --own-obs egof --lr 0.0003 --ent-coef 0.01",
+    "mappo_F": "--method mappo --own-obs egof --lr 0.0001 --ent-coef 0.01",
+    "ippo_E": "--method ippo --own-obs egof --lr 0.0003 --ent-coef 0.01",
+    "ippo_F": "--method ippo --own-obs egof --lr 0.0001 --ent-coef 0.01"
+  }
+}

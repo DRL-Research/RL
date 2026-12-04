@@ -83,3 +83,14 @@ Started 2026-12-04 ~14:50 on branch `scenario-search` (worktree `RL-ss`, from ma
   - **MAPPO and IPPO:** 4 (lr, entropy) configs each.
   - **Central PPO:** 2 configs. It is a global-state reference, not an own-state baseline.
 - **Selection:** each method is represented by its best config on eval_val. The confirmatory comparison (pre-registered after M1) uses that one config per method on fresh seeds (≥5), with eval_id, eval_all and jittered episodes.
+
+### Interim reads (12-04 22:55)
+- **R1b (SC8RW, flat VDN gate, 3 seeds): fails.** +0.085 [−0.010, +0.181]; own 0.675, priv 0.760.
+- **R1conf (SC6W, fresh seeds, 4/5 done):** +0.312 [+0.213, +0.400]; own 0.625, priv 0.938. Passing.
+- **R2 (attention gate, 3 seeds, the 4 non-attention arms still to merge in R2g):** SC8RW passes on the attention arms alone (+0.265 [+0.012, +0.573]). SC6RW, SC10RW and SC12RW are positive but wide (+0.14 to +0.20, CIs include 0). Attention config A >> B.
+- **M1 (SC6W, 40/66 jobs):** MAPS best 0.750 (attention per-agent z); QMIX up to 0.78–0.90 (1–2 seeds); privileged VDN 0.85–0.94. The M1 MAPS config has a Master lr of 3e-5, so the Master barely trains.
+
+### M1b (added 12-04 22:55, before M1 finished): extra configs (plan `M1b.json`)
+- **MAPS:** 4 configs at config A (lr 1e-3; the Master lr equals the lr unless stated; z of 8 or 16).
+- **VDN, QMIX, MAPPO and IPPO:** 2 more configs each.
+- **Tuning budget after M1 + M1b:** MAPS 8 configs; VDN, QMIX, MAPPO and IPPO 6 each; central PPO 2. This asymmetry is disclosed. The final comparison uses one config per method chosen on eval_val.
