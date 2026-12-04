@@ -49,7 +49,7 @@ Each experiment is run, then written up in the knowledge folder.
 | **done (12-03)** | E1 | mechanism: counterfactual z, probes, failure taxonomy. Only shuffled-z confirmed; no order mechanism; C_randproj z ≈ constant (weakens P10 H3 as a control) | R-18, R-1 | eval-only, 15 min on 8 cores | P10 checkpoints |
 | done (screen) | E2 + E3 | direct-command and COPA-style arms (built from existing flags; E23 screen 12-02) | R-2, R-5 | ~1 day code + 1 night | E0 fix |
 | **done: stop rule (no stage S)** | E6 | intention in the Master input + hidden-intention scenario (F2). Built 12-02 (RL-e6 `e6-intention`): layouts SCI/SCIS (background turns random per episode, announced only to `--intent` arms), clip fixed for these layouts. RL gate (G3/G4 + new G5 "intention itself is usable") running next to P10; stage S after P10 if a layout passes | R-13, plus a pre-gated scenario where global information matters | built in ½ day; gate overnight | – |
-| then | E4 | equal-budget tuning per method on the final scenario(s), then main comparison (≥ 10 seeds, eval_id + LOTO) incl. CommNet, TarMAC, VDN-full, central PPO, IDM, AIM (E5) | R-3/4/6/7/8/10/14 | ~3 nights | E0, E2/E3, scenario choice |
+| **stage T done 12-04; stage F next** | E4 | equal-budget tuning per method on the final scenario(s), then main comparison (≥ 10 seeds, eval_id + LOTO) incl. CommNet, TarMAC, VDN-full, central PPO, IDM, AIM (E5) | R-3/4/6/7/8/10/14 | ~3 nights | E0, E2/E3, scenario choice |
 | then | E7, E8 | clean transfer; robustness sweep | R-15/16/17 | 1 night + eval | E4 checkpoints |
 | parallel | E9 | port double intersection and roundabout | R-19, paper scope | multi-day engineering | – |
 

@@ -912,3 +912,21 @@ Sources: `docs/reports/2026-12-02/p10/REPORT_P10.md` (auto-report + manual read-
 - **Reading:** the eval_all gain looks like exploitation of exact training geometries. This fits the eval_id null.
 - **Action:** E4 prereg addendum, made before stage F, adds eval_jit as a third primary split.
 - **Run note:** the sub-agent handed back before its jobs ended, so the parent session ran `analyse` and wrote the report.
+
+**E4 stage T: equal-budget tuning** (prereg 51f6d50 + addendum 4b29976; report committed 12-04 08:10)
+- **Run:** 128 / 128 jobs, 02:26–08:05, no skips.
+- **Selected configs (best mean val SR over 2 seeds):**
+
+  | method | val SR | selected config |
+  |---|---:|---|
+  | CommNet | 0.870 | cfg 1 |
+  | M2_plain | 0.852 | cfg 5: lr 3e-3, master-lr 3e-5, z-noise 0, hidden 64, target 100 |
+  | vdn_priv | 0.843 | cfg 2 |
+  | TarMAC | 0.833 | cfg 3 |
+  | vdn_full | 0.806 | cfg 2 |
+  | E3 | 0.806 | cfg 2 |
+  | C_zero_z | 0.778 | cfg 6 |
+  | VDN | 0.759 | default |
+
+- **Caution:** each estimate is 108 episodes, with seed spread up to ±0.1, so the max over 8 is inflated for every method. These are selection data only, not results.
+- **MAPS and its z = 0 control picked different learning rates** (3e-3 vs 3e-4). Stage F compares tuned against tuned, as pre-registered.
