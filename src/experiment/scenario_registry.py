@@ -30,6 +30,7 @@ from typing import List
 
 from src.experiment.scenarios import (
     base_complete_scenarios_3_cars, conflict_scenarios_3_cars, conflict_scenarios_4_cars, conflict_scenarios_6_cars,
+    conflict_scenarios_8_cars, conflict_scenarios_10_cars, conflict_scenarios_12_cars,
 )
 
 ROTATIONS = 4
@@ -59,6 +60,14 @@ LAYOUTS = {
     "SCIS": ("3_cars_conflict", conflict_scenarios_3_cars),
     "SCHI": ("3_cars_conflict", conflict_scenarios_3_cars),
 }
+# Many-car layouts (scenario search, 2026-12-04): N controlled cars, 0 background, conflict pools
+# from scripts/build_conflict_pool_n.py (scenario_set "<N>_cars_conflict"). "SC<N>" = the
+# deterministic pool (manifest source), "SC<N>R" = every car's arrival jittered U[-40, +30] m like
+# SC6R, "SC<N>RW" = SC<N>R with the +-200 m / +-30 m/s clip (the layout meant for experiments).
+MANY_CAR_N = (8, 10, 12)
+for _n, _pool in zip(MANY_CAR_N, (conflict_scenarios_8_cars, conflict_scenarios_10_cars, conflict_scenarios_12_cars)):
+    LAYOUTS[f"SC{_n}"] = (f"{_n}_cars_conflict", _pool)
+    LAYOUTS[f"SC{_n}R"] = (f"{_n}_cars_conflict", _pool)
 
 # layout -> env config["hidden_bg"] (absent = no hidden context)
 # Values chosen by the pre-run oracle (docs/reports/2026-12-01/HIDDEN_ORACLE.md): background cars
@@ -80,6 +89,7 @@ ARRIVAL_JITTER = {
     "SCR_J10": {"lo": -10.0, "hi": 10.0},
     "SCR_J20": {"lo": -20.0, "hi": 20.0},
     "SC6R": {"lo": -40.0, "hi": 30.0},
+    **{f"SC{_n}R": {"lo": -40.0, "hi": 30.0} for _n in MANY_CAR_N},
 }
 # Hidden-intention layouts (E6): every placed background car follows a route whose turn is drawn
 # uniformly from "turns" per episode (background cars are route-following, constant speed, never
@@ -112,6 +122,7 @@ LAYOUT_CARS = {
     "SCIS": (3, 2, 5),
     "SCHI": (3, 2, 5),
     "SC6R": (6, 0, 6),
+    **{f"SC{_n}{_s}": (_n, 0, _n) for _n in MANY_CAR_N for _s in ("", "R")},
 }
 
 # Wide-clip family (scenario search, 2026-12-04): "<base>W" = the base layout's configs, hidden
@@ -119,7 +130,7 @@ LAYOUT_CARS = {
 # The legacy +-100 m / +-20 m/s clip hid every car spawned beyond 100 m (95-100 % of episodes on
 # SC / SCH / SCR / SC4R / SC6 have one) and every speed above 20 m/s (cars cruise at up to 30), so
 # own-state and global-state inputs were both partly blind. Base layouts are unchanged.
-WIDE_BASES = ["SC", "SCH", "SCR", "SC4", "SC4H", "SC4R", "SC6", "SC6R"]
+WIDE_BASES = ["SC", "SCH", "SCR", "SC4", "SC4H", "SC4R", "SC6", "SC6R"] + [f"SC{_n}R" for _n in MANY_CAR_N]
 BASE_OF = {}
 for _b in WIDE_BASES:
     _w = _b + "W"

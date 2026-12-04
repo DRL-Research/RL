@@ -71,7 +71,21 @@ PLAN_SEED = 7
 SPECS = {
     "SC4": (4, 2, "4_cars_conflict", "conflict_scenarios_4_cars"),
     "SC6": (6, 0, "6_cars_conflict", "conflict_scenarios_6_cars"),
+    # many-car pools (scenario search 2026-12-04; registered as SC<N> / SC<N>R / SC<N>RW)
+    "SC8": (8, 0, "8_cars_conflict", "conflict_scenarios_8_cars"),
+    "SC10": (10, 0, "10_cars_conflict", "conflict_scenarios_10_cars"),
+    "SC12": (12, 0, "12_cars_conflict", "conflict_scenarios_12_cars"),
 }
+# Controlled-car offset grid per layout (default CTRL_OFFSETS = [-40, 0] on a 5 m grid). With the
+# 15 m same-lane gap [-40, 0] holds at most 3 cars per approach (12 on the junction), so the
+# many-car pools spread over a longer stretch: at most 4 per approach for SC10 / SC12.
+CTRL_OFFSETS_BY_LAYOUT = {
+    "SC10": list(range(-50, 1, 5)),
+    "SC12": list(range(-55, 1, 5)),
+}
+# Above this many plans the full grid is not enumerated (6^8 = 1.7 M); a seeded random sample of
+# distinct non-zero plans is drawn instead (N <= 6 keep the original enumerate-and-sample path).
+_ENUM_MAX = 50_000
 
 _ENV = None
 _LAYOUT = None
@@ -101,8 +115,15 @@ def spec():
 
 
 def plan_subset(n_ctrl: int, n_plans: int, seed: int = PLAN_SEED):
-    allp = [p for p in itertools.product(K_GRID, repeat=n_ctrl) if any(p)]
     rng = random.Random(seed * 1000 + n_ctrl)
+    if len(K_GRID) ** n_ctrl > _ENUM_MAX:
+        out = set()
+        while len(out) < n_plans:
+            p = tuple(rng.choice(K_GRID) for _ in range(n_ctrl))
+            if any(p):
+                out.add(p)
+        return sorted(out)
+    allp = [p for p in itertools.product(K_GRID, repeat=n_ctrl) if any(p)]
     if n_plans >= len(allp):
         return allp
     return sorted(rng.sample(allp, n_plans))
@@ -182,8 +203,9 @@ def _entry(arm, turn, off):
 
 
 def sample_candidate(rng, n_ctrl, n_bg):
+    offs = CTRL_OFFSETS_BY_LAYOUT.get(_LAYOUT, CTRL_OFFSETS)
     while True:
-        agents = [_entry(rng.randrange(4), rng.choice("LSR"), rng.choice(CTRL_OFFSETS)) for _ in range(n_ctrl)]
+        agents = [_entry(rng.randrange(4), rng.choice("LSR"), rng.choice(offs)) for _ in range(n_ctrl)]
         statics = [_entry(rng.randrange(4), "S", rng.choice(BG_OFFSETS)) for _ in range(n_bg)]
         if all(not (a[0] == b[0] and abs(a[2] - b[2]) < MIN_SAME_LANE_GAP)
                for a, b in itertools.combinations(agents + statics, 2)):

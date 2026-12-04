@@ -18,6 +18,9 @@ from src.experiment.scenarios import (
     conflict_scenarios_3_cars,
     conflict_scenarios_4_cars,
     conflict_scenarios_6_cars,
+    conflict_scenarios_8_cars,
+    conflict_scenarios_10_cars,
+    conflict_scenarios_12_cars,
     conflict_base_scenarios,
     EXCLUDED_SCENARIO_INDICES,
     HELD_OUT_SCENARIO_INDICES,
@@ -30,7 +33,11 @@ from src import project_globals
 
 # Scenario sets of the resubmission protocol (scenario_registry layouts): every config
 # is usable, no 6-car EXCLUDED / HELD_OUT index sets and no conflict pool.
-_PROTOCOL_SCENARIO_SETS = ("3_cars", "3_cars_conflict", "4_cars_conflict", "6_cars_conflict")
+_PROTOCOL_SCENARIO_SETS = ("3_cars", "3_cars_conflict", "4_cars_conflict", "6_cars_conflict",
+                           "8_cars_conflict", "10_cars_conflict", "12_cars_conflict")
+# Many-car conflict pools (layouts SC8 / SC10 / SC12 families, scenario_registry).
+_MANY_CAR_POOLS = {"8_cars_conflict": conflict_scenarios_8_cars, "10_cars_conflict": conflict_scenarios_10_cars,
+                   "12_cars_conflict": conflict_scenarios_12_cars}
 
 
 def rotate_lane_id(lane_id, rotation):
@@ -242,6 +249,9 @@ class IntersectionEnv(AbstractEnv):
         elif scenario_set == "6_cars_conflict":
             # Layout "SC6": 6 controlled, no background (scripts/build_conflict_pool_n.py).
             base_complete_scenarios = conflict_scenarios_6_cars
+        elif scenario_set in _MANY_CAR_POOLS:
+            # Layouts "SC8" / "SC10" / "SC12": N controlled, no background (build_conflict_pool_n.py).
+            base_complete_scenarios = _MANY_CAR_POOLS[scenario_set]
         else:
             base_complete_scenarios = base_complete_scenarios_6_cars
 

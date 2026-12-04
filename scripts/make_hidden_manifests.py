@@ -31,9 +31,11 @@ BASES = {"SCH": "SC", "SC4H": "SC4"}
 # stochastic-arrival layouts: eval manifests get JITTER_REPS reps per config
 JITTER_BASES = {"SCR": "SC", "SC4R": "SC4", "SCR_J10": "SC", "SCR_J20": "SC",
                 # hidden-intention layouts (E6): 10 route draws per config, like the jitter layouts
-                "SCI": "SC", "SCIS": "SC", "SCHI": "SC", "SC6R": "SC6"}
+                "SCI": "SC", "SCIS": "SC", "SCHI": "SC", "SC6R": "SC6",
+                # many-car jittered layouts (scenario search 2026-12-04)
+                "SC8R": "SC8", "SC10R": "SC10", "SC12R": "SC12"}
 # wide-clip copies (scenario_registry.WIDE_BASES): same rows as the base, renamed
-WIDE = {b + "W": b for b in ["SC", "SCH", "SCR", "SC4", "SC4H", "SC4R", "SC6", "SC6R"]}
+WIDE = {b + "W": b for b in ["SC", "SCH", "SCR", "SC4", "SC4H", "SC4R", "SC6", "SC6R", "SC8R", "SC10R", "SC12R"]}
 JITTER_REPS = 10
 
 
