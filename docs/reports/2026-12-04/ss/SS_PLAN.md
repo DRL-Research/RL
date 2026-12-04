@@ -73,3 +73,13 @@ Started 2026-12-04 ~14:50 on branch `scenario-search` (worktree `RL-ss`, from ma
 
 - **Decision (per rule 1):** SC6W goes to confirmation. Plan `R1conf.json`: own_A vs priv_A, fresh seeds 10–14, same gate.
 - **Reading:** with 3 cars, own state is enough. The information gap opens at 6 cars. Config A beats B for the privileged learner everywhere except SCRW.
+
+### M1 (added 12-04 ~18:30): MAPS-vs-baselines tuning screen on SC6W (plan `M1.json`)
+- **Status:** tuning screen, not a confirmatory test. It runs in parallel with R1conf. If R1conf fails, SC6W is dropped whatever M1 shows.
+- **Arms:** 3 seeds (0–2), 3600 episodes, tune → val. Every learner uses own-state `egof` except central PPO.
+  - **MAPS:** 4 variants: broadcast z (the E4 M2_plain config); attention Master + per-agent z; the same + `--master-aux 0.1`; the same + attention Workers.
+  - **VDN:** configs A/B (reused from R1 own_A/B, same seeds and flags) + attention-worker A/B.
+  - **QMIX:** configs A, B, C (P6-tuned lr 1e-4), D.
+  - **MAPPO and IPPO:** 4 (lr, entropy) configs each.
+  - **Central PPO:** 2 configs. It is a global-state reference, not an own-state baseline.
+- **Selection:** each method is represented by its best config on eval_val. The confirmatory comparison (pre-registered after M1) uses that one config per method on fresh seeds (≥5), with eval_id, eval_all and jittered episodes.

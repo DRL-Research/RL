@@ -1,0 +1,74 @@
+{
+  "round": "M1",
+  "layouts": [
+    "SC6W"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "episodes": 3600,
+  "train_split": "tune",
+  "eval": "val",
+  "arms": {
+    "maps_bcast": "--method maps_q --own-obs egof --master-canon --lr 0.003 --master-lr 3e-5 --hidden 64,64 --target-update-episodes 100",
+    "maps_attnpa": "--method maps_q --own-obs egof --master-canon --lr 0.003 --master-lr 3e-5 --hidden 64,64 --target-update-episodes 100 --master-arch attn --per-agent-z",
+    "maps_attnaux": "--method maps_q --own-obs egof --master-canon --lr 0.003 --master-lr 3e-5 --hidden 64,64 --target-update-episodes 100 --master-arch attn --per-agent-z --master-aux 0.1",
+    "maps_attnw": "--method maps_q --own-obs egof --master-canon --lr 0.003 --master-lr 3e-5 --hidden 64,64 --target-update-episodes 100 --master-arch attn --per-agent-z --worker-arch attn",
+    "vdn_A": "--method vdn --own-obs egof --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+    "vdn_B": "--method vdn --own-obs egof --lr 0.003 --eps-decay-episodes 900 --hidden 256,256 --target-update-episodes 25",
+    "vdn_attnA": "--method vdn --own-obs egof --worker-arch attn --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+    "vdn_attnB": "--method vdn --own-obs egof --worker-arch attn --lr 0.003 --eps-decay-episodes 900 --hidden 256,256 --target-update-episodes 25",
+    "qmix_A": "--method qmix --own-obs egof --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+    "qmix_B": "--method qmix --own-obs egof --lr 0.003 --eps-decay-episodes 900 --hidden 256,256 --target-update-episodes 25",
+    "qmix_C": "--method qmix --own-obs egof --lr 0.0001 --eps-decay-episodes 900",
+    "qmix_D": "--method qmix --own-obs egof --lr 0.0003 --eps-decay-episodes 900 --hidden 256,256",
+    "mappo_A": "--method mappo --own-obs egof --lr 0.001 --ent-coef 0.01",
+    "mappo_B": "--method mappo --own-obs egof --lr 0.0003 --ent-coef 0.05",
+    "mappo_C": "--method mappo --own-obs egof --lr 0.003 --ent-coef 0.01",
+    "mappo_D": "--method mappo --own-obs egof --lr 0.001 --ent-coef 0.05",
+    "ippo_A": "--method ippo --own-obs egof --lr 0.001 --ent-coef 0.01",
+    "ippo_B": "--method ippo --own-obs egof --lr 0.0003 --ent-coef 0.05",
+    "ippo_C": "--method ippo --own-obs egof --lr 0.003 --ent-coef 0.01",
+    "ippo_D": "--method ippo --own-obs egof --lr 0.001 --ent-coef 0.05",
+    "cppo_A": "--method central_ppo --lr 0.003 --ent-coef 0.01",
+    "cppo_B": "--method central_ppo --lr 0.001 --ent-coef 0.01"
+  },
+  "groups": {
+    "MAPS": [
+      "maps_bcast",
+      "maps_attnpa",
+      "maps_attnaux",
+      "maps_attnw"
+    ],
+    "VDN": [
+      "vdn_A",
+      "vdn_B",
+      "vdn_attnA",
+      "vdn_attnB"
+    ],
+    "QMIX": [
+      "qmix_A",
+      "qmix_B",
+      "qmix_C",
+      "qmix_D"
+    ],
+    "MAPPO": [
+      "mappo_A",
+      "mappo_B",
+      "mappo_C",
+      "mappo_D"
+    ],
+    "IPPO": [
+      "ippo_A",
+      "ippo_B",
+      "ippo_C",
+      "ippo_D"
+    ],
+    "central_PPO (global ref)": [
+      "cppo_A",
+      "cppo_B"
+    ]
+  }
+}
