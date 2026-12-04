@@ -97,3 +97,29 @@ A test is confirmed only if Δ is in the predicted direction (> 0) and Holm-adju
 
 ## 5. Deviations
 Any change is recorded below, with a timestamp, before the affected analysis runs on the full set. The smoke test uses seed 100 of each arm only, to check that the code runs; its numbers are not read as results.
+
+### 2026-12-04 02:40 (after the seed-100 smoke of all 3 arms, before the full run)
+Code: `scripts/analysis/e1h_mechanism.py` (reuses `scripts/analysis/e1_mechanism.py`: learner loading, z / Q recomputation, slot scaling, `is_waiting`, `lane_direction`, probe, bootstrap, Holm). Test: `tests/test_e1h_mechanism.py`.
+
+1. **Header time.** The header's "~02:35" is wrong. The prereg was written about 02:20–02:26, and the commit 7f319a8 (02:26:41) is authoritative. No E1-h code existed then.
+2. **The background cars' junction path is the straight lane.** The prereg described every car's path as "its route lane `ir{a} → il{b}`".
+   - Background cars are plain highway-env `Vehicle`s, and their stored route has no junction lane (e.g. `[('o3','ir3',0), ('o0','ir0',0)]`).
+   - A trajectory trace (scenario 0, h = +30) shows they keep their heading and speed and drive straight through the junction.
+   - Their path for the "crossing" test is therefore the straight lane `ir{a} → il{(a+2) % 4}` of their approach. Controlled cars keep their route's junction lane.
+   - This fixes the geometry the prediction is about. Before the fix (route-based) no car was ever "crossing", which is how the problem showed up on a 9-episode code check. No statistic was read.
+3. **H2h counterfactual details.** All eligible background cars are moved together by the nominal (h′ − h).
+   - The spawn-gap shortening the env applies at reset is not re-applied, and the episode's own jitter is kept.
+   - Background slots are rebuilt from the vehicles and re-sorted by distance to the origin.
+   - Records are (episode, t ∈ {0, 1, 2}, h′, waiting controlled car j). "Crossing" means crossing at least one moved background car.
+   - S2's "non-crossing agreement" uses the same sign(h′ − h) rule, descriptively.
+4. **Smoke results (seed 100, M2_plain / C_zero_z / C_randproj, full 648-episode set).**
+   - Sanity checks:
+     - the rebuilt Master state with zero shift equals the env state exactly (max abs difference 0.0);
+     - z recomputed through our path matches the learner's z within 1.9e-7;
+     - there were 0 canon-k mismatches;
+     - all 648 t = 0 states are distinct (so the jitter makes every episode new);
+     - there are about 8.9k crossing and 2.8k non-crossing H2h records per seed.
+   - `analyse` was run once on the smoke data with stdout discarded, only to check that it runs. No probe, H2h or H3h number was read.
+   - The per-job overall SR line in `job.json` (not split by h) was seen in the log; it is not interpreted.
+   - Runtime is about 200 s per job on the loaded machine.
+5. **Smoke outputs are deleted** and recomputed by the full run with the same code: 60 jobs (3 arms × 20 seeds), 2 worker processes.
