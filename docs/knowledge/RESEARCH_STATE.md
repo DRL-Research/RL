@@ -167,6 +167,12 @@ Full list of 24 in `NOTES_CONVERSATIONS.md` §5. The ones that changed conclusio
 - **Night 12-03 → 12-04 done:** E4 stage T, E5, E1-h, E8 and E1-hj (see §2).
 - **Next: E4 stage F.** Best config per method, 10 seeds, id_train → eval_id + eval_all + eval_jit (prereg addendum 4b29976), the rules from E5, and a variance-matched random-Master control.
   - **Code still needed:** C_randproj_vm, the eval_jit split in the stage-F runner, and the stage-F runner itself (currently a stub).
+- **Scenario search (12-04, worktree `RL-ss`, branch `scenario-search`; living prereg `RL-ss/docs/reports/2026-12-04/ss/SS_PLAN.md`):**
+  - **Finding 0:** the legacy ±100 m / ±20 m/s observation clip hid far cars and all high speeds on every layout. The fix is a new layout family `<base>W` (±200 m / ±30 m/s).
+  - **New layouts:** SC6R, and SC8/10/12 (+R/RW). The rules show information value grows with car count: FCFS vs IDM is 0.98 vs 0.35 (SC8RW), 0.96 vs 0.16 (SC10RW) and 0.84 vs 0.09 (SC12RW).
+  - **R1 gate (privileged vs own-state VDN, 3 seeds):** only **SC6W** passes: +0.167 [+0.083, +0.250], own 0.683. The 3–4-car layouts are null, so with the clip fixed own state is enough there.
+  - **New code:** `--worker-arch attn` (permutation-invariant per-car Q-net) and `--master-aux` (arrival-order auxiliary loss on per-agent z).
+  - **Running:** R1conf (SC6W, fresh seeds 10–14), R1b/R1c (8/10/12-car gates), R2 (attention-learner gate) and M1 (MAPS vs VDN/QMIX/MAPPO/IPPO/central PPO tuning screen on SC6W, 4 configs per method).
 - **Decision tree after P10** (kept for the record; the paper wording is pre-registered):
   - **H1 + H2 confirmed (what happened, on eval_all):** C1 + partial C2 hold on SCH (post hoc scenario). Next: mechanism (E1, C2), then a pre-gated scenario (E6).
   - **H2 only (what happened on eval_id):** "z is used, but training with it does not beat training without it."
