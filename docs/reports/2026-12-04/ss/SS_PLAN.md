@@ -94,3 +94,7 @@ Started 2026-12-04 ~14:50 on branch `scenario-search` (worktree `RL-ss`, from ma
 - **MAPS:** 4 configs at config A (lr 1e-3; the Master lr equals the lr unless stated; z of 8 or 16).
 - **VDN, QMIX, MAPPO and IPPO:** 2 more configs each.
 - **Tuning budget after M1 + M1b:** MAPS 8 configs; VDN, QMIX, MAPPO and IPPO 6 each; central PPO 2. This asymmetry is disclosed. The final comparison uses one config per method chosen on eval_val.
+
+### R1conf result (12-04 23:05, 5/5 fresh seeds 10–14): **SC6W confirmed**
+- own_A 0.630, priv_A 0.930, gap **+0.300 [+0.220, +0.380]**; G3 and G4 pass.
+- SC6W is the first pre-gated, confirmed scenario where global information clearly matters to a learner. It is the primary layout for the MAPS comparison.
