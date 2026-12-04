@@ -117,3 +117,21 @@ Symmetric gate with the best of 4 configs per side (flat A/B + attention A/B), 3
 - **New layouts:** `SC8W`, `SC10W` and `SC12W`. They use the SC8/10/12 pools with no arrival jitter and the wide clip (manifests via `make_hidden_manifests.py`).
 - **Rules on eval_val:** SC8W FCFS 1.000 / IDM 0.313; SC10W 0.938 / 0.125; SC12W 0.563 / 0.000. SC12W is not gated, since even the global planner fails 44%.
 - **Arms:** flat A/B and attention A on each side (3 configs per side, symmetric); 3 seeds; same G3/G4. A layout that passes goes to a 5-fresh-seed confirmation, as SC6W did.
+
+### M1 done, M1b at 33/36 (12-05 00:27): SC6W screen, eval_val, 3 seeds
+- **Best config per method:**
+  - MAPS: mA_bcast8 **0.867** (VDN mixer, lr 1e-3, broadcast z of 8).
+  - QMIX: qmix_A 0.850; qmix_E 0.817.
+  - VDN: vdn_F 0.767.
+  - MAPPO: 0.533. IPPO: 0.467. Central PPO: 0.367.
+  - Privileged VDN reached 0.85 (R1) and 0.93 (R1conf).
+- **Reading:**
+  - MAPS adds about +0.10 over its own base learner, VDN.
+  - It only ties QMIX, the strongest own-state baseline.
+  - The PPO family is far behind (0–0.53).
+  - The M1 MAPS config (Master lr 3e-5) is clearly worse than config A, where the Master trains at lr 1e-3.
+
+### M1c (added 12-05 00:30, before any result on it): MAPS on the QMIX mixer (plan `M1c.json`)
+- **MAPS:** 3 configs with `--mixer qmix` at config A: broadcast z 8, broadcast z 16, attention per-agent z 8.
+- **QMIX:** 3 more configs (target 25, lr 5e-4, attention worker).
+- **Tuning budget after M1c:** MAPS 11 configs, QMIX 9, VDN 6, MAPPO 6, IPPO 6, central PPO 2. Disclosed.

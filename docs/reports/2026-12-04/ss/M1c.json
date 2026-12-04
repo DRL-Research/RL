@@ -1,0 +1,22 @@
+{
+  "round": "M1c",
+  "layouts": [
+    "SC6W"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "episodes": 3600,
+  "train_split": "tune",
+  "eval": "val",
+  "arms": {
+    "mAq_bcast8": "--method maps_q --own-obs egof --master-canon --mixer qmix --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --embedding-size 8",
+    "mAq_bcast16": "--method maps_q --own-obs egof --master-canon --mixer qmix --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --embedding-size 16",
+    "mAq_pa8": "--method maps_q --own-obs egof --master-canon --mixer qmix --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --master-arch attn --per-agent-z --embedding-size 8",
+    "qmix_G": "--method qmix --own-obs egof --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 25",
+    "qmix_H": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+    "qmix_attnA": "--method qmix --own-obs egof --worker-arch attn --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50"
+  }
+}
