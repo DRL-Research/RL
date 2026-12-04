@@ -854,3 +854,35 @@ Sources: `docs/reports/2026-12-02/p10/REPORT_P10.md` (auto-report + manual read-
   - M2's crash reduction vs C_zero_z comes mostly from controlled–background crashes, at h = +30;
   - the eval_id H1 split by cell gives 8 + / 7 − / 3 tie, so the gain is not broad.
 - **Reading:** z carries episode context, possibly background timing, and the Workers depend on it, but there is no evidence of a who-goes-first plan. Any "z encodes h" claim needs its own pre-registered test.
+
+
+## Night 12-03 → 12-04: E4 tuning, E5, E1-h, E8 (four sub-agents in parallel)
+**E5: rule baselines** (prereg ac89d3c → results 2e11a6b)
+- **AIM/FCFS reservation rule:**
+  - It sees only the Master's 25-d state, plus a hand-coded model of the speed controller.
+  - Success: SC 100% (id and all); SCH 90.7% id, 92.6% all.
+  - Collisions are 0–9%. It is slower (ATT 8.2–8.8 s vs 7.4–7.9 s).
+  - All 21 SCH failures are at h = +30 and against background cars. Learners solve about half of those episodes.
+- **Fixed-time light:** 72–82% success, ATT 12.6–13.9 s.
+- **IDM:** re-run, and it reproduces exactly.
+- **Caveats:**
+  - Untuned smoke runs on tune_train configs (which are part of eval_all) happened before the prereg. They are disclosed, and no design change followed.
+  - Tuning is weak: 7 of 9 FCFS combos tied at 100%, so the pick came down to ATT.
+
+**E1-h: does z carry h?** (prereg 7f319a8 → deviations e40eb33 → report 561d862)
+- **Why jitter:** SCH is deterministic given (cell, h), so new env seeds would replay old episodes. New episodes therefore use arrival_jitter ±5 m: 648 per seed.
+- **Probe folds:** grouped by base config. Master-canon makes the 4 rotations identical, so E1's cell-grouped CV still leaked.
+- **Results:**
+
+  | test | Δ | verdict |
+  |---|---:|---|
+  | H1h-a: h probe vs chance | +0.136 | confirmed |
+  | H1h-b: h probe vs random 4-d projection | +0.113 | confirmed |
+  | H2h: counterfactual background shift | agreement −0.026 | n.s. |
+  | H3h: gain larger at h = +30 | +0.034 | n.s. |
+
+- **Exploratory:**
+  - A linear probe on the raw 25-d state scores below chance, so the Master builds a nonlinear h feature.
+  - Workers' Q-values respond about 50× more than under C_randproj, but in the opposite direction: "background early → go now"?
+  - **Jitter fragility:** on the jittered set, M2_plain − C_zero_z is +0.007 (M2 0.767, C_zero_z 0.760), against +0.061 on P10 eval_all. Reviewers will ask about this. E4 stage F and E7/E8 should include a jittered eval.
+- **Reading:** z encodes the hidden background timing, but there is no evidence the Workers use it to yield correctly, or that it explains the advantage.
