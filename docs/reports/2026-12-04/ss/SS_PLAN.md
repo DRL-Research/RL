@@ -135,3 +135,28 @@ Symmetric gate with the best of 4 configs per side (flat A/B + attention A/B), 3
 - **MAPS:** 3 configs with `--mixer qmix` at config A: broadcast z 8, broadcast z 16, attention per-agent z 8.
 - **QMIX:** 3 more configs (target 25, lr 5e-4, attention worker).
 - **Tuning budget after M1c:** MAPS 11 configs, QMIX 9, VDN 6, MAPPO 6, IPPO 6, central PPO 2. Disclosed.
+
+### M1c result (12-05 01:54, SC6W, 3 seeds): own-state QMIX closes the SC6W gap
+- **Results:**
+  - **QMIX:** qmix_H (lr 5e-4) **0.933**; qmix_attnA 0.833; qmix_G 0.817.
+  - **MAPS on the QMIX mixer:** 0.80 / 0.80 / 0.75.
+- **SC6W screen summary:**
+  - Best own-state QMIX is 0.933, equal to privileged VDN (0.930 in R1conf).
+  - Best MAPS is 0.867 (VDN mixer), so MAPS does not beat QMIX on SC6W.
+- **Reinterpretation, recorded honestly:**
+  - The SC6W gate compared *VDN* learners only, so its +0.30 gap measures what VDN cannot learn from own state.
+  - SC6W has no arrival jitter, so the schedule is deterministic per config. A strong own-state learner (QMIX, whose mixer sees the state during training) can memorise it. Global information is then needed in training but not in execution.
+  - **Lesson for every later gate:** the own side must include QMIX.
+- **SC6W is kept as a documented case** of "information matters for VDN but not for QMIX". It is not the primary MAPS scenario.
+
+### R3 result (12-05 01:54, 3 seeds): no pass
+- **SC8W:** +0.167 [−0.062, +0.354].
+- **SC10W:** +0.250 [−0.125, +0.562]. Both CIs include 0; seed variance is very large.
+
+### R4 (added 12-05 02:00, before any result on it): jittered layouts with a 4× budget (plan `R4.json`)
+- **Why:** execution-time information can only be necessary when arrivals are hidden and random, as in the jittered `RW` layouts. There, planner information value is large (FCFS − IDM +0.45 on SC6RW, +0.63 on SC8RW), but every learner plateaued at ≤0.82 with 3600 episodes.
+- **Design:**
+  - **Layouts and budget:** SC8RW and SC6RW, 12 000 episodes, 3 seeds, tune → val.
+  - **Gate:** the own side includes QMIX: best of {VDN A, QMIX H} vs best of {VDN A, attention VDN A, QMIX H}, all with `--sense-radius inf` on the privileged side. G3/G4 unchanged.
+  - **MAPS arms in the same round:** VDN mixer z 8 at config A; QMIX mixer z 8 at config H. They are **not** part of the gate.
+  - **Rule:** a MAPS result counts only on a layout whose gate passes, and is then re-tested on fresh seeds.

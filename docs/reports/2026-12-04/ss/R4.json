@@ -1,0 +1,37 @@
+{
+  "round": "R4",
+  "layouts": [
+    "SC8RW",
+    "SC6RW"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "episodes": 12000,
+  "train_split": "tune",
+  "eval": "val",
+  "arms": {
+    "own_vdnA": "--method vdn --own-obs egof --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+    "own_qmixH": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+    "priv_vdnA": "--method vdn --own-obs egof --sense-radius inf --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+    "priv_attnA": "--method vdn --own-obs egof --worker-arch attn --sense-radius inf --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+    "priv_qmixH": "--method qmix --own-obs egof --sense-radius inf --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+    "maps_vdn8": "--method maps_q --own-obs egof --master-canon --embedding-size 8 --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+    "maps_qmix8": "--method maps_q --own-obs egof --master-canon --mixer qmix --embedding-size 8 --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50"
+  },
+  "gate": {
+    "own": [
+      "own_vdnA",
+      "own_qmixH"
+    ],
+    "priv": [
+      "priv_vdnA",
+      "priv_attnA",
+      "priv_qmixH"
+    ],
+    "G3": 0.15,
+    "G4": 0.8
+  }
+}
