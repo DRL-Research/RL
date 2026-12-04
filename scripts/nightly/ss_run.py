@@ -124,7 +124,8 @@ def main():
         P5.pmap(lambda *j: run_one(plan, j), js, False)
         P2.log(f"{plan['round']} jobs done")
     analyse(plan, out)
-    open(os.path.join(out, "ROUND_DONE"), "w").write(dt.datetime.now().isoformat())
+    if not a.analyse_only:   # interim analyses must not signal completion
+        open(os.path.join(out, "ROUND_DONE"), "w").write(dt.datetime.now().isoformat())
 
 
 if __name__ == "__main__":

@@ -37,7 +37,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from src.baseline.common import (GLOBAL_DIM, N_CTRL, N_SLOTS, batch_local_obs, local_obs, local_obs_dim, mlp,
+from src.baseline.common import (GLOBAL_DIM, N_CTRL, N_SLOTS, NBR_FEAT, STATE_DIM, batch_local_obs, local_obs, local_obs_dim, mlp,
                                  canon_gs, canon_k, n_params, sense_kind, with_own_obs)
 from src.baseline.ppo import _hidden
 
@@ -137,6 +137,34 @@ class ResidualAgentQ(nn.Module):
 
     def forward(self, x):                 # x = [o, z] (B, d_o + d_z)
         return self.base(x[:, : self.d_o]) + self.delta(x)
+
+
+class AttnWorkerQ(nn.Module):
+    """--worker-arch attn (own-state / --sense-radius obs): a permutation-invariant per-car Q-net.
+    Tokens = own state + each sensed neighbour [dx, dy, dvx, dvy, present]; empty neighbour slots are
+    masked. A small transformer runs over [own; neighbours] and the own token's readout, concatenated
+    with the remaining inputs (agent id / z), goes through the MLP head. Without neighbour blocks it
+    reduces to an MLP on the own token."""
+
+    def __init__(self, d_in: int, hidden, n_nbr: int, nbr_feat: int, own_dim: int,
+                 width: int = 64, layers: int = 2, heads: int = 4):
+        super().__init__()
+        self.own_dim, self.n_nbr, self.nbr_feat = own_dim, n_nbr, nbr_feat
+        self.d_rest = d_in - own_dim - n_nbr * nbr_feat
+        self.own_emb = nn.Linear(own_dim, width)
+        self.nbr_emb = nn.Linear(nbr_feat, width)
+        layer = nn.TransformerEncoderLayer(width, heads, 2 * width, dropout=0.0, batch_first=True)
+        self.enc = nn.TransformerEncoder(layer, layers, enable_nested_tensor=False)
+        self.head = mlp(width + own_dim + self.d_rest, list(hidden), 2)
+
+    def forward(self, x):
+        own = x[:, : self.own_dim]
+        nb = x[:, self.own_dim: self.own_dim + self.n_nbr * self.nbr_feat].view(-1, self.n_nbr, self.nbr_feat)
+        rest = x[:, self.own_dim + self.n_nbr * self.nbr_feat:]
+        tok = torch.cat([self.own_emb(own).unsqueeze(1), self.nbr_emb(nb)], 1)
+        pad = torch.cat([torch.zeros(x.shape[0], 1, dtype=torch.bool), nb[:, :, -1] < 0.5], 1)
+        h = self.enc(tok, src_key_padding_mask=pad)[:, 0]
+        return self.head(torch.cat([h, own, rest], -1))
 
 
 VALUE_VARIANTS = {   # method -> (mixer, obs kind, has Master)
@@ -244,6 +272,10 @@ class QMixLearner:
         if self.z_residual:
             self.q = ResidualAgentQ(d, self.z_dim, hid)
             self.q_t = ResidualAgentQ(d, self.z_dim, hid)
+        elif str(a.get("worker_arch") or "mlp") == "attn":
+            n_nbr = (N_SLOTS - 1) if "nbr:" in self.obs_kind else 0
+            mk_w = lambda: AttnWorkerQ(d + self.z_dim, hid, n_nbr, NBR_FEAT, STATE_DIM)
+            self.q, self.q_t = mk_w(), mk_w()
         else:
             self.q = mlp(d + self.z_dim, hid, 2)
             self.q_t = mlp(d + self.z_dim, hid, 2)

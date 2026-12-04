@@ -51,3 +51,10 @@ Started 2026-12-04 ~14:50 on branch `scenario-search` (worktree `RL-ss`, from ma
 - **Run:** same arms, configs, seeds and gate as R1 (plan `R1c.json`).
 - **Rules on eval_val:** SC10RW FCFS 0.963 / IDM 0.163; SC12RW FCFS 0.838 / IDM 0.088.
 - **Interim R1 note (67/96 jobs, read before this was added):** no 3–4-car layout passes. The privileged VDN is often *below* the own-state VDN (SC4W −0.12, SC4RW −0.07), while the rules show large information value. That points to the flat-MLP privileged learner being learning-limited, not to the information being useless.
+
+### R2 (added 12-04 ~18:20, before any attention-learner result): attention-learner gate
+- **Why:** the interim R1 shows the flat-MLP privileged VDN is learning-limited: it is often *below* own-state VDN, while the rules show the information is worth +0.5 to +0.8 SR on 6–12 cars. Per the R1 decision rule, a learning-limited bottleneck gets a better learner.
+- **New learner, `--worker-arch attn`:** a permutation-invariant per-car Q-net. It runs a 2-layer transformer (width 64) over the own token and the sensed neighbour tokens, masks empty slots, and adds an MLP head. Commit with this entry. Smoke test on SC8RW: 40 episodes, train, eval and reload OK. The own-state version has no neighbour tokens, so it is an MLP on the own token.
+- **Run (plan `R2.json`):** layouts SC6RW, SC8RW, SC10RW, SC12RW; arms own_attn_A/B and priv_attn_A/B with the R1 configs A/B; seeds 0–2; 3600 episodes; tune → val.
+- **Gate (analysis `R2g.json`, symmetric):** best of {own_A, own_B, own_attn_A, own_attn_B} vs best of {priv_A, priv_B, priv_attn_A, priv_attn_B}, using the R1/R1b/R1c VDN arms of the same layout. Same G3/G4. Each side gets 4 configs.
+- **MAPS is not run before this gate is read.**

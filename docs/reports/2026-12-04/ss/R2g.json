@@ -1,0 +1,43 @@
+{
+  "round": "R2g",
+  "layouts": [
+    "SC6RW",
+    "SC8RW",
+    "SC10RW",
+    "SC12RW"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "episodes": 3600,
+  "train_split": "tune",
+  "eval": "val",
+  "arms": {
+    "own_A": "(from R1/R1b/R1c)",
+    "own_B": "(from R1/R1b/R1c)",
+    "priv_A": "(from R1/R1b/R1c)",
+    "priv_B": "(from R1/R1b/R1c)",
+    "own_attn_A": "--method vdn --own-obs egof --worker-arch attn --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+    "own_attn_B": "--method vdn --own-obs egof --worker-arch attn --lr 0.003 --eps-decay-episodes 900 --hidden 256,256 --target-update-episodes 25",
+    "priv_attn_A": "--method vdn --own-obs egof --worker-arch attn --sense-radius inf --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+    "priv_attn_B": "--method vdn --own-obs egof --worker-arch attn --sense-radius inf --lr 0.003 --eps-decay-episodes 900 --hidden 256,256 --target-update-episodes 25"
+  },
+  "gate": {
+    "own": [
+      "own_A",
+      "own_B",
+      "own_attn_A",
+      "own_attn_B"
+    ],
+    "priv": [
+      "priv_A",
+      "priv_B",
+      "priv_attn_A",
+      "priv_attn_B"
+    ],
+    "G3": 0.15,
+    "G4": 0.8
+  }
+}

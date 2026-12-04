@@ -119,6 +119,9 @@ def parse_args(argv=None):
     p.add_argument("--master-arch", choices=("mlp", "attn"), default="mlp",
                    help="maps_q Master: MLP over the flat global state, or attention over slots "
                         "(with --per-agent-z: z_i read out at controlled slot i)")
+    p.add_argument("--worker-arch", choices=("mlp", "attn"), default="mlp",
+                   help="value methods: per-car Q-net = MLP on the flat obs, or attention over the own "
+                        "state and sensed neighbours (permutation-invariant; masks empty slots)")
     p.add_argument("--z-discrete", type=int, default=0,
                    help="maps_q: K>0 = discrete plan tokens (straight-through Gumbel-softmax, K codes "
                         "embedded to --embedding-size); 0 = continuous tanh z")
