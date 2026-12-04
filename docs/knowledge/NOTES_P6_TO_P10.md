@@ -886,3 +886,13 @@ Sources: `docs/reports/2026-12-02/p10/REPORT_P10.md` (auto-report + manual read-
   - Workers' Q-values respond about 50× more than under C_randproj, but in the opposite direction: "background early → go now"?
   - **Jitter fragility:** on the jittered set, M2_plain − C_zero_z is +0.007 (M2 0.767, C_zero_z 0.760), against +0.061 on P10 eval_all. Reviewers will ask about this. E4 stage F and E7/E8 should include a jittered eval.
 - **Reading:** z encodes the hidden background timing, but there is no evidence the Workers use it to yield correctly, or that it explains the advantage.
+
+**E8: robustness** (prereg b848cde → results d9b590c → report d5cfe69)
+- **Report:** written by the parent session from the sub-agent's text, because the sub-agent could not write report files. Q1 numbers were checked against analysis.json.
+- **Q1 (perturbed M2 − clean C_zero_z):**
+  - confirmed only for eval_all with loss 0.3: +0.049 [+0.021, +0.083];
+  - not confirmed for eval_all latency 2 (+0.026, Holm p 0.052) or for either eval_id condition.
+- **Losing z while holding the last one is nearly free**, which fits z being an episode-level code.
+- **Latency costs about 0.02 SR per step.** Latency 4 is worse than no z on eval_id (descriptive).
+- **Noise:** noise on the Master's input is harmless. Under Worker noise the M2 − C_zero_z gap widens to +0.07–0.10.
+- **Implementation:** maps_q z perturbations needed in-process patches, because eval_job exits on those flags for maps_q.
