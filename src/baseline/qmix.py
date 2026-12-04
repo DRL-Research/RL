@@ -159,6 +159,9 @@ class AttnWorkerQ(nn.Module):
 
     def forward(self, x):
         own = x[:, : self.own_dim]
+        if self.n_nbr == 0:   # own-state obs: no neighbour tokens, the encoder sees the own token only
+            h = self.enc(self.own_emb(own).unsqueeze(1))[:, 0]
+            return self.head(torch.cat([h, own, x[:, self.own_dim:]], -1))
         nb = x[:, self.own_dim: self.own_dim + self.n_nbr * self.nbr_feat].view(-1, self.n_nbr, self.nbr_feat)
         rest = x[:, self.own_dim + self.n_nbr * self.nbr_feat:]
         tok = torch.cat([self.own_emb(own).unsqueeze(1), self.nbr_emb(nb)], 1)
