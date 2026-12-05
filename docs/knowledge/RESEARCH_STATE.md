@@ -182,7 +182,12 @@ Full list of 24 in `NOTES_CONVERSATIONS.md` §5. The ones that changed conclusio
   - **R4 interim (12-05, SC8RW done):** own QMIX 0.802, priv QMIX 0.869, MAPS-QMIX 0.853; gap +0.067, CI includes 0, so the gate fails even at 12 000 episodes. Privileged learners stay far below FCFS (1.0): turning global state into a schedule is the bottleneck.
   - **R4 final:** the gate fails on SC8RW (+0.065) and SC6RW (+0.050). No layout in R1–R4 passes once QMIX is on the own side.
   - **R5 (SC8RW, 3 seeds):** the scheduling MAPS (attention Master, per-agent z, arrival-order aux 1.0, VDN mixer) reaches 0.902, above own QMIX 0.802 and privileged QMIX 0.867. The aux adds about +0.1 over the same Master without it. It met the pre-set +0.10 trigger exactly.
-  - **Running:** C1 confirmatory: the scheduling MAPS vs VDN, QMIX, MAPPO, IPPO and central PPO on SC8RW, fresh seeds 10–19, train id, eval id/all/val, with Holm correction. It was pre-registered in SS_PLAN (ff05c5d) with all post-hoc choices disclosed.
+  - **C1 CONFIRMED (12-05, SC8RW, seeds 10–19, eval_id primary):** the scheduling MAPS (0.859) beats VDN 0.791, QMIX 0.814, MAPPO 0.726, IPPO 0.671 and central PPO 0.233, all significant after Holm.
+    - Against QMIX: +0.046 [+0.001, +0.089], p_Holm 0.023. That margin is thin.
+    - eval_all: all 5 significant. eval_val: QMIX n.s. (p 0.052).
+    - MAPS ≈ privileged QMIX (0.853). The arrival-order aux contributes +0.06.
+    - Post-hoc choices (layout, config, tuning asymmetry) are disclosed in SS_PLAN.
+  - **Running:** C2, an out-of-sample replication on SC10RW with every config frozen from C1 (seeds 20–29; 80 jobs).
 - **Decision tree after P10** (kept for the record; the paper wording is pre-registered):
   - **H1 + H2 confirmed (what happened, on eval_all):** C1 + partial C2 hold on SCH (post hoc scenario). Next: mechanism (E1, C2), then a pre-gated scenario (E6).
   - **H2 only (what happened on eval_id):** "z is used, but training with it does not beat training without it."
