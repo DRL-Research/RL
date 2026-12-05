@@ -160,3 +160,13 @@ Symmetric gate with the best of 4 configs per side (flat A/B + attention A/B), 3
   - **Gate:** the own side includes QMIX: best of {VDN A, QMIX H} vs best of {VDN A, attention VDN A, QMIX H}, all with `--sense-radius inf` on the privileged side. G3/G4 unchanged.
   - **MAPS arms in the same round:** VDN mixer z 8 at config A; QMIX mixer z 8 at config H. They are **not** part of the gate.
   - **Rule:** a MAPS result counts only on a layout whose gate passes, and is then re-tested on fresh seeds.
+
+## R4 interim (12-05 04:25, 21/42 jobs) and R5 pre-registration
+- **R4 SC8RW (eval_val, 2–3 seeds):** own VDN 0.696, own QMIX 0.802 (seeds 0.66 / 0.93 / 0.82), priv VDN 0.765, priv attention VDN 0.822, priv QMIX 0.869, MAPS-VDN 0.752, MAPS-QMIX 0.853. Gap +0.067 [−0.056, +0.206]: **gate fails** on SC8RW even at 12 000 episodes. SC6RW still running.
+- **Reading:** the own-state side still reaches 0.80, and privileged learners stay far below the FCFS planner (1.0). The bottleneck is how well a learner turns global state into a schedule, not the information itself.
+- **R5 (architecture screen, SC8RW, seeds 0–2, 12 000 episodes, tune → val), queued alongside R4:** can a Master built to schedule close the gap to FCFS? Arms (all `--mixer qmix` config H unless noted, attention Master, per-agent z 8):
+  - `pa_qmix`: no aux;
+  - `pa_qmix_aux01` / `pa_qmix_aux1`: `--master-aux` 0.1 / 1.0. The self-supervised target is each car's arrival-order rank and the time gap to the car ahead, both computed from the current global state, with no expert and no future;
+  - `pa_vdn_aux1`: VDN config A + aux 1.0.
+- **Comparison (exploratory):** against R4's own QMIX H, priv QMIX H and MAPS-QMIX 8 on the same seeds and split.
+- **Decision rule, fixed now:** if the best R5 arm's mean is ≥ R4 own QMIX H + 0.10, run a confirmatory comparison (fresh seeds 10–19; train id; eval id, all + val) of that config against VDN, QMIX, MAPPO, IPPO and central PPO with Holm correction, privileged learners as references. The claim tested there would be "MAPS beats the baselines on SC8RW". The scenario was chosen after R1–R4, and that will be disclosed.
