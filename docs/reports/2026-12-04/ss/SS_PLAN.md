@@ -170,3 +170,41 @@ Symmetric gate with the best of 4 configs per side (flat A/B + attention A/B), 3
   - `pa_vdn_aux1`: VDN config A + aux 1.0.
 - **Comparison (exploratory):** against R4's own QMIX H, priv QMIX H and MAPS-QMIX 8 on the same seeds and split.
 - **Decision rule, fixed now:** if the best R5 arm's mean is ≥ R4 own QMIX H + 0.10, run a confirmatory comparison (fresh seeds 10–19; train id; eval id, all + val) of that config against VDN, QMIX, MAPPO, IPPO and central PPO with Holm correction, privileged learners as references. The claim tested there would be "MAPS beats the baselines on SC8RW". The scenario was chosen after R1–R4, and that will be disclosed.
+
+## R4 final and R5 results (12-05 07:08)
+- **R4 SC8RW (3 seeds, eval_val):**
+  - own VDN 0.696, own QMIX 0.802;
+  - priv VDN 0.765, priv attention VDN 0.833, priv QMIX 0.867;
+  - MAPS-VDN 0.752, MAPS-QMIX 0.833.
+  - Gap +0.065 [−0.054, +0.200]: **fails**.
+- **R4 SC6RW:**
+  - own VDN 0.788, own QMIX 0.830;
+  - priv VDN 0.822, priv attention VDN 0.843, priv QMIX 0.880;
+  - MAPS-VDN 0.830, MAPS-QMIX 0.852.
+  - Gap +0.050 [+0.033, +0.067]: **fails** G3 (size) and G4 (own 0.83 > 0.80).
+- **The gate failed on every layout in R1–R4.** No layout shows a privileged-minus-own-state learner gap ≥ 0.15 once QMIX is on the own side.
+- **R5 SC8RW (3 seeds, eval_val):**
+
+  | arm | SR | per seed |
+  |---|---:|---|
+  | `pa_qmix` (no aux) | 0.769 | |
+  | `pa_qmix_aux01` | 0.867 | |
+  | `pa_qmix_aux1` | 0.844 | |
+  | **`pa_vdn_aux1`** | **0.902** | 0.881 / 0.888 / 0.938 |
+
+  - **Readings:**
+    - The arrival-order auxiliary loss adds about +0.08–0.10 over the same Master without it.
+    - The best arm exceeds every privileged learner (best: priv QMIX 0.867).
+  - **Decision rule:** the best arm minus R4 own QMIX H is 0.9021 − 0.8021 = +0.100, exactly at the threshold, so the rule triggers C1. It met the threshold with zero margin, and the write-up will say so.
+
+## C1 pre-registration (confirmatory, written before any C1 job)
+- **Claim tested:** on SC8RW, the scheduling MAPS (`maps_sched` = R5 `pa_vdn_aux1`) has a higher success rate than each original-paper learning baseline.
+- **Design:** fresh seeds 10–19 (n = 10 per arm); 12 000 episodes; train `id_train`; evaluate eval_id (primary), eval_all and eval_val.
+- **Baselines (Holm family, 5):** VDN (config A), QMIX (config H), MAPPO and IPPO (config B), central PPO (config A). All are own-state `egof` except central PPO.
+- **References (descriptive):** privileged QMIX, the same MAPS without aux (ablation), and broadcast-z MAPS-QMIX.
+- **Test:** primary − baseline, seed bootstrap (B = 20 000), one-sided; Holm at α = 0.05 within each split. Primary split: eval_id. eval_all and eval_val are secondary.
+- **Disclosures:**
+  - SC8RW was chosen after R1–R4, and `maps_sched` after the R5 screen on seeds 0–2.
+  - Tuning budget: MAPS 15 configs; QMIX 9; VDN 6; MAPPO 6; IPPO 6; central PPO 2.
+  - The PPO configs were tuned on SC6W at 3600 episodes, not on SC8RW.
+  - The auxiliary target (arrival-order rank and time gap from the current global state) is a hand-chosen inductive bias. It is computed from the state only, with no expert and no future.

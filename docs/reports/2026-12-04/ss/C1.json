@@ -1,0 +1,22 @@
+{
+  "round": "C1",
+  "layout": "SC8RW",
+  "seeds": [10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+  "episodes": 12000,
+  "train_split": "id",
+  "evals": "id,all,val",
+  "arms": {
+    "maps_sched": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --master-aux 1.0 --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+    "vdn": "--method vdn --own-obs egof --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+    "qmix": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+    "mappo": "--method mappo --own-obs egof --lr 0.0003 --ent-coef 0.05",
+    "ippo": "--method ippo --own-obs egof --lr 0.0003 --ent-coef 0.05",
+    "central_ppo": "--method central_ppo --lr 0.003 --ent-coef 0.01",
+    "ref_priv_qmix": "--method qmix --own-obs egof --sense-radius inf --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+    "ref_maps_noaux": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+    "ref_maps_bcast_qmix": "--method maps_q --own-obs egof --master-canon --mixer qmix --embedding-size 8 --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50"
+  },
+  "primary": "maps_sched",
+  "baselines": ["vdn", "qmix", "mappo", "ippo", "central_ppo"],
+  "references": ["ref_priv_qmix", "ref_maps_noaux", "ref_maps_bcast_qmix"]
+}
