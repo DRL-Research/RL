@@ -208,3 +208,38 @@ Symmetric gate with the best of 4 configs per side (flat A/B + attention A/B), 3
   - Tuning budget: MAPS 15 configs; QMIX 9; VDN 6; MAPPO 6; IPPO 6; central PPO 2.
   - The PPO configs were tuned on SC6W at 3600 episodes, not on SC8RW.
   - The auxiliary target (arrival-order rank and time gap from the current global state) is a hand-chosen inductive bias. It is computed from the state only, with no expert and no future.
+
+## C1 results (12-05 16:53; 90/90 jobs; seeds 10–19; primary − baseline, seed bootstrap; Holm over 5 baselines)
+
+| split | maps_sched | VDN | QMIX | MAPPO | IPPO | central PPO | priv QMIX (ref) | MAPS no aux (ref) | MAPS bcast QMIX (ref) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **eval_id (primary)** | **0.859** | 0.791 | 0.814 | 0.726 | 0.671 | 0.233 | 0.853 | 0.799 | 0.808 |
+| eval_all | 0.864 | 0.780 | 0.820 | 0.713 | 0.645 | 0.245 | 0.855 | 0.794 | 0.813 |
+| eval_val | 0.861 | 0.774 | 0.824 | 0.703 | 0.623 | 0.256 | 0.865 | 0.794 | 0.800 |
+
+- **eval_id (primary): the claim is confirmed against all 5 baselines after Holm.**
+
+  | baseline | maps_sched − baseline [95% CI] | p (Holm) |
+  |---|---|---:|
+  | VDN | +0.068 [+0.024, +0.109] | 0.005 |
+  | QMIX | +0.046 [+0.001, +0.089] | 0.023 |
+  | MAPPO | +0.134 [+0.020, +0.287] | 0.011 |
+  | IPPO | +0.189 | < 0.001 |
+  | central PPO | +0.626 | < 0.001 |
+
+- **eval_all:** all 5 significant (QMIX +0.044 [+0.004, +0.083], p_Holm 0.016).
+- **eval_val:** 4 of 5. QMIX +0.037 [−0.008, +0.081], p_Holm 0.052, is **not** significant.
+- **Honest reading:**
+  - The margin over tuned own-state QMIX is small (≈ +0.04), and its CI lower bound is close to 0.
+  - MAPS equals privileged QMIX (+0.007, n.s.). So on SC8RW, global information (by either route) is worth ≈ +0.04 over own-state QMIX.
+  - The arrival-order auxiliary loss is what makes MAPS work: +0.060 over the same Master without it.
+  - Larger margins come against VDN, MAPPO, IPPO and central PPO.
+
+## C2 pre-registration (out-of-sample replication on SC10RW; written before any C2 job)
+- **Purpose:** test whether C1 survives on a layout that was **not** used to pick the config. Every arm's flags are copied unchanged from C1, with no tuning on SC10RW.
+- **Design:** SC10RW (10 controlled cars, jitter U[−40, 30] m); fresh seeds 20–29; 12 000 episodes; train id; eval id (primary), all, val.
+- **Arms:** the same as C1 minus the broadcast-MAPS reference.
+- **Test:** same as C1, Holm over the 5 baselines, primary split eval_id.
+- **Known about SC10RW beforehand:**
+  - It was in R1b, R1c and R2g as a gate layout (3600 episodes, VDN and attention VDN only; gap +0.096, failed).
+  - No MAPS or QMIX was ever run on it.
