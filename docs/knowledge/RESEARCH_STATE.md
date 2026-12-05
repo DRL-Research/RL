@@ -179,6 +179,8 @@ Full list of 24 in `NOTES_CONVERSATIONS.md` §5. The ones that changed conclusio
     - jittered 6–12 cars (flat and attention learners): gaps +0.06 to +0.14;
     - SC8W / SC10W: wide CIs.
   - **Running:** R4, the jittered SC8RW/SC6RW layouts with 12 000 episodes and QMIX in the gate, with MAPS arms alongside but not part of the gate.
+  - **R4 interim (12-05, SC8RW done):** own QMIX 0.802, priv QMIX 0.869, MAPS-QMIX 0.853; gap +0.067, CI includes 0, so the gate fails even at 12 000 episodes. Privileged learners stay far below FCFS (1.0): turning global state into a schedule is the bottleneck.
+  - **Running:** R5 is a scheduling-Master screen on SC8RW (attention Master, per-agent z, arrival-order auxiliary loss 0.1/1.0, QMIX/VDN mixers). If it reaches ≥ own QMIX + 0.10, a fresh-seed confirmatory comparison against all baselines follows (rule in SS_PLAN).
 - **Decision tree after P10** (kept for the record; the paper wording is pre-registered):
   - **H1 + H2 confirmed (what happened, on eval_all):** C1 + partial C2 hold on SCH (post hoc scenario). Next: mechanism (E1, C2), then a pre-gated scenario (E6).
   - **H2 only (what happened on eval_id):** "z is used, but training with it does not beat training without it."
