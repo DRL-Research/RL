@@ -1,22 +1,14 @@
 {
-  "round": "R6",
-  "layouts": [
-    "SC10RW"
-  ],
-  "seeds": [
-    0,
-    1,
-    2
-  ],
-  "episodes": 12000,
-  "train_split": "tune",
-  "eval": "val",
-  "arms": {
-    "own_qmix": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
-    "sched_vdn": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --master-aux 1.0 --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
-    "sched_qmix_a1": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --mixer qmix --embedding-size 8 --master-aux 1.0 --lr 0.0005",
-    "sched_qmix_a1_lr1e3": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --mixer qmix --embedding-size 8 --master-aux 1.0 --lr 0.001",
-    "sched_qmix_a03": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --mixer qmix --embedding-size 8 --master-aux 0.3 --lr 0.0005",
-    "sched_vdn_z16": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --embedding-size 16 --master-aux 1.0 --lr 0.001"
-  }
+ "round": "R6",
+ "layouts": ["SC10RW", "SC8RW"],
+ "seeds": [0, 1, 2],
+ "episodes": 12000,
+ "train_split": "tune",
+ "eval": "val",
+ "arms": {
+  "qmix_H": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+  "pa_vdn_aux1": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --master-aux 1.0 --lr 0.001",
+  "pa_qmix_aux1_lr5e4": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --mixer qmix --master-aux 1.0 --lr 0.0005",
+  "pa_qmix_aux1_lr1e3": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --mixer qmix --master-aux 1.0 --lr 0.001"
+ }
 }
