@@ -53,12 +53,12 @@ C0 matters. A method that "helps everywhere", even where no information is missi
 
 ### 2.1 Admission gates (fixed now, computed before any MAPS run on the scenario)
 
-| gate | criterion | why |
-|---|---|---|
-| G1 information gap | global oracle − own-state bound ≥ **0.25** SR (SCH was 0.12) | room for z to matter |
-| G2 solvable | global oracle ≥ 0.90 | the gap is not noise from infeasible episodes |
+| gate                              | criterion                                                                                                                                                                                           | why                                                                                               |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| G1 information gap                | global oracle − own-state bound ≥ **0.25** SR (SCH was 0.12)                                                                                                                                        | room for z to matter                                                                              |
+| G2 solvable                       | global oracle ≥ 0.90                                                                                                                                                                                | the gap is not noise from infeasible episodes                                                     |
 | G3 learnable with the information | a **privileged learner** beats own-state VDN by ≥ **0.15** on eval_val (3 seeds). The privileged learner is VDN whose Workers directly receive the hidden variables (one-hot / true arrival times). | Night 4's failure: if RL cannot use the information even when handed it, no Master can deliver it |
-| G4 not saturated | own-state VDN ≤ 0.80 | headroom |
+| G4 not saturated                  | own-state VDN ≤ 0.80                                                                                                                                                                                | headroom                                                                                          |
 
 - **Oracle:** open-loop delay search, as in `scripts/hidden_oracle.py`. For stochastic scenarios it is estimated on 200 sampled episodes per family.
 - **Own-state bound:** the best plan conditioned only on what one car observes.
