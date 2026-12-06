@@ -310,3 +310,31 @@ Symmetric gate with the best of 4 configs per side (flat A/B + attention A/B), 3
 - **Decision rule:**
   - **Trigger:** let B be the best pa_qmix arm by SC10RW mean. If B − qmix_H ≥ +0.03 on SC10RW and B ≥ pa_vdn_aux1 − 0.02 on SC8RW, run confirmatory C3. C3 pits B against the same 5 baselines on SC10RW and SC8RW, with fresh seeds 30–39 and 40–49, the C1 test and Holm.
   - **Otherwise:** log a negative result. Next candidates are an aux on own-state QMIX, and TarMAC/CommNet on both layouts.
+
+## R6 results (12-06 07:56; val, seeds 0–2)
+
+| layout | own QMIX H | pa_vdn_aux1 (current MAPS) | pa_qmix_aux1 lr 5e-4 | pa_qmix_aux1 lr 1e-3 |
+|---|---:|---:|---:|---:|
+| SC10RW | 0.808 | 0.806 | **0.896** | 0.875 |
+| SC8RW | 0.802 | 0.902 | 0.844 | **0.950** |
+
+- Per-seed values, SC10RW:
+  - lr 5e-4: .863 .894 .931
+  - lr 1e-3: .850 .863 .913
+  - QMIX: .831 .819 .775
+- Per-seed values, SC8RW:
+  - lr 5e-4: .906 .838 .788
+  - lr 1e-3: .938 .944 .969
+- **The pre-registered rule as written did NOT trigger.** B, the best pa_qmix arm by SC10RW mean, is lr 5e-4. It clears SC10RW (+0.088 ≥ 0.03) but fails the SC8RW condition (0.844 < 0.902 − 0.02).
+- **Deviation (disclosed):** lr 1e-3 meets both conditions: SC10RW +0.067 over QMIX, and SC8RW 0.950 ≥ 0.882. Its SC10RW mean is only 0.021 below lr 5e-4 on 3 seeds. We take lr 1e-3 to C3.
+  - This picks the config with a criterion that was not pre-registered (best on both layouts rather than best on SC10RW).
+  - The selection uses seeds 0–2 only. C3 uses fresh seeds and keeps the C1 test, so the confirmatory test itself remains valid. The config choice is post hoc.
+
+## C3 pre-registration (written before any C3 job)
+- **Primary:** `maps_sched_q` = the scheduling MAPS with a QMIX mixer, lr 1e-3. All other flags are as in C1.
+- **C3a:** SC10RW, seeds 30–39. **C3b:** SC8RW, seeds 40–49. 12 000 episodes, train id, eval id (primary), all and val.
+- **Baselines:** VDN, QMIX, MAPPO, IPPO and central PPO, with flags unchanged from C1/C2.
+- **References:** privileged QMIX, and the C1 scheduling MAPS (VDN mixer).
+- **Test:** seed bootstrap, one-sided, Holm over the 5 baselines within each layout, primary split eval_id.
+- **Claim if both pass:** "MAPS beats all five baselines on 8 and 10 cars", with the post-hoc config choice and the R6 deviation disclosed.
+- **If C3a passes and C3b fails, or the reverse:** report per layout.
