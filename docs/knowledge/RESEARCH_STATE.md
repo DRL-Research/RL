@@ -194,7 +194,11 @@ Full list of 24 in `NOTES_CONVERSATIONS.md` §5. The ones that changed conclusio
     - MAPS has two weak seeds (.725 and .756).
     - **Claim status:** "beats all baselines" holds on SC8RW only. "The Master message (+aux) beats matched no-message controls" holds on both layouts and grows with N.
     - **Next test:** a QMIX-mixer scheduling MAPS (post hoc, disclose).
-  - **Running (12-06 04:29):** R6 screen, SC10RW + SC8RW, seeds 0–2. Arms: own QMIX H, pa_vdn_aux1, and pa_qmix_aux1 at lr 5e-4 and 1e-3. Trigger for C3 (fresh seeds 30–49) is in SS_PLAN commit 0f181d5.
+  - **R6 (12-06, val, seeds 0–2), QMIX-mixer scheduling MAPS:**
+    - SC10RW: 0.896 (lr 5e-4) and 0.875 (lr 1e-3), vs own QMIX 0.808.
+    - SC8RW: 0.844 and 0.950 respectively, vs the current MAPS 0.902.
+    - The rule as written did not trigger. lr 1e-3 was taken to C3 as a disclosed deviation.
+  - **Running (12-06 08:00):** C3a (SC10RW, seeds 30–39), then C3b (SC8RW, seeds 40–49). maps_sched_q vs the 5 baselines, Holm. About 15 h. Prereg in SS_PLAN a251095.
 - **Decision tree after P10** (kept for the record; the paper wording is pre-registered):
   - **H1 + H2 confirmed (what happened, on eval_all):** C1 + partial C2 hold on SCH (post hoc scenario). Next: mechanism (E1, C2), then a pre-gated scenario (E6).
   - **H2 only (what happened on eval_id):** "z is used, but training with it does not beat training without it."
