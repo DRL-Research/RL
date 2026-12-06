@@ -310,3 +310,30 @@ Symmetric gate with the best of 4 configs per side (flat A/B + attention A/B), 3
 - **Decision rule:**
   - **Trigger:** let B be the best pa_qmix arm by SC10RW mean. If B − qmix_H ≥ +0.03 on SC10RW and B ≥ pa_vdn_aux1 − 0.02 on SC8RW, run confirmatory C3. C3 pits B against the same 5 baselines on SC10RW and SC8RW, with fresh seeds 30–39 and 40–49, the C1 test and Holm.
   - **Otherwise:** log a negative result. Next candidates are an aux on own-state QMIX, and TarMAC/CommNet on both layouts.
+
+## C2 results (12-06 04:16; 80/80 jobs; SC10RW, seeds 20–29, configs frozen from C1)
+
+| split | maps_sched | VDN | QMIX | MAPPO | IPPO | central PPO | priv QMIX (ref) | MAPS no aux (ref) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **eval_id (primary)** | **0.855** | 0.622 | **0.869** | 0.491 | 0.369 | 0.112 | 0.784 | 0.714 |
+| eval_all | 0.860 | 0.620 | 0.853 | 0.489 | 0.367 | 0.099 | 0.781 | 0.709 |
+| eval_val | 0.863 | 0.608 | 0.834 | 0.469 | 0.344 | 0.088 | 0.760 | 0.702 |
+
+- **Primary (eval_id) vs QMIX: the replication FAILS.** maps_sched − QMIX = −0.014 [−0.063, +0.031], p_Holm 0.73. eval_all +0.007 and eval_val +0.028 are n.s. as well.
+- **Against VDN, MAPPO, IPPO and central PPO: replicated** with large margins on every split (+0.23 to +0.77, p_Holm < 0.001).
+- **New (descriptive):** at 10 cars, MAPS beats privileged QMIX (+0.071 / +0.079 / +0.103, CIs above 0). At 8 cars they tied. A compressed per-car plan scales better than feeding every car's raw state to each Worker. The aux loss contributes +0.14–0.16 here (C1: +0.06).
+- **Reading:** the scheduling Master is robust across 8 → 10 cars (0.859 → 0.855), but own-state QMIX also scales well (0.814 → 0.869), while VDN collapses (0.79 → 0.62). maps_sched uses a VDN mixer. The obvious gap is a scheduling Master **with** the QMIX mixer, never tested at 10 cars.
+- **Claim status:** "MAPS beats VDN, MAPPO, IPPO and central PPO" holds on 2 layouts. "MAPS beats QMIX" holds on SC8RW only (thin) and is not replicated.
+
+## R6 pre-registration (screen, SC10RW, seeds 0–2, 12 000 episodes, tune → val)
+- **Question:** does a scheduling Master with the QMIX mixer beat own-state QMIX?
+- **Arms:**
+  - `own_qmix` (C1 QMIX), `sched_vdn` (C1 maps_sched);
+  - `sched_qmix_a1` (QMIX mixer, aux 1.0, lr 5e-4), `sched_qmix_a1_lr1e3` (lr 1e-3), `sched_qmix_a03` (aux 0.3);
+  - `sched_vdn_z16` (z 16).
+- **Selection rule, fixed now:** pick the best scheduling arm by eval_val mean. If it is ≥ own_qmix + 0.05, run **C3**:
+  - fresh seeds 30–39 on SC10RW (selection layout, disclosed);
+  - **plus SC12RW** (never used for selection) as the out-of-sample layout;
+  - the same baselines and references as C2, Holm over 5 baselines per layout, primary split eval_id.
+- **Otherwise:** report that QMIX is not beaten at 10 cars and move to the equal-tuning and scale plan.
+- **Disclosure:** this screen is selection on SC10RW after C2 failed there. Any C3 result on SC10RW is therefore post hoc; only SC12RW is out of sample.
