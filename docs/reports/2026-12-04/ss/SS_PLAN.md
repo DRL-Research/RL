@@ -243,3 +243,57 @@ Symmetric gate with the best of 4 configs per side (flat A/B + attention A/B), 3
 - **Known about SC10RW beforehand:**
   - It was in R1b, R1c and R2g as a gate layout (3600 episodes, VDN and attention VDN only; gap +0.096, failed).
   - No MAPS or QMIX was ever run on it.
+
+## C2 results (SC10RW, seeds 20–29, 12 000 episodes; read 2026-12-06)
+- **Primary (eval_id), MAPS − arm, seed bootstrap, Holm over 5:**
+  - VDN +0.233 [+0.174, +0.285], significant.
+  - **QMIX −0.014 [−0.063, +0.031], p_Holm 0.73, NOT significant.**
+  - MAPPO +0.364, significant.
+  - IPPO +0.486, significant.
+  - central PPO +0.743, significant.
+  - **The C1 claim of beating all 5 baselines does not replicate on 10 cars: MAPS ties QMIX.**
+- **eval_all:** QMIX +0.007, n.s. **eval_val:** QMIX +0.028, n.s. The other 4 are significant on both.
+- **Success rate on eval_id:**
+
+  | arm | SR | sd over seeds |
+  |---|---:|---:|
+  | MAPS | 0.855 | 0.071 |
+  | QMIX | 0.869 | 0.035 |
+  | VDN | 0.622 | – |
+  | MAPPO | 0.491 | – |
+  | IPPO | 0.369 | – |
+  | central PPO | 0.112 | – |
+  | priv QMIX (ref) | 0.784 | – |
+  | MAPS no-aux (ref) | 0.714 | – |
+
+- **Collision rate on eval_id:**
+
+  | arm | collision |
+  |---|---:|
+  | MAPS | 0.145 |
+  | QMIX | 0.131 |
+  | VDN | 0.378 |
+  | priv QMIX | 0.216 |
+  | no-aux | 0.287 |
+
+- **Censored travel time on eval_id (steps):**
+
+  | arm | travel time |
+  |---|---:|
+  | MAPS | 14.62 |
+  | QMIX | 15.32 |
+  | VDN | 19.26 |
+  | priv QMIX | 17.07 |
+  | no-aux | 17.39 |
+
+  No timeouts.
+- **MAPS per-seed SR:** .938 .725 .919 .806 .756 .906 .888 .888 .869 .856. Two weak seeds (.725 and .756). QMIX ranges .81 to .92. Descriptive only; no seed exclusion.
+- **What did replicate:**
+  1. The message matters more as N grows. VDN is MAPS with z = 0: +0.068 on 8 cars and +0.233 on 10 cars.
+  2. The arrival-order aux matters more: +0.060 on 8 cars and +0.141 on 10 cars.
+  3. MAPS now beats privileged QMIX: +0.071 [+0.022, +0.118]. On 8 cars it was +0.007.
+  4. MAPS has the lowest travel time.
+- **Honest reading:**
+  - Own-state QMIX's monotonic mixer recovers the coordination on SC10RW without any global input to the agents. The "global info beats every baseline" claim is therefore layout-dependent (SC8RW yes, SC10RW tie).
+  - The strongest replicated claim is relative to the matched controls (VDN = no message; no-aux). It is not a claim of absolute superiority over QMIX.
+  - **Obvious untested arm:** MAPS with a QMIX mixer and the arrival aux (R5 tested pa_qmix without per-agent aux only). It is the natural next test, and it would be a new config choice made after seeing C2, so it must be disclosed as post-hoc.
