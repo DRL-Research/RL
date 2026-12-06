@@ -187,7 +187,13 @@ Full list of 24 in `NOTES_CONVERSATIONS.md` §5. The ones that changed conclusio
     - eval_all: all 5 significant. eval_val: QMIX n.s. (p 0.052).
     - MAPS ≈ privileged QMIX (0.853). The arrival-order aux contributes +0.06.
     - Post-hoc choices (layout, config, tuning asymmetry) are disclosed in SS_PLAN.
-  - **Running:** C2, an out-of-sample replication on SC10RW with every config frozen from C1 (seeds 20–29; 80 jobs).
+  - **C2 (12-06, SC10RW, frozen C1 configs, seeds 20–29): PARTIAL replication.** MAPS 0.855 beats VDN 0.622 (+0.233), MAPPO 0.491, IPPO 0.369 and central PPO 0.112, all significant.
+    - **It ties own-state QMIX:** 0.869, −0.014 [−0.063, +0.031], n.s. on all three splits.
+    - It beats privileged QMIX: +0.071 [+0.022, +0.118]. The aux matters more on 10 cars (+0.141 vs no-aux).
+    - Collisions: MAPS 0.145 vs QMIX 0.131. Travel time: 14.6 vs 15.3 steps.
+    - MAPS has two weak seeds (.725 and .756).
+    - **Claim status:** "beats all baselines" holds on SC8RW only. "The Master message (+aux) beats matched no-message controls" holds on both layouts and grows with N.
+    - **Next test:** a QMIX-mixer scheduling MAPS (post hoc, disclose).
 - **Decision tree after P10** (kept for the record; the paper wording is pre-registered):
   - **H1 + H2 confirmed (what happened, on eval_all):** C1 + partial C2 hold on SCH (post hoc scenario). Next: mechanism (E1, C2), then a pre-gated scenario (E6).
   - **H2 only (what happened on eval_id):** "z is used, but training with it does not beat training without it."
