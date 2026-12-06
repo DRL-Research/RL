@@ -297,3 +297,16 @@ Symmetric gate with the best of 4 configs per side (flat A/B + attention A/B), 3
   - Own-state QMIX's monotonic mixer recovers the coordination on SC10RW without any global input to the agents. The "global info beats every baseline" claim is therefore layout-dependent (SC8RW yes, SC10RW tie).
   - The strongest replicated claim is relative to the matched controls (VDN = no message; no-aux). It is not a claim of absolute superiority over QMIX.
   - **Obvious untested arm:** MAPS with a QMIX mixer and the arrival aux (R5 tested pa_qmix without per-agent aux only). It is the natural next test, and it would be a new config choice made after seeing C2, so it must be disclosed as post-hoc.
+
+## R6 pre-registration (post hoc screen after C2; written before any R6 job)
+- **Why:** on SC10RW, own-state QMIX ties the scheduling MAPS, which uses a VDN mixer. Question: does the scheduling Master plus a QMIX mixer beat own-state QMIX? **This config is chosen after seeing C2 and will be disclosed as post hoc.**
+- **Prior evidence:** pa_qmix_aux1 (lr 5e-4) scored 0.844 vs pa_vdn_aux1 0.902 on SC8RW in R5 (3 seeds). So the QMIX mixer was not better on 8 cars.
+- **Design:** SC10RW and SC8RW; seeds 0–2 (selection seeds, never confirmatory); 12 000 episodes; train tune, eval val.
+- **Arms:**
+  - qmix_H (own-state reference)
+  - pa_vdn_aux1 (= C1/C2 maps_sched)
+  - pa_qmix_aux1 at lr 5e-4
+  - pa_qmix_aux1 at lr 1e-3
+- **Decision rule:**
+  - **Trigger:** let B be the best pa_qmix arm by SC10RW mean. If B − qmix_H ≥ +0.03 on SC10RW and B ≥ pa_vdn_aux1 − 0.02 on SC8RW, run confirmatory C3. C3 pits B against the same 5 baselines on SC10RW and SC8RW, with fresh seeds 30–39 and 40–49, the C1 test and Holm.
+  - **Otherwise:** log a negative result. Next candidates are an aux on own-state QMIX, and TarMAC/CommNet on both layouts.
