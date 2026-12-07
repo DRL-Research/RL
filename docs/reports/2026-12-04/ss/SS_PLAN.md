@@ -338,3 +338,21 @@ Symmetric gate with the best of 4 configs per side (flat A/B + attention A/B), 3
 - **Test:** seed bootstrap, one-sided, Holm over the 5 baselines within each layout, primary split eval_id.
 - **Claim if both pass:** "MAPS beats all five baselines on 8 and 10 cars", with the post-hoc config choice and the R6 deviation disclosed.
 - **If C3a passes and C3b fails, or the reverse:** report per layout.
+
+## C3 status (12-07): C3a complete, C3b stopped by the user at 45/80 jobs
+- **C3a (SC10RW, seeds 30–39, eval_id), maps_sched_q (QMIX-mixer scheduling MAPS) = 0.873:**
+  - Beats four baselines, all significant after Holm:
+
+    | baseline | SR | maps_sched_q − baseline |
+    |---|---:|---:|
+    | VDN | 0.669 | +0.204 |
+    | MAPPO | 0.491 | +0.382 |
+    | IPPO | 0.501 | +0.372 |
+    | central PPO | 0.109 | +0.764 |
+
+  - **QMIX 0.851: +0.022 [−0.046, +0.089], p_Holm 0.26, NOT significant.** eval_all +0.016 (n.s.), eval_val +0.009 (n.s.).
+  - References:
+    - priv QMIX 0.808: +0.065 [+0.014, +0.108]
+    - VDN-mixer scheduling MAPS 0.863: +0.010, n.s.
+  - The R6 screen's +0.067 over QMIX shrank to +0.022 on fresh seeds (regression to the mean). **On 10 cars MAPS still ties QMIX.**
+- **C3b (SC8RW, seeds 40–49):** stopped at 45/80 jobs on the user's request. The analysis is not run, and partial results are not to be interpreted. Finishing it needs the remaining 35 jobs (the runner skips completed DONE jobs).
