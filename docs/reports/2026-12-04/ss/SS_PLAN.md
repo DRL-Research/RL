@@ -356,3 +356,11 @@ Symmetric gate with the best of 4 configs per side (flat A/B + attention A/B), 3
     - VDN-mixer scheduling MAPS 0.863: +0.010, n.s.
   - The R6 screen's +0.067 over QMIX shrank to +0.022 on fresh seeds (regression to the mean). **On 10 cars MAPS still ties QMIX.**
 - **C3b (SC8RW, seeds 40–49):** stopped at 45/80 jobs on the user's request. The analysis is not run, and partial results are not to be interpreted. Finishing it needs the remaining 35 jobs (the runner skips completed DONE jobs).
+
+## Seed rule (user, 12-10) and R7 pre-registration
+- **Seed rule from now on:** 3 seeds per arm. If the key contrast is not significant, add 2 seeds per arm until it is significant, up to a maximum of 10. This is sequential testing: confirmatory rounds use an O'Brien–Fleming-style alpha split, with looks at n = 3, 5, 7, 9 and 10. Concretely, a look is declared significant only at one-sided p < 0.005 for n < 10, and at p < 0.025 at n = 10. Holm over the baselines applies at every look.
+- **C3b** is resumed as pre-registered (10 seeds; 35 jobs left).
+- **R7 (screen, SC10RW, seeds 0–2, tune → val):** does longer training help MAPS more than QMIX?
+  - Arms: maps_sched_q (C3 config) and qmix_H, both at 24 000 episodes.
+  - Comparators: R6 at 12 000 episodes gave QMIX 0.808 and maps_q lr 1e-3 0.875.
+  - **Rule:** if maps_q_24k − qmix_H_24k ≥ +0.05, the confirmatory recipe uses 24k episodes for **all** arms (equal budget). Otherwise it stays at 12k.

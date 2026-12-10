@@ -1,0 +1,12 @@
+{
+ "round": "R7",
+ "layouts": ["SC10RW"],
+ "seeds": [0, 1, 2],
+ "episodes": 24000,
+ "train_split": "tune",
+ "eval": "val",
+ "arms": {
+  "qmix_H_24k": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+  "maps_q_24k": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50"
+ }
+}
