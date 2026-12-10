@@ -209,6 +209,21 @@ class Replay:
     def sample_plan(self):
         return torch.as_tensor(self.sp[self._idx]), torch.as_tensor(self.nsp[self._idx])
 
+    def add_sched(self, go, valid):
+        """--aux-target sched/both: the FCFS scheduler's per-car decision (1 = go, 0 = yield) at
+        the plan state sp, and its validity mask (car active and present), for the transitions just
+        added by add() (call right after add with the same length)."""
+        if not hasattr(self, "fgo"):
+            self.fgo = np.zeros((self.cap, N_CTRL), np.float32)
+            self.fvalid = np.zeros((self.cap, N_CTRL), bool)
+        T = len(go)
+        for k in range(T):
+            j = (self.i - T + k) % self.cap
+            self.fgo[j], self.fvalid[j] = go[k], valid[k]
+
+    def sample_sched(self):
+        return torch.as_tensor(self.fgo[self._idx]), torch.as_tensor(self.fvalid[self._idx])
+
     def sample(self, b: int):
         idx = np.random.randint(0, self.n, size=b)
         self._idx = idx
@@ -261,6 +276,28 @@ class QMixLearner:
         self.master_aux = float(a.get("master_aux") or 0.0) if hm else 0.0
         if self.master_aux > 0 and not self.per_agent_z:
             raise ValueError("--master-aux needs --per-agent-z")
+        # --aux-target: what the aux head on z_i reads. order (default) = the arrival-order targets
+        # above; sched = BCE on the go(1)/yield(0) decision an AIM-style FCFS reservation scheduler
+        # (src/baseline/fcfs.py) takes for car i on the same global state, computed while ACTING
+        # and stored in replay (training-time target only: never used for actions, eval or the
+        # Worker's input); both = sum of the two losses, separate heads.
+        self.aux_target = str(a.get("aux_target") or "order") if hm else "order"
+        if self.aux_target not in ("order", "sched", "both"):
+            raise ValueError(f"--aux-target {self.aux_target}")
+        self.aux_order = self.master_aux > 0 and self.aux_target in ("order", "both")
+        self.aux_sched = self.master_aux > 0 and self.aux_target in ("sched", "both")
+        # --aux-pretrain-episodes N: while episodes < N the TD loss does not reach the Master (z is
+        # detached on the TD path); the Master and aux head(s) learn from the aux loss only.
+        # --aux-warmup-episodes M: aux weight ramps linearly 0 -> --master-aux over episodes [0, M].
+        self.aux_pretrain = int(a.get("aux_pretrain_episodes") or 0) if hm else 0
+        self.aux_warmup = int(a.get("aux_warmup_episodes") or 0) if hm else 0
+        if (self.aux_pretrain > 0 or self.aux_warmup > 0) and self.master_aux <= 0:
+            raise ValueError("--aux-pretrain-episodes / --aux-warmup-episodes need --master-aux > 0")
+        self._fcfs, self._sched_buf, self._aux_log = None, [], []
+        if self.aux_sched:
+            from src.baseline.fcfs import FCFSReservationPolicy
+            self._fcfs = FCFSReservationPolicy(margin=float(a.get("aux_fcfs_margin") or 0.25),
+                                               box=float(a.get("aux_fcfs_box") or 11.0))
         # ── P0 (z-coordination plan) ──
         self.master_arch = str(a.get("master_arch") or "mlp") if hm else "mlp"      # M3
         self.z_discrete = int(a.get("z_discrete") or 0) if hm else 0                # M4
@@ -296,7 +333,8 @@ class QMixLearner:
             if self.z_control == "randproj":   # frozen random Master: z = a fixed random function of s
                 for p_ in self.master.parameters():
                     p_.requires_grad_(False)
-        self.aux_head = nn.Linear(self.z_dim, 2) if self.master_aux > 0 else None
+        self.aux_head = nn.Linear(self.z_dim, 2) if self.aux_order else None
+        self.sched_head = nn.Linear(self.z_dim, 1) if self.aux_sched else None
         self._plan_step, self._plan_z = 0, None
         self._training = True
         self._sync()
@@ -307,6 +345,8 @@ class QMixLearner:
             m_params = [p_ for p_ in self.master.parameters() if p_.requires_grad]
             if self.aux_head is not None:
                 m_params += list(self.aux_head.parameters())
+            if self.sched_head is not None:
+                m_params += list(self.sched_head.parameters())
             groups = [{"params": params}]
             if m_params:
                 groups.append({"params": m_params, "lr": float(mlr) if mlr is not None else lr})
@@ -360,6 +400,9 @@ class QMixLearner:
         """Called by run_episode at reset: restart the --z-period plan clock (and, for
         --z-control shuffled, move the finished episode's states into the bank)."""
         self._plan_step, self._plan_z = 0, None
+        if self._fcfs is not None:
+            self._fcfs.episode_reset()
+            self._sched_buf = []
         if self._bank_pending:
             self._bank.extend(self._bank_pending)
             self._bank = self._bank[-5000:]
@@ -396,6 +439,10 @@ class QMixLearner:
 
     @torch.no_grad()
     def act(self, gs, ctrl, active):
+        if self._fcfs is not None and self._training:     # training-time aux target only
+            go = self._fcfs.decide(gs, active)
+            pres = np.any(np.asarray(gs, np.float32).reshape(N_SLOTS, -1)[:N_CTRL, :4] != 0, axis=1)
+            self._sched_buf.append((np.asarray(go, np.float32), np.asarray(active, bool) & pres))
         greedy = self._qvals(gs, ctrl, self.z_noise, train=True).argmax(-1).tolist()
         return [random.randint(0, 1) if random.random() < self.eps else g for g in greedy]
 
@@ -446,6 +493,17 @@ class QMixLearner:
             nsp = np.stack([(gs[p(t + 1)] if t + 1 < T else (ngs[t] if (t + 1) % k == 0 else gs[p(t)]))
                             for t in range(T)]) if T else ngs
             self.replay.add_plan(sp, nsp)
+            if self.aux_sched:
+                buf = self._sched_buf
+                if len(buf) == T:     # target at the plan step p(t) (aligned with sp)
+                    go = np.stack([buf[p(t)][0] for t in range(T)])
+                    valid = np.stack([buf[p(t)][1] for t in range(T)])
+                else:                 # caller acted without learner.act / episode_reset: no target
+                    go, valid = np.zeros((T, N_CTRL), np.float32), np.zeros((T, N_CTRL), bool)
+                self.replay.add_sched(go, valid)
+                self._sched_buf = []
+                if self._fcfs is not None:
+                    self._fcfs.episode_reset()
         self._plan_step, self._plan_z = 0, None   # also reset if the caller has no episode_reset hook
         self.episodes += 1
         self.eps = max(self.eps_final, 1.0 - (1.0 - self.eps_final) * self.episodes / self.eps_decay)
@@ -453,8 +511,13 @@ class QMixLearner:
             self._sync()
         if self.episodes < self.learning_starts:
             return None
+        self._aux_log = []
         losses = [self._train_step() for _ in range(self.updates_per_episode)]
-        return {"td_loss": float(np.mean(losses)), "epsilon": self.eps}
+        out = {"td_loss": float(np.mean(losses)), "epsilon": self.eps}
+        if self._aux_log:
+            for k in self._aux_log[0]:
+                out[k] = float(np.mean([d[k] for d in self._aux_log]))
+        return out
 
     def finish(self):
         pass
@@ -510,6 +573,13 @@ class QMixLearner:
         err = ((pred - tgt) ** 2).sum(-1) * mask.float()
         return err.sum() / mask.float().sum().clamp_min(1.0)
 
+    def _sched_loss(self, z):
+        """BCE(logit_i, FCFS go_i) over valid cars (active and present) of the sampled batch."""
+        go, valid = self.replay.sample_sched()
+        logit = self.sched_head(z.view(z.shape[0], N_CTRL, self.z_dim)).squeeze(-1)
+        bce = F.binary_cross_entropy_with_logits(logit, go, reduction="none") * valid.float()
+        return bce.sum() / valid.float().sum().clamp_min(1.0)
+
     def _train_step_maps_q(self) -> float:
         o, s, a, m, r, no, ns, nm, d = self.replay.sample(self.batch)
         B = o.shape[0]
@@ -518,9 +588,10 @@ class QMixLearner:
             sp = sp[torch.randperm(B)]
             nsp = nsp[torch.randperm(B)]
         z_clean = self._z(self.master, sp, self.z_noise)            # with gradient -> Master learns from TD
-        q = self.q(self._with_z(o, self._drop(z_clean))).view(B, N_CTRL, 2)
+        z_td = z_clean.detach() if self.episodes < self.aux_pretrain else z_clean   # --aux-pretrain-episodes
+        q = self.q(self._with_z(o, self._drop(z_td))).view(B, N_CTRL, 2)
         q_a = q.gather(-1, a.unsqueeze(-1)).squeeze(-1) * m.float()
-        q_tot = self.mixer(q_a, z_clean if self.mixer_z else s)
+        q_tot = self.mixer(q_a, z_td if self.mixer_z else s)
         with torch.no_grad():
             z_t = self._z(self.master_t, nsp)
             q_next_t = self.q_t(self._with_z(no, z_t)).view(B, N_CTRL, 2)
@@ -532,7 +603,20 @@ class QMixLearner:
             y = r + self.gamma * (1.0 - d) * self.mixer_t(q_next, z_t if self.mixer_z else ns)
         loss = F.mse_loss(q_tot, y)
         if self.master_aux > 0 and z_clean.requires_grad:
-            loss = loss + self.master_aux * self._aux_loss(z_clean, sp)
+            w = self.master_aux
+            if self.aux_warmup > 0:
+                w = w * min(1.0, self.episodes / self.aux_warmup)
+            aux, log = 0.0, {}
+            if self.aux_order:
+                l_o = self._aux_loss(z_clean, sp)
+                aux, log["aux_order"] = aux + l_o, float(l_o.item())
+            if self.aux_sched:
+                l_s = self._sched_loss(z_clean)
+                aux, log["aux_sched"] = aux + l_s, float(l_s.item())
+            if self.aux_warmup > 0 or self.aux_pretrain > 0 or self.aux_sched:
+                log["aux_w"] = w
+                self._aux_log.append(log)
+            loss = loss + w * aux
         if self.z_ib > 0 and z_clean.requires_grad:
             loss = loss + self.z_ib * z_clean.pow(2).mean()
         self.opt.zero_grad()

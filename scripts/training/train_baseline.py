@@ -105,6 +105,19 @@ def parse_args(argv=None):
     p.add_argument("--z-ib", type=float, default=0.0, help="maps_q: beta * E[z^2] bottleneck penalty.")
     p.add_argument("--master-aux", type=float, default=0.0,
                    help="maps_q + --per-agent-z: weight of the self-supervised arrival-order loss on z_i.")
+    p.add_argument("--aux-target", choices=("order", "sched", "both"), default="order",
+                   help="maps_q --master-aux target: order = arrival rank/gap regression (default); "
+                        "sched = BCE on the FCFS reservation scheduler's go/yield decision per car, "
+                        "computed while acting (training-time target only); both = sum, two heads")
+    p.add_argument("--aux-fcfs-margin", type=float, default=0.25,
+                   help="--aux-target sched/both: FCFS margin (s); default = E5 tune.json selection")
+    p.add_argument("--aux-fcfs-box", type=float, default=11.0,
+                   help="--aux-target sched/both: FCFS conflict-box half-size (m); default = E5 tune.json")
+    p.add_argument("--aux-pretrain-episodes", type=int, default=0,
+                   help="maps_q: for the first N episodes the TD loss does not update the Master "
+                        "(z detached on the TD path); Master + aux head trained by the aux loss only")
+    p.add_argument("--aux-warmup-episodes", type=int, default=0,
+                   help="maps_q: ramp the aux weight linearly from 0 to --master-aux over M episodes")
     p.add_argument("--z-override", choices=("none", "zero", "random"), default="none",
                    help="maps_q: zero -> z ≡ 0 (no channel), random -> z ~ U(-1,1) iid per step "
                         "(train and, via eval_job --proto-plan auto, eval).")
