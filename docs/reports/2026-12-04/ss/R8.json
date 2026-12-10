@@ -1,0 +1,14 @@
+{
+ "round": "R8",
+ "layouts": ["SC10RW", "SC8RW"],
+ "seeds": [0, 1, 2],
+ "episodes": 12000,
+ "train_split": "tune",
+ "eval": "val",
+ "arms": {
+  "q_sched": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --aux-target sched",
+  "q_both": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --aux-target both",
+  "q_order_pre": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --aux-pretrain-episodes 200 --aux-warmup-episodes 500",
+  "q_sched_pre": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --aux-target sched --aux-pretrain-episodes 200 --aux-warmup-episodes 500"
+ }
+}

@@ -364,3 +364,22 @@ Symmetric gate with the best of 4 configs per side (flat A/B + attention A/B), 3
   - Arms: maps_sched_q (C3 config) and qmix_H, both at 24 000 episodes.
   - Comparators: R6 at 12 000 episodes gave QMIX 0.808 and maps_q lr 1e-3 0.875.
   - **Rule:** if maps_q_24k − qmix_H_24k ≥ +0.05, the confirmatory recipe uses 24k episodes for **all** arms (equal budget). Otherwise it stays at 12k.
+
+## R8 pre-registration (screen; branch ss-sched-aux dbf0639; written before any R8 job)
+- **New, off-by-default options**, bit-identical to 5de22de with default flags (300-episode check):
+  - `--aux-target sched|both`: the Master's aux head predicts the FCFS reservation scheduler's go/yield for each car. These are training-time targets only; FCFS margin 0.25 s, box 11 m (the E5-tuned values).
+  - `--aux-pretrain-episodes 200`: the Master gets only aux gradients for the first 200 episodes.
+  - `--aux-warmup-episodes 500`: the aux weight ramps up linearly.
+- **Design:** SC10RW + SC8RW, seeds 0–2, 12 000 episodes, tune → val.
+- **Arms:**
+  - q_sched
+  - q_both
+  - q_order_pre (order aux + pretrain/warm-up)
+  - q_sched_pre
+- **Comparators:** R6, same seeds, split and budget, and default code identical:
+  - maps_q (order, no pretrain): SC10RW 0.875, SC8RW 0.950
+  - own QMIX H: SC10RW 0.808, SC8RW 0.802
+- **Rule:**
+  1. Let the best arm be the one with the highest mean over both layouts. It goes to confirmation if it is ≥ R6 maps_q − 0.01 on both layouts and ≥ QMIX + 0.05 on SC10RW.
+  2. If no new arm beats R6 maps_q on SC10RW by ≥ +0.02, keep the C3 recipe.
+- **Disclosure:** the sched target uses a hand-built scheduler as a training-time teacher. Execution is unchanged: each car sees its own state plus z_i.
