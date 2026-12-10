@@ -201,6 +201,15 @@ Full list of 24 in `NOTES_CONVERSATIONS.md` §5. The ones that changed conclusio
   - **C3a (12-07, SC10RW, seeds 30–39):** the QMIX-mixer scheduling MAPS (0.873) beats VDN, MAPPO, IPPO and central PPO, all significant. **It ties QMIX** (0.851, +0.022 [−0.046, +0.089], n.s. on all splits) and beats priv QMIX by +0.065. The R6 lead regressed on fresh seeds.
   - **C3b (SC8RW) stopped by the user at 45/80 jobs.** No analysis yet; resumable.
   - **Bottom line:** "beats all 5 baselines" holds on SC8RW (C1) only. On 10 cars, QMIX ties MAPS twice (C2, C3a).
+  - **12-10 plan to beat QMIX everywhere (running unattended):**
+    1. Resume C3b.
+    2. R7: 24k episodes, 3 seeds.
+    3. Scheduler-decision aux target (FCFS go/yield, training-time only), worktree RL-ss2, branch ss-sched-aux.
+    4. Master aux pretrain/warm-up + master lr.
+    5. Equal-budget tuning on SC10RW.
+    6. Sequential-seed confirmation on 8/10/12 cars.
+    - **Failure analysis (C2 + C3a, SC10RW eval_id):** MAPS and QMIX both fail ~13%, all car-car collisions, spread evenly over the 16 configs. FCFS reaches ~0.96, so the headroom is action precision, not information.
+  - **Seed rule (user, 12-10):** 3 seeds; +2 per arm while not significant; max 10.
 - **Decision tree after P10** (kept for the record; the paper wording is pre-registered):
   - **H1 + H2 confirmed (what happened, on eval_all):** C1 + partial C2 hold on SCH (post hoc scenario). Next: mechanism (E1, C2), then a pre-gated scenario (E6).
   - **H2 only (what happened on eval_id):** "z is used, but training with it does not beat training without it."
