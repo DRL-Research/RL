@@ -62,3 +62,8 @@ Mean SR over all 64 runs, by eval-time z:
 - No screen sessions (expected; autopilot finished 03:50, extension 04:53). No relaunch needed.
 - Job statuses: 392 done, 0 failed.
 - Idle until the 10:22 final review.
+
+## 10:22 — final review
+- Nothing running; report regenerated; B/C compare.py stats written. SUMMARY.md written.
+- Committed `59ca2fc` on night-2026-11-27 (reports + 4.9k small metadata files, no checkpoints). Not pushed, not merged.
+- Recurring check-in cron deleted. Night closed.
