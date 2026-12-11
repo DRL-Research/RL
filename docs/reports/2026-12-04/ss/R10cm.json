@@ -1,0 +1,365 @@
+{
+ "round": "R10cm",
+ "layout": "SC10RW",
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "episodes": 12000,
+ "train_split": "tune",
+ "evals": "val",
+ "arms": {
+  "cn_base": "--method commnet --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100",
+  "cn_tu50": "--method commnet --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+  "cn_lr1e3": "--method commnet --own-obs egof --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100",
+  "cn_lr25e5": "--method commnet --own-obs egof --lr 0.00025 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100",
+  "cn_h256": "--method commnet --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 256,256 --target-update-episodes 100",
+  "cn_ed1000": "--method commnet --own-obs egof --lr 0.0005 --eps-decay-episodes 1000 --hidden 128,128 --target-update-episodes 100",
+  "cn_upe4": "--method commnet --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100 --updates-per-episode 4",
+  "cn_qb256": "--method commnet --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100 --q-batch 256",
+  "cn_g098": "--method commnet --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100 --gamma 0.98",
+  "cn_msg8": "--method commnet --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100 --msg-dim 8",
+  "cn_r2": "--method commnet --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100 --comm-rounds 2",
+  "cn_msg8_r2": "--method commnet --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100 --msg-dim 8 --comm-rounds 2",
+  "tm_base": "--method tarmac --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100",
+  "tm_tu50": "--method tarmac --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+  "tm_lr1e3": "--method tarmac --own-obs egof --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100",
+  "tm_lr25e5": "--method tarmac --own-obs egof --lr 0.00025 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100",
+  "tm_h256": "--method tarmac --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 256,256 --target-update-episodes 100",
+  "tm_ed1000": "--method tarmac --own-obs egof --lr 0.0005 --eps-decay-episodes 1000 --hidden 128,128 --target-update-episodes 100",
+  "tm_upe4": "--method tarmac --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100 --updates-per-episode 4",
+  "tm_qb256": "--method tarmac --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100 --q-batch 256",
+  "tm_g098": "--method tarmac --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100 --gamma 0.98",
+  "tm_msg8": "--method tarmac --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100 --msg-dim 8",
+  "tm_r2": "--method tarmac --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100 --comm-rounds 2",
+  "tm_msg8_r2": "--method tarmac --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100 --msg-dim 8 --comm-rounds 2"
+ },
+ "note": "Screen (not confirmatory): CommNet/TarMAC equal-budget tuning on SC10RW, mirrors R9. Analyse with scripts/analysis/r10cm_screen.py, not ss_confirm --analyse-only.",
+ "shards": [
+  [
+   [
+    "cn_base",
+    0
+   ],
+   [
+    "cn_tu50",
+    0
+   ],
+   [
+    "cn_lr1e3",
+    0
+   ],
+   [
+    "cn_lr25e5",
+    0
+   ]
+  ],
+  [
+   [
+    "cn_h256",
+    0
+   ],
+   [
+    "cn_ed1000",
+    0
+   ],
+   [
+    "cn_upe4",
+    0
+   ],
+   [
+    "cn_qb256",
+    0
+   ]
+  ],
+  [
+   [
+    "cn_g098",
+    0
+   ],
+   [
+    "cn_msg8",
+    0
+   ],
+   [
+    "cn_r2",
+    0
+   ],
+   [
+    "cn_msg8_r2",
+    0
+   ]
+  ],
+  [
+   [
+    "tm_base",
+    0
+   ],
+   [
+    "tm_tu50",
+    0
+   ],
+   [
+    "tm_lr1e3",
+    0
+   ],
+   [
+    "tm_lr25e5",
+    0
+   ]
+  ],
+  [
+   [
+    "tm_h256",
+    0
+   ],
+   [
+    "tm_ed1000",
+    0
+   ],
+   [
+    "tm_upe4",
+    0
+   ],
+   [
+    "tm_qb256",
+    0
+   ]
+  ],
+  [
+   [
+    "tm_g098",
+    0
+   ],
+   [
+    "tm_msg8",
+    0
+   ],
+   [
+    "tm_r2",
+    0
+   ],
+   [
+    "tm_msg8_r2",
+    0
+   ]
+  ],
+  [
+   [
+    "cn_base",
+    1
+   ],
+   [
+    "cn_tu50",
+    1
+   ],
+   [
+    "cn_lr1e3",
+    1
+   ],
+   [
+    "cn_lr25e5",
+    1
+   ]
+  ],
+  [
+   [
+    "cn_h256",
+    1
+   ],
+   [
+    "cn_ed1000",
+    1
+   ],
+   [
+    "cn_upe4",
+    1
+   ],
+   [
+    "cn_qb256",
+    1
+   ]
+  ],
+  [
+   [
+    "cn_g098",
+    1
+   ],
+   [
+    "cn_msg8",
+    1
+   ],
+   [
+    "cn_r2",
+    1
+   ],
+   [
+    "cn_msg8_r2",
+    1
+   ]
+  ],
+  [
+   [
+    "tm_base",
+    1
+   ],
+   [
+    "tm_tu50",
+    1
+   ],
+   [
+    "tm_lr1e3",
+    1
+   ],
+   [
+    "tm_lr25e5",
+    1
+   ]
+  ],
+  [
+   [
+    "tm_h256",
+    1
+   ],
+   [
+    "tm_ed1000",
+    1
+   ],
+   [
+    "tm_upe4",
+    1
+   ],
+   [
+    "tm_qb256",
+    1
+   ]
+  ],
+  [
+   [
+    "tm_g098",
+    1
+   ],
+   [
+    "tm_msg8",
+    1
+   ],
+   [
+    "tm_r2",
+    1
+   ],
+   [
+    "tm_msg8_r2",
+    1
+   ]
+  ],
+  [
+   [
+    "cn_base",
+    2
+   ],
+   [
+    "cn_tu50",
+    2
+   ],
+   [
+    "cn_lr1e3",
+    2
+   ],
+   [
+    "cn_lr25e5",
+    2
+   ]
+  ],
+  [
+   [
+    "cn_h256",
+    2
+   ],
+   [
+    "cn_ed1000",
+    2
+   ],
+   [
+    "cn_upe4",
+    2
+   ],
+   [
+    "cn_qb256",
+    2
+   ]
+  ],
+  [
+   [
+    "cn_g098",
+    2
+   ],
+   [
+    "cn_msg8",
+    2
+   ],
+   [
+    "cn_r2",
+    2
+   ],
+   [
+    "cn_msg8_r2",
+    2
+   ]
+  ],
+  [
+   [
+    "tm_base",
+    2
+   ],
+   [
+    "tm_tu50",
+    2
+   ],
+   [
+    "tm_lr1e3",
+    2
+   ],
+   [
+    "tm_lr25e5",
+    2
+   ]
+  ],
+  [
+   [
+    "tm_h256",
+    2
+   ],
+   [
+    "tm_ed1000",
+    2
+   ],
+   [
+    "tm_upe4",
+    2
+   ],
+   [
+    "tm_qb256",
+    2
+   ]
+  ],
+  [
+   [
+    "tm_g098",
+    2
+   ],
+   [
+    "tm_msg8",
+    2
+   ],
+   [
+    "tm_r2",
+    2
+   ],
+   [
+    "tm_msg8_r2",
+    2
+   ]
+  ]
+ ]
+}

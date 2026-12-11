@@ -1,0 +1,75 @@
+{
+ "round": "R11h",
+ "layout": "SC10RW",
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "episodes": 12000,
+ "train_split": "tune",
+ "evals": "val",
+ "arms": {
+  "q_both": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --aux-target both",
+  "qb_zero": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --aux-target both --z-override zero",
+  "qb_randproj": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --aux-target both --z-control randproj",
+  "qb_shuffled": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --aux-target both --z-control shuffled"
+ },
+ "note": "Screen (not confirmatory): matched-hierarchy controls for q_both (claims C1/C2). Analyse with scripts/analysis/r10cm_screen.py --plan.",
+ "shards": [
+  [
+   [
+    "q_both",
+    0
+   ],
+   [
+    "q_both",
+    1
+   ],
+   [
+    "q_both",
+    2
+   ],
+   [
+    "qb_zero",
+    0
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    1
+   ],
+   [
+    "qb_zero",
+    2
+   ],
+   [
+    "qb_randproj",
+    0
+   ],
+   [
+    "qb_randproj",
+    1
+   ]
+  ],
+  [
+   [
+    "qb_randproj",
+    2
+   ],
+   [
+    "qb_shuffled",
+    0
+   ],
+   [
+    "qb_shuffled",
+    1
+   ],
+   [
+    "qb_shuffled",
+    2
+   ]
+  ]
+ ]
+}
