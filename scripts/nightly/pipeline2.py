@@ -33,7 +33,8 @@ import numpy as np
 import pandas as pd
 
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-PY = os.path.expanduser("~/.venvs/maps-resub/bin/python")
+# the active venv (cloud .venv) if any, else the Mac venv; MAPS_PY overrides
+PY = os.environ.get("MAPS_PY") or (sys.executable if sys.prefix != sys.base_prefix else os.path.expanduser("~/.venvs/maps-resub/bin/python"))
 OUT = os.path.join(R, "results", "P2")
 MAN = os.path.join(R, "eval_manifests", "SC")
 LOG = os.path.join(OUT, "pipeline.log")

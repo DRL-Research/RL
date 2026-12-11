@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Run one shard of a confirmatory round in a cloud session and push only its
+# conclusion files (per-job summary.json, config.json, sr.json) to scenario-search.
+#
+#   bash scripts/cloud_shard.sh docs/reports/2026-12-04/ss/C5.json 3
+#
+# Each job writes to results/SS/<round>/<arm>/seed_<s>/, so shards never touch
+# the same files; the push rebases on whatever other shards pushed meanwhile.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+PLAN=$1
+K=$2
+BRANCH=${BRANCH:-scenario-search}
+ROUND=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['round'])" "$PLAN")
+
+[ -x .venv/bin/python ] || SMOKE=0 bash scripts/cloud_setup.sh
+.venv/bin/python scripts/nightly/ss_confirm.py --plan "$PLAN" --shard "$K" --ncores 4
+RC=$?
+
+FILES=$(python3 - "$PLAN" "$K" <<'EOF'
+import json, os, sys
+p = json.load(open(sys.argv[1])); k = int(sys.argv[2])
+for arm, s in p["shards"][k]:
+    d = f"results/SS/{p['round']}/{arm}/seed_{s}"
+    for f in ("summary.json", "config.json", "sr.json"):
+        if os.path.exists(os.path.join(d, f)):
+            print(os.path.join(d, f))
+EOF
+)
+[ -n "$FILES" ] || { echo "shard $K: no conclusion files (rc $RC)"; exit 1; }
+
+git fetch origin "$BRANCH" && git checkout -q "$BRANCH" 2>/dev/null || git checkout -q -B "$BRANCH" "origin/$BRANCH"
+git add -f $FILES
+git commit -q -m "$ROUND shard $K: conclusion files ($(echo "$FILES" | grep -c sr.json) jobs, rc $RC)" || true
+for i in 1 2 3 4 5; do
+  git pull -q --rebase origin "$BRANCH" && git push -q origin "HEAD:$BRANCH" && { echo "shard $K pushed (rc $RC)"; exit $RC; }
+  sleep $((i * 10))
+done
+echo "shard $K: push failed"; exit 1

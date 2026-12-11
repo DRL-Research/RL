@@ -1,0 +1,266 @@
+{
+ "round": "C5",
+ "layout": "SC8RW",
+ "seeds": [
+  60,
+  61,
+  62,
+  63,
+  64,
+  65,
+  66,
+  67,
+  68,
+  69
+ ],
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id,all,val",
+ "arms": {
+  "q_both": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --aux-target both",
+  "vdn": "--method vdn --own-obs egof --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+  "qmix": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100",
+  "mappo": "--method mappo --own-obs egof --lr 0.0003 --ent-coef 0.05",
+  "ippo": "--method ippo --own-obs egof --lr 0.0003 --ent-coef 0.05",
+  "central_ppo": "--method central_ppo --lr 0.003 --ent-coef 0.01",
+  "ref_priv_qmix": "--method qmix --own-obs egof --sense-radius inf --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100",
+  "ref_maps_sched_q": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50"
+ },
+ "primary": "q_both",
+ "baselines": [
+  "vdn",
+  "qmix",
+  "mappo",
+  "ippo",
+  "central_ppo"
+ ],
+ "references": [
+  "ref_priv_qmix",
+  "ref_maps_sched_q"
+ ],
+ "looks": [
+  3,
+  5,
+  7,
+  9,
+  10
+ ],
+ "alpha_one_sided": {
+  "3": 0.005,
+  "5": 0.005,
+  "7": 0.005,
+  "9": 0.005,
+  "10": 0.025
+ },
+ "extended_arms": [
+  "q_both",
+  "qmix",
+  "ref_maps_sched_q"
+ ],
+ "shards": [
+  [
+   [
+    "q_both",
+    60
+   ],
+   [
+    "ref_maps_sched_q",
+    64
+   ],
+   [
+    "qmix",
+    64
+   ],
+   [
+    "vdn",
+    62
+   ]
+  ],
+  [
+   [
+    "q_both",
+    61
+   ],
+   [
+    "ref_maps_sched_q",
+    65
+   ],
+   [
+    "qmix",
+    65
+   ],
+   [
+    "ippo",
+    62
+   ]
+  ],
+  [
+   [
+    "q_both",
+    62
+   ],
+   [
+    "ref_maps_sched_q",
+    66
+   ],
+   [
+    "qmix",
+    66
+   ],
+   [
+    "central_ppo",
+    62
+   ]
+  ],
+  [
+   [
+    "q_both",
+    63
+   ],
+   [
+    "ref_maps_sched_q",
+    67
+   ],
+   [
+    "qmix",
+    67
+   ]
+  ],
+  [
+   [
+    "q_both",
+    64
+   ],
+   [
+    "ref_maps_sched_q",
+    68
+   ],
+   [
+    "qmix",
+    68
+   ]
+  ],
+  [
+   [
+    "q_both",
+    65
+   ],
+   [
+    "ref_maps_sched_q",
+    69
+   ],
+   [
+    "qmix",
+    69
+   ]
+  ],
+  [
+   [
+    "q_both",
+    66
+   ],
+   [
+    "ref_priv_qmix",
+    60
+   ],
+   [
+    "mappo",
+    60
+   ],
+   [
+    "ippo",
+    60
+   ]
+  ],
+  [
+   [
+    "q_both",
+    67
+   ],
+   [
+    "ref_priv_qmix",
+    61
+   ],
+   [
+    "mappo",
+    61
+   ],
+   [
+    "central_ppo",
+    60
+   ]
+  ],
+  [
+   [
+    "q_both",
+    68
+   ],
+   [
+    "ref_priv_qmix",
+    62
+   ],
+   [
+    "mappo",
+    62
+   ],
+   [
+    "vdn",
+    61
+   ]
+  ],
+  [
+   [
+    "q_both",
+    69
+   ],
+   [
+    "qmix",
+    60
+   ],
+   [
+    "qmix",
+    61
+   ],
+   [
+    "vdn",
+    60
+   ]
+  ],
+  [
+   [
+    "ref_maps_sched_q",
+    60
+   ],
+   [
+    "ref_maps_sched_q",
+    62
+   ],
+   [
+    "qmix",
+    62
+   ],
+   [
+    "ippo",
+    61
+   ]
+  ],
+  [
+   [
+    "ref_maps_sched_q",
+    61
+   ],
+   [
+    "ref_maps_sched_q",
+    63
+   ],
+   [
+    "qmix",
+    63
+   ],
+   [
+    "central_ppo",
+    61
+   ]
+  ]
+ ]
+}

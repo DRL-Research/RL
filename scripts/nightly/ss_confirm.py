@@ -37,8 +37,21 @@ def load(path):
     return plan, out
 
 
+def write_sr(plan, d):
+    """Small per-job conclusion file (committed in place of the eval CSVs)."""
+    res = {sp: P5.sr(os.path.join(d, f"eval_{sp}_trained")) for sp in splits(plan)}
+    json.dump(res, open(os.path.join(d, "sr.json"), "w"), indent=2)
+
+
 def job(plan, out, arm, seed):
     d = os.path.join(out, arm, f"seed_{seed}")
+    rc = job_inner(plan, out, arm, seed, d)
+    if rc == 0:
+        write_sr(plan, d)
+    return rc
+
+
+def job_inner(plan, out, arm, seed, d):
     rc = P5.run_job(d, seed, plan["episodes"], plan.get("train_split", "id"), plan.get("evals", "id,all"),
                     plan["arms"][arm], layout=plan["layout"])
     if rc != 0:
@@ -53,13 +66,18 @@ def splits(plan):
     return plan.get("evals", "id,all").split(",") + list(plan.get("extra_evals", {}))
 
 
-def per_seed(out, arm, split):
+def per_seed(out, arm, split, seeds=None):
+    """SR per seed; reads eval.csv, else the committed sr.json. seeds: restrict to these (a look)."""
     d = os.path.join(out, arm)
     if not os.path.isdir(d):
         return {}
     res = {}
     for s in sorted(os.listdir(d)):
+        if seeds is not None and s not in {f"seed_{x}" for x in seeds}:
+            continue
         v = P5.sr(os.path.join(d, s, f"eval_{split}_trained"))
+        if v is None and os.path.exists(os.path.join(d, s, "sr.json")):
+            v = json.load(open(os.path.join(d, s, "sr.json"))).get(split)
         if v is not None:
             res[s] = v
     return res
@@ -82,12 +100,15 @@ def holm(ps):
     return adj
 
 
-def analyse(plan, out):
+def analyse(plan, out, look=None):
+    """look=n: use only the first n plan seeds (sequential look); writes analysis_look{n}.json / tables_look{n}.md."""
     P_ = plan["primary"]
-    res = {"round": plan["round"], "primary": P_, "splits": {}}
-    lines = [f"# {plan['round']} confirmatory comparison ({plan['layout']}, primary {P_})", ""]
+    seeds = plan["seeds"][:look] if look else None
+    res = {"round": plan["round"], "primary": P_, "look_n": look, "seeds": seeds, "splits": {}}
+    title = f" — look n={look} (seeds {seeds[0]}–{seeds[-1]})" if look else ""
+    lines = [f"# {plan['round']} confirmatory comparison ({plan['layout']}, primary {P_}){title}", ""]
     for sp in splits(plan):
-        arms = {a: per_seed(out, a, sp) for a in plan["arms"]}
+        arms = {a: per_seed(out, a, sp, seeds) for a in plan["arms"]}
         pv = list(arms[P_].values())
         r = {"mean": {a: (float(np.mean(list(v.values()))) if v else None) for a, v in arms.items()},
              "n": {a: len(v) for a, v in arms.items()}, "vs": {}}
@@ -112,8 +133,9 @@ def analyse(plan, out):
             else:
                 lines.append(f"| {a} | {cell} | – | – | – | – |")
         lines.append("")
-    json.dump(res, open(os.path.join(out, "analysis.json"), "w"), indent=2)
-    open(os.path.join(out, "tables.md"), "w").write("\n".join(lines) + "\n")
+    sfx = f"_look{look}" if look else ""
+    json.dump(res, open(os.path.join(out, f"analysis{sfx}.json"), "w"), indent=2)
+    open(os.path.join(out, f"tables{sfx}.md"), "w").write("\n".join(lines) + "\n")
     return res
 
 
@@ -122,17 +144,28 @@ def main():
     ap.add_argument("--plan", required=True)
     ap.add_argument("--ncores", type=int, default=9)
     ap.add_argument("--analyse-only", action="store_true")
+    ap.add_argument("--look", type=int, help="analyse only the first N plan seeds (sequential look)")
+    ap.add_argument("--shard", type=int, help="run only plan['shards'][K] ([arm, seed] pairs); no analysis")
     a = ap.parse_args()
     plan, out = load(a.plan)
+    if a.shard is not None:   # per-shard log so parallel sessions never share a file
+        P2.LOG = os.path.join(out, f"pipeline_shard{a.shard:02d}.log")
     P5.NCORES = a.ncores
     P5.PILOT_LAYOUTS = {plan["layout"]: layout_env_vars(plan["layout"])}
     P5.DEADLINE = None
     if not a.analyse_only:
         js = [(arm, s) for s in plan["seeds"] for arm in plan["arms"]]   # seed-major: every arm fills evenly
+        if a.shard is not None:
+            js = [tuple(j) for j in plan["shards"][a.shard]]
         P2.log(f"{plan['round']} start: {len(js)} jobs")
         P5.pmap(lambda arm, s: job(plan, out, arm, s), js, False)
         P2.log(f"{plan['round']} jobs done")
-    analyse(plan, out)
+        if a.shard is not None:
+            bad = [j for j in js if not os.path.exists(os.path.join(out, j[0], f"seed_{j[1]}", "sr.json"))]
+            if bad:
+                P2.log(f"shard {a.shard}: FAILED jobs {bad}")
+            sys.exit(1 if bad else 0)
+    analyse(plan, out, a.look)
     if not a.analyse_only:
         open(os.path.join(out, "ROUND_DONE"), "w").write(dt.datetime.now().isoformat())
 
