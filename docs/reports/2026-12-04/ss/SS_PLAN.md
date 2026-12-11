@@ -419,3 +419,5 @@ Tuning lifts QMIX by +0.10. q_both's 3-seed lead shrinks to +0.015 (0.923 vs 0.9
 Per the R9 rule, QMIX in C4 = qT_tu100. Priv QMIX reference uses the same tu100 setting (disclosed: matched to the tuned QMIX).
 
 ## C4 launch — look 1 (n=3, seeds 50–52), SC10RW, sequential rule as pre-registered above
+Look 1 (n=3, eval_id): q_both 0.879; QMIX(tuned) 0.915 (−0.035, n.s.); VDN .627, MAPPO .590, IPPO .429, central PPO .108 all sig. Refs: priv QMIX .823, C3 recipe maps_sched_q **0.942**.
+Not all 5 significant → look 2: add seeds 53, 54 (n=5). Note: in these 3 seeds the C3 recipe beats q_both; R8's q_both edge did not carry over. Reported as is; primary unchanged per prereg.
