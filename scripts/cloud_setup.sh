@@ -40,7 +40,7 @@ if [ "$(uname -s)" = "Linux" ]; then
   command -v uv >/dev/null 2>&1 || EXTRA=(--extra-index-url "$TORCH_INDEX")
 fi
 
-"${PIP[@]}" "${EXTRA[@]}" -r requirements-resub.lock.txt
+"${PIP[@]}" ${EXTRA[@]+"${EXTRA[@]}"} -r requirements-resub.lock.txt
 "${PIP[@]}" --no-deps -e .
 
 "$VENV/bin/python" -c "import torch, gymnasium, highway_env, stable_baselines3, src, highwayenv; print('imports ok; torch', torch.__version__, 'python', __import__('sys').version.split()[0])"
