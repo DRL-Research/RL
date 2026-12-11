@@ -423,3 +423,4 @@ Look 1 (n=3, eval_id): q_both 0.879; QMIX(tuned) 0.915 (−0.035, n.s.); VDN .62
 Not all 5 significant → look 2: add seeds 53, 54 (n=5). Note: in these 3 seeds the C3 recipe beats q_both; R8's q_both edge did not carry over. Reported as is; primary unchanged per prereg.
 Look 2 (n=5, eval_id): q_both 0.895; QMIX 0.906 (−0.011 [−0.057,+0.032], n.s.); VDN/MAPPO/IPPO/central PPO all sig (p_Holm<1e-4). Refs: priv QMIX .808 (+0.087), C3 recipe .891 (+0.004).
 → Look 3 (n=7, seeds 55–56). Compute saving (disclosed): VDN, MAPPO, IPPO, central PPO, and priv QMIX are already beaten at p≈0 and are not extended. Extra seeds run only for q_both, QMIX and the C3-recipe reference (C4_ext.json, same output dir). Holm stays over all 5, using the available seeds.
+Look 3 (n=7 for q_both/QMIX/C3 ref): q_both 0.904; QMIX 0.869 (+0.036 [−0.018,+0.092], p 0.10 — needs <0.005). Other 4 still sig. → Look 4 (n=9, seeds 57–58).
