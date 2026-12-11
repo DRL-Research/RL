@@ -1,0 +1,30 @@
+{
+ "round": "C4",
+ "layout": "SC10RW",
+ "seeds": [
+  50,
+  51,
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58
+ ],
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id,all,val",
+ "arms": {
+  "q_both": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --aux-target both",
+  "qmix": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100",
+  "ref_maps_sched_q": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50"
+ },
+ "primary": "q_both",
+ "baselines": [
+  "qmix"
+ ],
+ "references": [
+  "ref_maps_sched_q"
+ ]
+}

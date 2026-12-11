@@ -379,3 +379,62 @@ eval_id: maps_sched_q 0.924 vs VDN 0.761 (+0.163), QMIX 0.827 (+0.097 [+0.051,+0
 eval_all: vs QMIX +0.088 [+0.041,+0.133] sig. eval_val: vs QMIX +0.094 [+0.049,+0.140] sig.
 References: priv QMIX 0.841 (+0.083), VDN-mixer MAPS 0.891 (+0.033 [−0.005,+0.071]).
 Disclosure: recipe (QMIX mixer, lr 1e-3) was selected post-hoc in R6 (deviation from R6 rule); C3b uses fresh seeds 40–49. Run at 10 seeds under the earlier fixed-n protocol (pre-dates the sequential rule).
+## R8 pre-registration (screen; branch ss-sched-aux dbf0639; written before any R8 job)
+- **New, off-by-default options**, bit-identical to 5de22de with default flags (300-episode check):
+  - `--aux-target sched|both`: the Master's aux head predicts the FCFS reservation scheduler's go/yield for each car. These are training-time targets only; FCFS margin 0.25 s, box 11 m (the E5-tuned values).
+  - `--aux-pretrain-episodes 200`: the Master gets only aux gradients for the first 200 episodes.
+  - `--aux-warmup-episodes 500`: the aux weight ramps up linearly.
+- **Design:** SC10RW + SC8RW, seeds 0–2, 12 000 episodes, tune → val.
+- **Arms:**
+  - q_sched
+  - q_both
+  - q_order_pre (order aux + pretrain/warm-up)
+  - q_sched_pre
+- **Comparators:** R6, same seeds, split and budget, and default code identical:
+  - maps_q (order, no pretrain): SC10RW 0.875, SC8RW 0.950
+  - own QMIX H: SC10RW 0.808, SC8RW 0.802
+- **Rule:**
+  1. Let the best arm be the one with the highest mean over both layouts. It goes to confirmation if it is ≥ R6 maps_q − 0.01 on both layouts and ≥ QMIX + 0.05 on SC10RW.
+  2. If no new arm beats R6 maps_q on SC10RW by ≥ +0.02, keep the C3 recipe.
+- **Disclosure:** the sched target uses a hand-built scheduler as a training-time teacher. Execution is unchanged: each car sees its own state plus z_i.
+
+## R8 results (12-11) — eval_val, seeds 0–2, 12k
+| arm | SC10RW per seed | mean | SC8RW per seed | mean |
+|---|---|---:|---|---:|
+| q_sched | .781 .563 .975 | 0.773 | .775 .856 .900 | 0.844 |
+| q_both | .925 .900 .944 | **0.923** | .931 .900 .944 | **0.925** |
+| q_order_pre | .869 .888 .925 | 0.894 | .900 .725 .950 | 0.858 |
+| q_sched_pre | .863 .919 .925 | 0.902 | .944 .938 .819 | 0.900 |
+Comparators (R6): maps_q 0.875 / 0.950; QMIX H 0.808 / 0.802.
+
+**Rule outcome.** The best arm is q_both (mean 0.924). Clause 1 is met on SC10RW (0.923 ≥ 0.865 and ≥ QMIX + 0.05) but missed on SC8RW (0.925 < 0.940). Clause 2 does not fire: q_both beats R6 maps_q on SC10RW by +0.048. The pre-registered rule did not cover this case (the clauses disagree).
+**Decision (disclosed deviation):**
+- SC8RW keeps the C3 recipe, which is already confirmed (C3b).
+- q_both becomes the SC10RW candidate, since SC10RW is the open layout. It also fixes the weak-seed spread (SC10RW range .900–.944 vs .725–.931 before).
+- The scheduler target alone is unstable (one seed at .563). It helps only when combined with the order target.
+
+## R9 pre-registration — equal-budget QMIX tuning on SC10RW (written before any R9 job)
+- **Why:** MAPS has now had 22 configs on these layouts (15 + R6 3 + R8 4), QMIX 9. R9 gives QMIX 12 more configs → 21. These are one-factor changes around qmix_H: lr, hidden size, target update, ε decay, mixer embed, updates/episode, batch, γ, plus 2 combos. See R9.json.
+- **Design:** SC10RW, seeds 0–2, 12k episodes, tune → val. Comparator: qmix_H R6 0.808 (same seeds, split and code).
+- **Rule:** the best QMIX config by SC10RW val mean (qmix_H included) is QMIX's arm in confirmatory C4.
+- **C4 (pre-registered here):**
+  - Arms:
+    - q_both (primary).
+    - 5 baselines: VDN, MAPPO, IPPO and central PPO as in C3, plus QMIX = the R9 winner.
+    - References: priv QMIX and maps_sched_q (C3 recipe).
+  - Data: SC10RW, fresh seeds 50+, eval_id primary.
+  - Test: one-sided seed bootstrap, Holm over the 5.
+  - Sequential seed rule: looks at n = 3, 5, 7, 9, 10; significant only at p < 0.005 for n < 10 and p < 0.025 at n = 10.
+  - Stop for all baselines at the first look where all 5 are significant, or at n = 10.
+
+## R9 results (12-11) — QMIX equal-budget tuning, SC10RW val, seeds 0–2
+Best config: **qT_tu100** (target update every 100 episodes), 0.908 (.888 .900 .938). Next best: lr 2.5e-4 0.883, lr 1e-3 + h256 0.883, me64 0.865. Old qmix_H: 0.808.
+Tuning lifts QMIX by +0.10. q_both's 3-seed lead shrinks to +0.015 (0.923 vs 0.908). The equal-budget question was material: the old QMIX config was under-tuned.
+Per the R9 rule, QMIX in C4 = qT_tu100. Priv QMIX reference uses the same tu100 setting (disclosed: matched to the tuned QMIX).
+
+## C4 launch — look 1 (n=3, seeds 50–52), SC10RW, sequential rule as pre-registered above
+Look 1 (n=3, eval_id): q_both 0.879; QMIX(tuned) 0.915 (−0.035, n.s.); VDN .627, MAPPO .590, IPPO .429, central PPO .108 all sig. Refs: priv QMIX .823, C3 recipe maps_sched_q **0.942**.
+Not all 5 significant → look 2: add seeds 53, 54 (n=5). Note: in these 3 seeds the C3 recipe beats q_both; R8's q_both edge did not carry over. Reported as is; primary unchanged per prereg.
+Look 2 (n=5, eval_id): q_both 0.895; QMIX 0.906 (−0.011 [−0.057,+0.032], n.s.); VDN/MAPPO/IPPO/central PPO all sig (p_Holm<1e-4). Refs: priv QMIX .808 (+0.087), C3 recipe .891 (+0.004).
+→ Look 3 (n=7, seeds 55–56). Compute saving (disclosed): VDN, MAPPO, IPPO, central PPO, and priv QMIX are already beaten at p≈0 and are not extended. Extra seeds run only for q_both, QMIX and the C3-recipe reference (C4_ext.json, same output dir). Holm stays over all 5, using the available seeds.
+Look 3 (n=7 for q_both/QMIX/C3 ref): q_both 0.904; QMIX 0.869 (+0.036 [−0.018,+0.092], p 0.10 — needs <0.005). Other 4 still sig. → Look 4 (n=9, seeds 57–58).
