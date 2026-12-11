@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Run one shard of a confirmatory round in a cloud session and push only its
-# conclusion files (per-job summary.json, config.json, sr.json) to scenario-search.
+# conclusion files (per-job summary.json, config.json, sr.json, job.json,
+# JOB_DONE and eval_<split>_trained/{eval.csv,DONE,summary.json}; never logs or checkpoints) to scenario-search.
 #
 #   bash scripts/cloud_shard.sh docs/reports/2026-12-04/ss/C5.json 3
 #
@@ -22,9 +23,13 @@ import json, os, sys
 p = json.load(open(sys.argv[1])); k = int(sys.argv[2])
 for arm, s in p["shards"][k]:
     d = f"results/SS/{p['round']}/{arm}/seed_{s}"
-    for f in ("summary.json", "config.json", "sr.json"):
+    for f in ("summary.json", "config.json", "sr.json", "job.json", "JOB_DONE"):
         if os.path.exists(os.path.join(d, f)):
             print(os.path.join(d, f))
+    for e in sorted(os.listdir(d)) if os.path.isdir(d) else []:   # eval_<split>_trained/{eval.csv,DONE}
+        for f in ("eval.csv", "DONE", "summary.json"):
+            if e.startswith("eval_") and os.path.isfile(os.path.join(d, e, f)):
+                print(os.path.join(d, e, f))
 EOF
 )
 [ -n "$FILES" ] || { echo "shard $K: no conclusion files (rc $RC)"; exit 1; }
