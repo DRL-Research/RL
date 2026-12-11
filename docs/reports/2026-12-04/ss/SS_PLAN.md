@@ -373,3 +373,9 @@ Symmetric gate with the best of 4 configs per side (flat A/B + attention A/B), 3
 
 Gap +0.033 < +0.05 → pre-registered rule: confirmation stays at **12k** episodes.
 Note: both arms gain from 24k vs R6 12k (QMIX 0.808→0.865, MAPS 0.875→0.898); the MAPS lead shrinks (+0.067→+0.033). Longer training helps QMIX more, so it is not a route to separating the methods.
+
+## C3b results (12-11) — SC8RW, maps_sched_q, seeds 40–49, confirmatory (pre-registered; resumed after pause at 45/80, no changes)
+eval_id: maps_sched_q 0.924 vs VDN 0.761 (+0.163), QMIX 0.827 (+0.097 [+0.051,+0.142], p_Holm 0.0001), MAPPO 0.786 (+0.138), IPPO 0.758 (+0.166), central PPO 0.276 (+0.648). **All 5 significant after Holm.**
+eval_all: vs QMIX +0.088 [+0.041,+0.133] sig. eval_val: vs QMIX +0.094 [+0.049,+0.140] sig.
+References: priv QMIX 0.841 (+0.083), VDN-mixer MAPS 0.891 (+0.033 [−0.005,+0.071]).
+Disclosure: recipe (QMIX mixer, lr 1e-3) was selected post-hoc in R6 (deviation from R6 rule); C3b uses fresh seeds 40–49. Run at 10 seeds under the earlier fixed-n protocol (pre-dates the sequential rule).
