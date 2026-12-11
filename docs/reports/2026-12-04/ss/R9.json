@@ -1,0 +1,28 @@
+{
+ "round": "R9",
+ "layouts": [
+  "SC10RW"
+ ],
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "episodes": 12000,
+ "train_split": "tune",
+ "eval": "val",
+ "arms": {
+  "qT_lr1e3": "--method qmix --own-obs egof --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+  "qT_lr25e5": "--method qmix --own-obs egof --lr 0.00025 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+  "qT_h256": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 256,256 --target-update-episodes 50",
+  "qT_lr1e3_h256": "--method qmix --own-obs egof --lr 0.001 --eps-decay-episodes 450 --hidden 256,256 --target-update-episodes 50",
+  "qT_tu20": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 20",
+  "qT_tu100": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100",
+  "qT_ed1000": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 1000 --hidden 128,128 --target-update-episodes 50",
+  "qT_me64": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --mixer-embed 64",
+  "qT_upe4": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4",
+  "qT_qb256": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --q-batch 256",
+  "qT_g098": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --gamma 0.98",
+  "qT_h256_tu100": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 256,256 --target-update-episodes 100"
+ }
+}

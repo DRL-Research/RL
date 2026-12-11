@@ -383,3 +383,32 @@ Symmetric gate with the best of 4 configs per side (flat A/B + attention A/B), 3
   1. Let the best arm be the one with the highest mean over both layouts. It goes to confirmation if it is ≥ R6 maps_q − 0.01 on both layouts and ≥ QMIX + 0.05 on SC10RW.
   2. If no new arm beats R6 maps_q on SC10RW by ≥ +0.02, keep the C3 recipe.
 - **Disclosure:** the sched target uses a hand-built scheduler as a training-time teacher. Execution is unchanged: each car sees its own state plus z_i.
+
+## R8 results (12-11) — eval_val, seeds 0–2, 12k
+| arm | SC10RW per seed | mean | SC8RW per seed | mean |
+|---|---|---:|---|---:|
+| q_sched | .781 .563 .975 | 0.773 | .775 .856 .900 | 0.844 |
+| q_both | .925 .900 .944 | **0.923** | .931 .900 .944 | **0.925** |
+| q_order_pre | .869 .888 .925 | 0.894 | .900 .725 .950 | 0.858 |
+| q_sched_pre | .863 .919 .925 | 0.902 | .944 .938 .819 | 0.900 |
+Comparators (R6): maps_q 0.875 / 0.950; QMIX H 0.808 / 0.802.
+
+**Rule outcome.** The best arm is q_both (mean 0.924). Clause 1 is met on SC10RW (0.923 ≥ 0.865 and ≥ QMIX + 0.05) but missed on SC8RW (0.925 < 0.940). Clause 2 does not fire: q_both beats R6 maps_q on SC10RW by +0.048. The pre-registered rule did not cover this case (the clauses disagree).
+**Decision (disclosed deviation):**
+- SC8RW keeps the C3 recipe, which is already confirmed (C3b).
+- q_both becomes the SC10RW candidate, since SC10RW is the open layout. It also fixes the weak-seed spread (SC10RW range .900–.944 vs .725–.931 before).
+- The scheduler target alone is unstable (one seed at .563). It helps only when combined with the order target.
+
+## R9 pre-registration — equal-budget QMIX tuning on SC10RW (written before any R9 job)
+- **Why:** MAPS has now had 22 configs on these layouts (15 + R6 3 + R8 4), QMIX 9. R9 gives QMIX 12 more configs → 21. These are one-factor changes around qmix_H: lr, hidden size, target update, ε decay, mixer embed, updates/episode, batch, γ, plus 2 combos. See R9.json.
+- **Design:** SC10RW, seeds 0–2, 12k episodes, tune → val. Comparator: qmix_H R6 0.808 (same seeds, split and code).
+- **Rule:** the best QMIX config by SC10RW val mean (qmix_H included) is QMIX's arm in confirmatory C4.
+- **C4 (pre-registered here):**
+  - Arms:
+    - q_both (primary).
+    - 5 baselines: VDN, MAPPO, IPPO and central PPO as in C3, plus QMIX = the R9 winner.
+    - References: priv QMIX and maps_sched_q (C3 recipe).
+  - Data: SC10RW, fresh seeds 50+, eval_id primary.
+  - Test: one-sided seed bootstrap, Holm over the 5.
+  - Sequential seed rule: looks at n = 3, 5, 7, 9, 10; significant only at p < 0.005 for n < 10 and p < 0.025 at n = 10.
+  - Stop for all baselines at the first look where all 5 are significant, or at n = 10.
