@@ -299,3 +299,6 @@ Each item lists what it would decide, its cost, and its dependencies.
 | Results | `results/P4..P10/<stage>/<layout>/<arm>/seed_<s>/` with `config.json`, `summary.json`, `episode_metrics.csv`, `eval_<split>_trained/episodes.csv`, `probe_*`; `decisions.json` and `pipeline.log` per pipeline. Gitignored; legacy night-1 dirs are force-tracked |
 
 **Run-dir semantics.** A run dir is one (arm, seed). The training split is `tune` in screens and `id` in confirmations. Arm flag strings live in `pipeline7.SCREEN_ARMS` / `GATE_ARMS` and are listed in `FILE_MAP.md` §4.
+
+### 12-11 R7 (train length, SC10RW val, seeds 0–2)
+24k episodes: QMIX 0.865, MAPS-Q 0.898 (gap +0.033; at 12k it was +0.067). Rule → keep 12k. Longer training narrows the gap; not a lever for MAPS.
