@@ -302,3 +302,6 @@ Each item lists what it would decide, its cost, and its dependencies.
 
 ### 12-11 R7 (train length, SC10RW val, seeds 0–2)
 24k episodes: QMIX 0.865, MAPS-Q 0.898 (gap +0.033; at 12k it was +0.067). Rule → keep 12k. Longer training narrows the gap; not a lever for MAPS.
+
+### 12-11 C3b (SC8RW confirmatory, maps_sched_q, seeds 40–49) — FIRST CLEAN WIN
+eval_id SR 0.924; beats VDN .761, QMIX .827 (+0.097, p_Holm 1e-4), MAPPO .786, IPPO .758, central PPO .276 — all significant (Holm). Holds on eval_all (+0.088) and eval_val (+0.094) vs QMIX. On SC10RW (C3a) the same recipe ties QMIX (+0.022 n.s.). Open goal: SC10RW (and SC12RW).
