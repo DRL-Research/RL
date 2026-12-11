@@ -167,6 +167,49 @@ Full list of 24 in `NOTES_CONVERSATIONS.md` §5. The ones that changed conclusio
 - **Night 12-03 → 12-04 done:** E4 stage T, E5, E1-h, E8 and E1-hj (see §2).
 - **Next: E4 stage F.** Best config per method, 10 seeds, id_train → eval_id + eval_all + eval_jit (prereg addendum 4b29976), the rules from E5, and a variance-matched random-Master control.
   - **Code still needed:** C_randproj_vm, the eval_jit split in the stage-F runner, and the stage-F runner itself (currently a stub).
+- **Scenario search (12-04, worktree `RL-ss`, branch `scenario-search`; living prereg `RL-ss/docs/reports/2026-12-04/ss/SS_PLAN.md`):**
+  - **Finding 0:** the legacy ±100 m / ±20 m/s observation clip hid far cars and all high speeds on every layout. The fix is a new layout family `<base>W` (±200 m / ±30 m/s).
+  - **New layouts:** SC6R, and SC8/10/12 (+R/RW). The rules show information value grows with car count: FCFS vs IDM is 0.98 vs 0.35 (SC8RW), 0.96 vs 0.16 (SC10RW) and 0.84 vs 0.09 (SC12RW).
+  - **R1 gate (privileged vs own-state VDN, 3 seeds):** only **SC6W** passes: +0.167 [+0.083, +0.250], own 0.683. The 3–4-car layouts are null, so with the clip fixed own state is enough there.
+  - **New code:** `--worker-arch attn` (permutation-invariant per-car Q-net) and `--master-aux` (arrival-order auxiliary loss on per-agent z).
+  - **SC6W confirmed on fresh seeds** for VDN: +0.300 [+0.220, +0.380].
+  - **But own-state QMIX (lr 5e-4) reaches 0.933 there,** equal to privileged VDN. With no jitter, the schedule can be memorised from own state, so the information is needed only in training.
+  - **MAPS on SC6W:** best 0.867 (VDN mixer, lr 1e-3, z 8). That is +0.10 over VDN and well above MAPPO/IPPO/central PPO (≤0.53), but below tuned QMIX. **Lesson:** gates must include QMIX on the own side.
+  - **No other gate passes:**
+    - jittered 6–12 cars (flat and attention learners): gaps +0.06 to +0.14;
+    - SC8W / SC10W: wide CIs.
+  - **Running:** R4, the jittered SC8RW/SC6RW layouts with 12 000 episodes and QMIX in the gate, with MAPS arms alongside but not part of the gate.
+  - **R4 interim (12-05, SC8RW done):** own QMIX 0.802, priv QMIX 0.869, MAPS-QMIX 0.853; gap +0.067, CI includes 0, so the gate fails even at 12 000 episodes. Privileged learners stay far below FCFS (1.0): turning global state into a schedule is the bottleneck.
+  - **R4 final:** the gate fails on SC8RW (+0.065) and SC6RW (+0.050). No layout in R1–R4 passes once QMIX is on the own side.
+  - **R5 (SC8RW, 3 seeds):** the scheduling MAPS (attention Master, per-agent z, arrival-order aux 1.0, VDN mixer) reaches 0.902, above own QMIX 0.802 and privileged QMIX 0.867. The aux adds about +0.1 over the same Master without it. It met the pre-set +0.10 trigger exactly.
+  - **C1 CONFIRMED (12-05, SC8RW, seeds 10–19, eval_id primary):** the scheduling MAPS (0.859) beats VDN 0.791, QMIX 0.814, MAPPO 0.726, IPPO 0.671 and central PPO 0.233, all significant after Holm.
+    - Against QMIX: +0.046 [+0.001, +0.089], p_Holm 0.023. That margin is thin.
+    - eval_all: all 5 significant. eval_val: QMIX n.s. (p 0.052).
+    - MAPS ≈ privileged QMIX (0.853). The arrival-order aux contributes +0.06.
+    - Post-hoc choices (layout, config, tuning asymmetry) are disclosed in SS_PLAN.
+  - **C2 (12-06, SC10RW, frozen C1 configs, seeds 20–29): PARTIAL replication.** MAPS 0.855 beats VDN 0.622 (+0.233), MAPPO 0.491, IPPO 0.369 and central PPO 0.112, all significant.
+    - **It ties own-state QMIX:** 0.869, −0.014 [−0.063, +0.031], n.s. on all three splits.
+    - It beats privileged QMIX: +0.071 [+0.022, +0.118]. The aux matters more on 10 cars (+0.141 vs no-aux).
+    - Collisions: MAPS 0.145 vs QMIX 0.131. Travel time: 14.6 vs 15.3 steps.
+    - MAPS has two weak seeds (.725 and .756).
+    - **Claim status:** "beats all baselines" holds on SC8RW only. "The Master message (+aux) beats matched no-message controls" holds on both layouts and grows with N.
+    - **Next test:** a QMIX-mixer scheduling MAPS (post hoc, disclose).
+  - **R6 (12-06, val, seeds 0–2), QMIX-mixer scheduling MAPS:**
+    - SC10RW: 0.896 (lr 5e-4) and 0.875 (lr 1e-3), vs own QMIX 0.808.
+    - SC8RW: 0.844 and 0.950 respectively, vs the current MAPS 0.902.
+    - The rule as written did not trigger. lr 1e-3 was taken to C3 as a disclosed deviation.
+  - **C3a (12-07, SC10RW, seeds 30–39):** the QMIX-mixer scheduling MAPS (0.873) beats VDN, MAPPO, IPPO and central PPO, all significant. **It ties QMIX** (0.851, +0.022 [−0.046, +0.089], n.s. on all splits) and beats priv QMIX by +0.065. The R6 lead regressed on fresh seeds.
+  - **C3b (SC8RW) stopped by the user at 45/80 jobs.** No analysis yet; resumable.
+  - **Bottom line:** "beats all 5 baselines" holds on SC8RW (C1) only. On 10 cars, QMIX ties MAPS twice (C2, C3a).
+  - **12-10 plan to beat QMIX everywhere (running unattended):**
+    1. Resume C3b.
+    2. R7: 24k episodes, 3 seeds.
+    3. Scheduler-decision aux target (FCFS go/yield, training-time only), worktree RL-ss2, branch ss-sched-aux.
+    4. Master aux pretrain/warm-up + master lr.
+    5. Equal-budget tuning on SC10RW.
+    6. Sequential-seed confirmation on 8/10/12 cars.
+    - **Failure analysis (C2 + C3a, SC10RW eval_id):** MAPS and QMIX both fail ~13%, all car-car collisions, spread evenly over the 16 configs. FCFS reaches ~0.96, so the headroom is action precision, not information.
+  - **Seed rule (user, 12-10):** 3 seeds; +2 per arm while not significant; max 10.
 - **Decision tree after P10** (kept for the record; the paper wording is pre-registered):
   - **H1 + H2 confirmed (what happened, on eval_all):** C1 + partial C2 hold on SCH (post hoc scenario). Next: mechanism (E1, C2), then a pre-gated scenario (E6).
   - **H2 only (what happened on eval_id):** "z is used, but training with it does not beat training without it."
@@ -256,3 +299,15 @@ Each item lists what it would decide, its cost, and its dependencies.
 | Results | `results/P4..P10/<stage>/<layout>/<arm>/seed_<s>/` with `config.json`, `summary.json`, `episode_metrics.csv`, `eval_<split>_trained/episodes.csv`, `probe_*`; `decisions.json` and `pipeline.log` per pipeline. Gitignored; legacy night-1 dirs are force-tracked |
 
 **Run-dir semantics.** A run dir is one (arm, seed). The training split is `tune` in screens and `id` in confirmations. Arm flag strings live in `pipeline7.SCREEN_ARMS` / `GATE_ARMS` and are listed in `FILE_MAP.md` §4.
+
+### 12-11 R7 (train length, SC10RW val, seeds 0–2)
+24k episodes: QMIX 0.865, MAPS-Q 0.898 (gap +0.033; at 12k it was +0.067). Rule → keep 12k. Longer training narrows the gap; not a lever for MAPS.
+
+### 12-11 C3b (SC8RW confirmatory, maps_sched_q, seeds 40–49) — FIRST CLEAN WIN
+eval_id SR 0.924; beats VDN .761, QMIX .827 (+0.097, p_Holm 1e-4), MAPPO .786, IPPO .758, central PPO .276 — all significant (Holm). Holds on eval_all (+0.088) and eval_val (+0.094) vs QMIX. On SC10RW (C3a) the same recipe ties QMIX (+0.022 n.s.). Open goal: SC10RW (and SC12RW).
+
+### 12-11 R8 (aux targets, val, seeds 0–2) → R9 launched
+q_both (order + FCFS-scheduler aux) is the best arm: SC10RW 0.923 (vs QMIX H 0.808 and maps_q 0.875), SC8RW 0.925, with tight seed spread. The sched target alone is unstable. q_both is the SC10RW candidate (disclosed deviation: rule clauses conflicted). R9: QMIX gets 12 more configs on SC10RW (equal budget, 21 vs 22). The winner faces q_both in C4 (SC10RW, fresh seeds, sequential rule).
+
+### 12-11 R9 (equal-budget QMIX tuning, SC10RW val)
+Tuned QMIX (target update 100) reaches 0.908 vs old config 0.808. The MAPS q_both lead shrinks to +0.015 on 3 seeds. The earlier 10-car "QMIX gap" partly reflected under-tuned QMIX. C4 (q_both vs tuned QMIX + 4 baselines, fresh seeds 50+, sequential rule) launched.
