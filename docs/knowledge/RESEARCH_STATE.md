@@ -1,6 +1,8 @@
 # Research state: MAPS z-coordination (planning brief)
 
-Last updated 2026-12-03 by Claude, from all conversation transcripts and every report up to P10's results (`docs/reports/2026-12-02/p10/REPORT_P10.md`).
+Last updated 2026-12-11 by Claude, through the scenario search up to C4 look 3 (rounds R1–R9, M1–M1c, C1–C4). The round-by-round log and every pre-registration for the scenario search is `docs/reports/2026-12-04/ss/SS_PLAN.md`; its numbers come from `results/SS/<round>/tables*.md`. Earlier text (P2–P10, E-series, up to 12-04) is kept as it was and marked *superseded* where the scenario search changed the picture.
+
+Paper-ready wording of the disclosures the scenario search needs: `docs/reports/2026-12-04/ss/2026-12-11-disclosures-draft.md`.
 
 **Read this first when planning the next experiment.** Detailed evidence, with a source file for every number, is in the companion notes in this folder:
 
@@ -26,16 +28,21 @@ Last updated 2026-12-03 by Claude, from all conversation transcripts and every r
 - **MAPS-Q (`maps_q`):** the value-based version that has been the main method since 11-29. Workers are Q-nets with a VDN/QMIX mixer, and the Master is trained end-to-end through the TD loss.
 - **The PPO path:** MAPS / MAPS-v2 is kept only as an ablation.
 
-| claim (plan §1) | statement                                                                 | status 2026-12-03                                                                                                                                      |
+| claim (plan §1) | statement                                                                 | status (12-03; 12-11 where marked)                                                                                                                                     |
 | --------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | C0              | SC is memorisable: no gain from z expected                                | **Confirmed repeatedly.** P2, P4, P5: z unused, zero z ≥ Master z                                                                                      |
-| C1              | z is necessary: MAPS > same net trained without z                         | **Confirmed by the prereg rule on eval_all only, SCH only (post hoc scenario), P10:** M2_plain − C_zero_z +0.061 [+0.020, +0.104], Holm p 0.015 (20 seeds); vs frozen random Master +0.047 confirmed. **Not significant on held-out eval_id:** +0.029 [−0.039, +0.097], Holm p 0.78. P9 val: +0.070 **12-04 E1-hj: on ±5 m jittered episodes the gain over z = 0 is +0.006 (gone); MAPS ≈ VDN.** |
+| C1              | z is necessary: MAPS > same net trained without z                         | **12-11 (scenario search):** on SC8RW and SC10RW the scheduling MAPS beats VDN, which is the same learner with z = 0, in every confirmatory round: +0.068 (C1), +0.233 (C2), +0.204 (C3a), +0.163 (C3b), +0.27 (C4 look 3), all significant. Its order aux adds +0.06 (C1, 8 cars) and +0.14 (C2, 10 cars) over the same Master without it. *Was (12-03, SCH):* **Confirmed by the prereg rule on eval_all only, SCH only (post hoc scenario), P10:** M2_plain − C_zero_z +0.061 [+0.020, +0.104], Holm p 0.015 (20 seeds); vs frozen random Master +0.047 confirmed. **Not significant on held-out eval_id:** +0.029 [−0.039, +0.097], Holm p 0.78. P9 val: +0.070 **12-04 E1-hj: on ±5 m jittered episodes the gain over z = 0 is +0.006 (gone); MAPS ≈ VDN.** |
 | C2              | z is used causally (interventions, probes)                                | **Mixed (P10 + E1, SCH post hoc):** z is episode-specific and relied on: zero z costs 0.19–0.20, an eval-time shuffled z costs 0.11 / 0.15 (E1c, Holm-confirmed). **No who-goes-first mechanism found:** the counterfactual moves Q(slow) − Q(go) the wrong way or not at all (E1a agreement 0.49–0.50, n.s.); arrival order is decoded no better than a random projection (E1b reversed). Exploratory: z decodes the hidden background shift h (0.43 vs 0.27) |
 | C3              | compression helps (MAPS ≥ raw-global arm)                                 | **True under absolute obs** (P4–P6: maps_q 0.70–0.87 vs vdn_full 0.36–0.44). **Not true under egof** (P9: vdn_full 0.806 ≥ M2_plain 0.767)             |
-| C4              | MAPS beats decentralised coordination (VDN, QMIX, MAPPO, CommNet, TarMAC) | **Not supported anywhere.** Best: ties VDN (P5 0.867 = 0.867; P9 +0.019 n.s.; P10 +0.021 eval_id, +0.036 eval_all, both n.s.); ≈ vdn_full, below vdn_priv / TarMAC on SCH |
-| C5              | benefit scales with information gap / N                                   | **Untested**                                                                                                                                           |
+| C4              | MAPS beats decentralised coordination (VDN, QMIX, MAPPO, CommNet, TarMAC) | **12-11: confirmed on 8 cars, open on 10 cars.** SC8RW: C1 (VDN-mixer scheduling MAPS 0.859; all 5 baselines significant after Holm; vs QMIX +0.046 [+0.001, +0.089]) and C3b (QMIX-mixer scheduling MAPS 0.924; vs QMIX +0.097 [+0.051, +0.142], p_Holm 1e-4). SC10RW: ties QMIX in C2 (−0.014) and C3a (+0.022). C4 (q_both vs tuned QMIX) at look 3: +0.036 [−0.018, +0.092], p 0.10, not yet significant; look 4 pending. VDN, MAPPO, IPPO and central PPO are beaten in every round. CommNet / TarMAC were not run in the scenario search. *Was (12-03, SCH):* Not supported anywhere. Best: ties VDN (P5 0.867 = 0.867; P9 +0.019 n.s.; P10 +0.021 eval_id, +0.036 eval_all, both n.s.); ≈ vdn_full, below vdn_priv / TarMAC on SCH |
+| C5              | benefit scales with information gap / N                                   | **Partly supported (12-04 → 12-11).** The planner value of global information grows with N (hand-built scheduler minus IDM on eval_val: +0.63 on SC8RW, +0.80 on SC10RW, +0.75 on SC12RW). MAPS's gain over its matched no-message control (VDN) grows from +0.07 (8 cars) to +0.23 (10 cars), and the order-aux gain from +0.06 to +0.14. Its gain over tuned own-state QMIX does **not** grow with N (8 cars +0.05 to +0.10; 10 cars −0.01 to +0.04). 12 cars not yet tested with learners beyond the R1c / R2 gate.                                                                                                                                           |
 
-**One-line verdict.** The defensible paper claim today is mechanism-level and narrow:
+**Verdict as of 12-11 (supersedes the 12-03 verdict below).**
+- **What can be said:** on the 8-car jittered layout SC8RW, the scheduling MAPS beats all five original-paper baselines (VDN, QMIX, MAPPO, IPPO, central PPO), confirmed twice on fresh seeds (C1, C3b). On 8 and 10 cars, the Master's message plus its arrival-order aux beats the matched controls (no message, no aux) by a margin that grows with N.
+- **Caveats that go with it:** the layout, the QMIX-mixer recipe and the q_both aux target were chosen after earlier rounds (disclosed in SS_PLAN and the disclosures draft). MAPS had more tuning configs than every baseline until R9 brought QMIX to 21 vs 22. Both 8-car confirmations used the old QMIX config (target update 50), which R9 showed is about 0.10 under-tuned on 10 cars, so the 8-car margin over tuned QMIX is untested. q_both (C4) uses the hand-built scheduler as a training-time teacher.
+- **What cannot be said yet:** "MAPS beats all baselines on 10 cars". Tuned QMIX ties it in C2 and C3a, and C4 is still running.
+
+**One-line verdict (12-03, superseded).** The defensible paper claim at the time was mechanism-level and narrow:
 - **What can be said (P10, pre-registered wording):** "The Master's learned z is used by the Workers and improves coordination over the same architecture without it" (and over a random projection of the same state), on SCH with rotation-invariant Workers.
   - **Caveats that go with it:** confirmed on eval_all only; on held-out eval_id the gain is +0.029, not significant (only "z is used" is confirmed there). SCH was selected post hoc (failed G3 in P9). The gain is small (+0.03 to +0.06).
 - **What cannot be said:** "MAPS outperforms the baselines." P10: M2_plain ≈ vdn_full (−0.002 eval_all), below vdn_priv (0.824) and TarMAC on eval_id; non-inferior to VDN at 0.03 on eval_all only.
@@ -74,6 +81,19 @@ Status labels:
 | 12-04 02:28 → 06:07 | **E8: robustness** (eval-only, P10 checkpoints) | SCH-egof | Q1 (degraded z ≥ no z): confirmed only for eval_all z-loss 0.3 (+0.049); others n.s.; never worse within the family. Held-z loss nearly free (p 0.5: −0.02); latency −0.02 SR/step (latency 4 worse than no z on eval_id, descriptive); Master-input noise harmless; under Worker sensing noise M2 degrades half as fast as z = 0, gap widens to +0.08–0.10 | **valid** (pre-registered; scenario post hoc) (`docs/reports/2026-12-04/e8/REPORT_E8.md`) |
 | 12-04 04:08 → 06:26 | **E1-hj: all P10 arms on jittered episodes** (descriptive) | SCH-egof | ±5 m jitter: **M2_plain −0.035** (0.802 → 0.767); no-channel arms flat (vdn +0.003, tarmac +0.007, z = 0 +0.019); privileged arms −0.012 / −0.024. **M2 − z = 0: +0.006** (P10 +0.061); M2 ≈ VDN. MAPS's eval_all advantage does not survive small timing perturbations; likely exploits exact training geometries | descriptive (`docs/reports/2026-12-04/e1h/REPORT_E1HJ.md`) |
 | 12-04 02:26 → 08:05 | **E4 stage T: equal-budget tuning** (8 methods × 8 configs × 2 seeds, eval_val) | SCH-egof | 128/128 jobs. Best val SR: CommNet 0.870, M2_plain 0.852 (cfg 5: lr 3e-3, master-lr 3e-5, z-noise 0, hidden 64), vdn_priv 0.843, TarMAC 0.833, vdn_full 0.806, E3 0.806, C_zero_z 0.778, VDN 0.759 (default). Best-of-8 on 2 seeds × 54 episodes is optimistic for every method (selection only) | selection data (`docs/reports/2026-12-04/e4/REPORT_E4_T.md`) |
+| 12-04 14:45 | **Scenario search, Finding 0** | all SC-family | The legacy ±100 m / ±20 m/s observation clip hid far cars and all high speeds on every layout. New wide-clip layout family `<base>W` (±200 m / ±30 m/s); old layouts untouched | diagnostic (SS_PLAN) |
+| 12-04 → 12-05 | **R1–R4 gates** (privileged vs own-state learner) | SCW…SC12RW | Only SC6W passes (VDN gap +0.30 on fresh seeds, R1conf), but own-state QMIX reaches 0.933 there, equal to privileged VDN. Once QMIX is on the own side, no layout passes (SC8RW +0.065, SC6RW +0.050 at 12k episodes). Lesson: gates must include QMIX | valid (negative) (`results/SS/R1…R4`) |
+| 12-04 → 12-05 | **M1 / M1b / M1c screen** | SC6W | Best MAPS 0.867 (VDN mixer, z 8) vs tuned QMIX 0.933; PPO family ≤ 0.53 | selection data |
+| 12-05 | **R5 architecture screen** | SC8RW | Scheduling MAPS (attention Master, per-agent z, arrival-order aux, VDN mixer) 0.902 vs own QMIX 0.802, priv QMIX 0.867. Aux adds ≈ +0.1. Hit the C1 trigger (+0.10) with zero margin | selection data |
+| 12-05 16:53 | **C1: confirmatory** (seeds 10–19) | SC8RW | MAPS 0.859 beats VDN .791, QMIX .814 (+0.046, p_Holm 0.023), MAPPO .726, IPPO .671, central PPO .233; all Holm-significant on eval_id and eval_all; QMIX n.s. on eval_val | **valid** (scenario and config post hoc) (`results/SS/C1/tables.md`) |
+| 12-06 | **C2: out-of-sample replication** (seeds 20–29, C1 flags frozen) | SC10RW | MAPS 0.855 **ties QMIX** 0.869 (−0.014, n.s.); beats VDN (+0.233), MAPPO, IPPO, central PPO and priv QMIX (+0.071) | **valid** (partial replication) (`results/SS/C2/tables.md`) |
+| 12-06 07:56 | **R6: QMIX-mixer scheduling MAPS** (seeds 0–2) | SC10RW, SC8RW | lr 1e-3: 0.875 / 0.950 vs own QMIX 0.808 / 0.802. Rule as written did not trigger; lr 1e-3 taken to C3 (disclosed deviation) | selection data, post hoc |
+| 12-07 | **C3a: confirmatory** (seeds 30–39) | SC10RW | maps_sched_q 0.873 **ties QMIX** 0.851 (+0.022, n.s.); beats the other 4 and priv QMIX (+0.065). The R6 lead regressed on fresh seeds | **valid** (`results/SS/C3a/tables.md`) |
+| 12-10 → 12-11 | **R7: 24k episodes** (seeds 0–2) | SC10RW | QMIX 0.865, MAPS 0.898; gap +0.033 < +0.05, so confirmations stay at 12k. Longer training helps QMIX more | selection data (`results/SS/R7/tables.md`) |
+| 12-11 | **C3b: confirmatory** (seeds 40–49; paused at 45/80, resumed unchanged) | SC8RW | **maps_sched_q 0.924 beats all 5 baselines** after Holm: QMIX .827 (+0.097 [+0.051, +0.142], p_Holm 1e-4), VDN .761, MAPPO .786, IPPO .758, central PPO .276. Holds on eval_all and eval_val. Priv QMIX .841 | **valid** (recipe post hoc) (`results/SS/C3b/tables.md`) |
+| 12-11 | **R8: aux targets** (seeds 0–2) | SC10RW, SC8RW | q_both (order + scheduler-decision aux) 0.923 / 0.925, tight seed spread; scheduler target alone unstable (one seed .563). Rule clauses conflicted; q_both taken as the SC10RW candidate (disclosed deviation) | selection data, post hoc (`results/SS/R8/tables.md`) |
+| 12-11 | **R9: equal-budget QMIX tuning** (12 configs, seeds 0–2) | SC10RW | Best qT_tu100 (target update 100) 0.908 vs old qmix_H 0.808. QMIX now 21 configs vs MAPS 22. q_both's 3-seed lead shrinks to +0.015 | selection data (`results/SS/R9/tables.md`) |
+| 12-11 | **C4: confirmatory, sequential** (seeds 50+) | SC10RW | Look 1 (n=3): q_both .879 vs tuned QMIX .915. Look 2 (n=5): .895 vs .906. **Look 3 (n=7): .904 vs .869, +0.036 [−0.018, +0.092], p 0.10** (needs < 0.005). VDN, MAPPO, IPPO, central PPO significant from look 1; priv QMIX .808. C3-recipe reference .898. **Look 4 (n=9, seeds 57–58): [PENDING: merge from ss-sched-aux]** | **valid** (running) (`results/SS/C4/tables_look*.md`) |
 
 ---
 
@@ -106,6 +126,8 @@ Status labels:
 10. **Team reward matters** (own reward −0.33 to −0.48, legacy). return_min vs softmin vs step_min cannot be separated.
 11. **The sensing-radius sweep is monotone** on SCH-egof (VDN own 0.707 → 15 m 0.748 → 30 m 0.767 → 60 m 0.789 → ∞ 0.819, 5 seeds). This is a ready "local sensing" baseline curve.
 12. **Turn intention is not usable information on SC-derived layouts** (E6 gate). Random background routes take cars out of conflicts (own-state VDN 0.84–0.92), and every car's announced turn adds ≤ +0.02 over full positions. This answers R-13 empirically for these layouts. A scenario where intention matters would need to be designed for it, and any such design is now post hoc.
+13. **(12-11) With the clip fixed and arrivals jittered, the bottleneck is turning global state into precise actions, not access to it.** Privileged learners stay far below the hand-built scheduler (≈ 0.96–1.0 on 8–10 cars). The order aux, a target computed from the current state, is what made the Master useful (+0.06 to +0.14). Failures of MAPS and QMIX on SC10RW are all car–car collisions, spread evenly over configs.
+14. **(12-11) Own-state QMIX is the baseline that matters.** Its mixer sees the state during training, so it absorbs most of the coordination. With no jitter (SC6W) it memorises the schedule; on SC10RW it ties MAPS. Tuning it properly (R9, target update 100) added +0.10.
 
 ### 3.2 Method and statistics
 1. **Seeds disagree a lot.** VDN seeds 0–4 averaged 0.707, seeds 5–9 0.789 on the same setup. The P6 escalation flipped maps_q3 − zero_z from −0.056 to +0.017. When main arms are extended, extend the reference arms too.
@@ -128,6 +150,8 @@ Status labels:
    - Exploratory work is labelled, with timestamped addenda written before the jobs ran.
    - The cost: the only positive result is post hoc.
 8. **Tuning asymmetry favours MAPS** (more configs screened than for the baselines). It must be disclosed, or fixed with equal tuning (plan P3, never run).
+9. **(12-11) Screen leads shrink on fresh seeds.** R6's +0.067 over QMIX became +0.022 in C3a; R8's q_both edge over the C3 recipe did not carry into C4 look 1. Treat a 3-seed screen lead below ≈ +0.05 as noise.
+10. **(12-11) Sequential seed rule** (user, 12-10): 3 seeds per arm, +2 while the key contrast is not significant, up to 10. Looks at n = 3, 5, 7, 9, 10; significant only at one-sided p < 0.005 before n = 10 and p < 0.025 at n = 10; Holm over the baselines at every look.
 
 ### 3.3 Bugs and quirks that changed conclusions
 Full list of 24 in `NOTES_CONVERSATIONS.md` §5. The ones that changed conclusions:
@@ -146,18 +170,28 @@ Full list of 24 in `NOTES_CONVERSATIONS.md` §5. The ones that changed conclusio
 ---
 
 ## 4. Standing rules (from the user)
-- **Seeds:** 5 per arm by default. Add more only when significance needs it; that permission is standing. The seed is the unit of analysis.
+- **Seeds (updated 12-10):** the sequential rule in §3.2 item 10 (3 seeds, +2 per look, max 10). *Was:* 5 per arm by default. The seed is the unit of analysis.
 - **Approvals:** present each night's plan for approval before launching; the user answers "Launch tonight". The exception is an explicit standing approval, as given for P9 ("continue with your recommended plan with my automatic approval").
-- **Git:** never push, never merge, never touch other branches. Never commit .pt/.pth checkpoints or `results/`; reports need `git add -f`. Leave the user's own uncommitted edits alone.
-- **Security:** a leaked `logger/token.json` exists on 4 remote branches. Only the human may rotate it and purge history. Never open, print, copy or delete it, and never check out those branches.
+- **Git (updated 12-11):** new work goes on `scenario-search`; commit and push there once the user has approved the plan. Old branches are archived as `archive/<name>` tags; never delete or rewrite them or the remote branches. Results policy: commit only conclusions (analysis.json, tables*.md, decisions.json, SUMMARY.md, per-run summary.json / config.json), never logs, CSVs or checkpoints. See `docs/BRANCHES.md`. *Was:* never push, never merge. Leave the user's own uncommitted edits alone.
+- **Security:** a leaked `logger/token.json` is in the history of every branch (added and deleted 2026-06-08). The user decided on 12-11 to leave the history as it is. Never open, print or copy it.
 - **Code safety:** never edit code that running or queued jobs import (`src/`, `highwayenv/`, `scripts/run_job.py`, `eval_job.py`, `scripts/nightly/*`). Commit before launching.
 - **Scope:** perception (occlusion or sensing noise as the story) is **out of scope**. Keep the paper's core idea: one Master, a low-dimensional z, own-state Workers.
 - **Statistics:** paired hierarchical bootstrap + Holm (`scripts/analysis/compare.py`) is primary. Select only on eval_val; touch eval_id / eval_all only in pre-registered confirmations. Label anything post hoc as exploratory.
-- **Working style:** use sub-agents for parallel work; write a review summary after each night; run nights in `screen` + `caffeinate` with a 07:50 deadline; keep cores free during the day where possible.
+- **Where work runs (12-11):** in the cloud environment "RL" only, sharding seeds over parallel cloud sessions where possible (`bash scripts/cloud_setup.sh` builds the venv). The Mac finishes only what is already running there (C4 look 4).
+- **Wording:** in anything the professor or reviewers will see, never name FCFS; call it "a hand-built traffic scheduler".
+- **Plans:** outline a plan and get the user's approval before multi-step work.
+- **Working style (older):** use sub-agents for parallel work; write a review summary after each night; run nights in `screen` + `caffeinate` with a 07:50 deadline; keep cores free during the day where possible.
 
 ---
 
 ## 5. Pending right now
+
+**As of 12-11 (current).**
+- **C4 look 4** (SC10RW, n = 9, seeds 57–58 for q_both, tuned QMIX and the C3-recipe reference) is finishing on the Mac in `RL-ss2` on branch `ss-sched-aux`. Its results still need committing and merging into `scenario-search`; then archive the branch. **[PENDING: look 4 numbers.]** If q_both − QMIX is still not significant (p < 0.005), look 5 adds seeds to n = 10 (p < 0.025).
+- **After C4:** an 8-car C4-style test against tuned QMIX (C3b used the old qmix_H config); an SC12RW confirmation; the open reviewer gaps in `REVIEWER_ALIGNMENT.md`; writing. Run seeds as parallel cloud sessions, with one session merging and analysing.
+- **Disclosures** for the scenario search are drafted in `docs/reports/2026-12-04/ss/2026-12-11-disclosures-draft.md`.
+
+**Log up to 12-10 (kept for the record; C3b and C4 updated in place).**
 - **P10 is done** (2026-12-02 20:50 → 12-03 01:10, no failures or skips). Results in §1 / §2 and `NOTES_P6_TO_P10.md` (P10 results section).
   - **Outcome branch:** "H1 + H2 confirmed" (on eval_all). On eval_id only H2 holds, so the honest summary sits between the first two branches below.
   - **Bookkeeping:** 8 runs record HEAD 68d1efd, 102 record 041c30e (docs-only commit mid-run; code identical). Evals ran 54 / 216 episodes per seed (18 / 72 configs × 3 h), not the 90 / 360 the prereg text states.
@@ -199,9 +233,9 @@ Full list of 24 in `NOTES_CONVERSATIONS.md` §5. The ones that changed conclusio
     - SC8RW: 0.844 and 0.950 respectively, vs the current MAPS 0.902.
     - The rule as written did not trigger. lr 1e-3 was taken to C3 as a disclosed deviation.
   - **C3a (12-07, SC10RW, seeds 30–39):** the QMIX-mixer scheduling MAPS (0.873) beats VDN, MAPPO, IPPO and central PPO, all significant. **It ties QMIX** (0.851, +0.022 [−0.046, +0.089], n.s. on all splits) and beats priv QMIX by +0.065. The R6 lead regressed on fresh seeds.
-  - **C3b (SC8RW) stopped by the user at 45/80 jobs.** No analysis yet; resumable.
-  - **Bottom line:** "beats all 5 baselines" holds on SC8RW (C1) only. On 10 cars, QMIX ties MAPS twice (C2, C3a).
-  - **12-10 plan to beat QMIX everywhere (running unattended):**
+  - **C3b (SC8RW) stopped by the user at 45/80 jobs.** *Update 12-11: resumed unchanged and finished; maps_sched_q 0.924 beats all 5 baselines (vs QMIX +0.097, p_Holm 1e-4). See §2.*
+  - **Bottom line (12-11):** "beats all 5 baselines" holds on SC8RW (C1 and C3b). On 10 cars, QMIX tied MAPS twice (C2, C3a); C4 is the open test.
+  - **12-10 plan to beat QMIX everywhere** (status 12-11: steps 1, 2, 3 and 5 done as C3b, R7, R8 and R9; step 4 partly, as R8's pretrain/warm-up arms; step 6 is C4, running):
     1. Resume C3b.
     2. R7: 24k episodes, 3 seeds.
     3. Scheduler-decision aux target (FCFS go/yield, training-time only), worktree RL-ss2, branch ss-sched-aux.
@@ -268,10 +302,10 @@ Each item lists what it would decide, its cost, and its dependencies.
 ---
 
 ## 7. Things that need the user (not experiments)
-- Rotate the leaked token and purge it from history.
-- Branch consolidation. Four unmerged branches; `maps-q` is a superset. Decide whether and how `maps-q` becomes the paper branch, so that S1 holds: every number from one commit.
+- ~~Rotate the leaked token and purge it from history.~~ User decided 12-11: leave as is.
+- ~~Branch consolidation.~~ Done 12-11: `scenario-search` holds everything; old branches tagged `archive/<name>`. *Was:* Four unmerged branches; `maps-q` is a superset. Decide whether and how `maps-q` becomes the paper branch, so that S1 holds: every number from one commit.
 - Paper framing for each P10 outcome (see `PIPELINE10_PREREG.md`) and the related-work risk: MAPS-Q trains the Master through the TD loss, which is DIAL/CommNet-like.
-- Disclosures to carry into the paper:
+- Disclosures to carry into the paper (scenario-search disclosures are drafted in `docs/reports/2026-12-04/ss/2026-12-11-disclosures-draft.md`):
   - the ego / egof observation choice (report absolute-obs SC 0.87 alongside);
   - SCH chosen post hoc;
   - tuning asymmetry;
@@ -284,7 +318,10 @@ Each item lists what it would decide, its cost, and its dependencies.
 
 | what | where |
 |---|---|
-| Active worktree / branch | `/Users/gil/PycharmProjects/RL-mq` on `maps-q`, a superset of the other branches. Others: `RL` (`resubmission`, base), `RL-night` (night 1, legacy), `RL-sb` (`stab-baselines`; holds results P2/P3 only) |
+| Active branch (12-11) | `scenario-search` in the cloud environment "RL"; `ss-sched-aux` on the Mac (`~/PycharmProjects/RL-ss2`) until C4 is merged. Layout: `docs/BRANCHES.md` |
+| Cloud setup | `bash scripts/cloud_setup.sh` (venv from `requirements-resub.lock.txt`); SessionStart hook in `.claude/settings.json` |
+| Scenario search | plans and preregs `docs/reports/2026-12-04/ss/` (`SS_PLAN.md`, one `<round>.json` per round); runner `scripts/nightly/ss_confirm.py`; results `results/SS/<round>/` (`tables*.md`, `analysis.json`). Layout runs need `layout_env_vars` from `src/experiment/scenario_registry.py` |
+| *Old (to 12-04)* worktree / branch | `/Users/gil/PycharmProjects/RL-mq` on `maps-q`, a superset of the other branches. Others: `RL` (`resubmission`, base), `RL-night` (night 1, legacy), `RL-sb` (`stab-baselines`; holds results P2/P3 only) |
 | Python | `~/.venvs/maps-resub/bin/python` |
 | Learners | `src/baseline/`: `qmix.py` (vdn, qmix, *_full, maps_q + all Master/z options), `comm.py` (commnet, tarmac), `ppo.py` (mappo, ippo, central_ppo, uncompressed), `idm.py`, `common.py` (env harness, obs kinds local/full/nbr:R, ego/, egof/; canon_gs) |
 | Original MAPS (PPO) | `scripts/training/train_single_master.py`, `src/model/`, `src/training/` |
@@ -299,6 +336,10 @@ Each item lists what it would decide, its cost, and its dependencies.
 | Results | `results/P4..P10/<stage>/<layout>/<arm>/seed_<s>/` with `config.json`, `summary.json`, `episode_metrics.csv`, `eval_<split>_trained/episodes.csv`, `probe_*`; `decisions.json` and `pipeline.log` per pipeline. Gitignored; legacy night-1 dirs are force-tracked |
 
 **Run-dir semantics.** A run dir is one (arm, seed). The training split is `tune` in screens and `id` in confirmations. Arm flag strings live in `pipeline7.SCREEN_ARMS` / `GATE_ARMS` and are listed in `FILE_MAP.md` §4.
+
+---
+
+## 9. Dated notes (12-11; folded into §1, §2 and §5 above)
 
 ### 12-11 R7 (train length, SC10RW val, seeds 0–2)
 24k episodes: QMIX 0.865, MAPS-Q 0.898 (gap +0.033; at 12k it was +0.067). Rule → keep 12k. Longer training narrows the gap; not a lever for MAPS.

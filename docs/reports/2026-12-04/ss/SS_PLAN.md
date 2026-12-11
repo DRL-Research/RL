@@ -339,7 +339,7 @@ Symmetric gate with the best of 4 configs per side (flat A/B + attention A/B), 3
 - **Claim if both pass:** "MAPS beats all five baselines on 8 and 10 cars", with the post-hoc config choice and the R6 deviation disclosed.
 - **If C3a passes and C3b fails, or the reverse:** report per layout.
 
-## C3 status (12-07): C3a complete, C3b stopped by the user at 45/80 jobs
+## C3 status (12-07): C3a complete, C3b stopped by the user at 45/80 jobs (C3b finished 12-11)
 - **C3a (SC10RW, seeds 30–39, eval_id), maps_sched_q (QMIX-mixer scheduling MAPS) = 0.873:**
   - Beats four baselines, all significant after Holm:
 
@@ -355,11 +355,11 @@ Symmetric gate with the best of 4 configs per side (flat A/B + attention A/B), 3
     - priv QMIX 0.808: +0.065 [+0.014, +0.108]
     - VDN-mixer scheduling MAPS 0.863: +0.010, n.s.
   - The R6 screen's +0.067 over QMIX shrank to +0.022 on fresh seeds (regression to the mean). **On 10 cars MAPS still ties QMIX.**
-- **C3b (SC8RW, seeds 40–49):** stopped at 45/80 jobs on the user's request. The analysis is not run, and partial results are not to be interpreted. Finishing it needs the remaining 35 jobs (the runner skips completed DONE jobs).
+- **C3b (SC8RW, seeds 40–49):** stopped at 45/80 jobs on the user's request. The analysis is not run, and partial results are not to be interpreted. Finishing it needs the remaining 35 jobs (the runner skips completed DONE jobs). *Update 12-11: resumed and finished (80/80); see "C3b results (12-11)" below.*
 
 ## Seed rule (user, 12-10) and R7 pre-registration
 - **Seed rule from now on:** 3 seeds per arm. If the key contrast is not significant, add 2 seeds per arm until it is significant, up to a maximum of 10. This is sequential testing: confirmatory rounds use an O'Brien–Fleming-style alpha split, with looks at n = 3, 5, 7, 9 and 10. Concretely, a look is declared significant only at one-sided p < 0.005 for n < 10, and at p < 0.025 at n = 10. Holm over the baselines applies at every look.
-- **C3b** is resumed as pre-registered (10 seeds; 35 jobs left).
+- **C3b** is resumed as pre-registered (10 seeds; 35 jobs left at the time). *Done 12-11: 80/80 jobs; maps_sched_q 0.924 on eval_id beats all 5 baselines after Holm (vs QMIX +0.097 [+0.051, +0.142], p_Holm 0.0001). Full result under "C3b results (12-11)".*
 - **R7 (screen, SC10RW, seeds 0–2, tune → val):** does longer training help MAPS more than QMIX?
   - Arms: maps_sched_q (C3 config) and qmix_H, both at 24 000 episodes.
   - Comparators: R6 at 12 000 episodes gave QMIX 0.808 and maps_q lr 1e-3 0.875.
