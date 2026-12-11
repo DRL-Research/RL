@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL/results/WP0_reproduce/lr3e-4_ent0.05_g0.99_return_min/seed_1,/Users/gil/PycharmProjects/RL/eval_manifests/S/eval_all.csv,trained,1,72,0.5555555555555556,0.4583333333333333,0.0,25.064814814814813,15.825,1e61732c4d071d325975a7f4319ec8861c8acdadc351b773a58c10cb4467f1f6

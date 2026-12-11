@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-ss/results/SS/C2/ippo/seed_22,/Users/gil/PycharmProjects/RL-ss/eval_manifests/SC10RW/eval_val.csv,na,10,False,0.0,0.0,0,0.0,160,0.0375,0.9625,0.0,42.964999999999996,9.666666666666666,4f256e3d3c632959d965ca9c63b861e472b6e7e4a868b397017d7f181608d001

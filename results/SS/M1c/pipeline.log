@@ -1,0 +1,23 @@
+[12-05 00:27:43] M1c start: 18 jobs, ncores 9
+[12-05 00:54:03] analysis written
+[12-05 01:20:42] ok  rc=0 SC6W/mAq_bcast8/seed_0 (11.3 min)
+[12-05 01:25:22] ok  rc=0 SC6W/mAq_bcast16/seed_0 (10.9 min)
+[12-05 01:28:04] ok  rc=0 SC6W/qmix_G/seed_0 (9.5 min)
+[12-05 01:31:37] ok  rc=0 SC6W/mAq_pa8/seed_0 (14.4 min)
+[12-05 01:31:44] ok  rc=0 SC6W/qmix_G/seed_1 (11.0 min)
+[12-05 01:35:46] ok  rc=0 SC6W/qmix_H/seed_1 (10.4 min)
+[12-05 01:36:40] ok  rc=0 SC6W/qmix_H/seed_0 (10.3 min)
+[12-05 01:38:26] ok  rc=0 SC6W/mAq_bcast16/seed_1 (10.4 min)
+[12-05 01:40:20] ok  rc=0 SC6W/qmix_attnA/seed_0 (11.3 min)
+[12-05 01:41:44] ok  rc=0 SC6W/mAq_bcast8/seed_1 (11.3 min)
+[12-05 01:42:37] ok  rc=0 SC6W/mAq_bcast8/seed_2 (11.0 min)
+[12-05 01:42:58] ok  rc=0 SC6W/mAq_bcast16/seed_2 (11.2 min)
+[12-05 01:45:28] ok  rc=0 SC6W/mAq_pa8/seed_1 (13.3 min)
+[12-05 01:46:22] ok  rc=0 SC6W/qmix_G/seed_2 (9.7 min)
+[12-05 01:47:33] ok  rc=0 SC6W/qmix_H/seed_2 (9.1 min)
+[12-05 01:47:38] ok  rc=0 SC6W/mAq_pa8/seed_2 (11.9 min)
+[12-05 01:50:01] ok  rc=0 SC6W/qmix_attnA/seed_2 (9.7 min)
+[12-05 01:50:30] ok  rc=0 SC6W/qmix_attnA/seed_1 (8.6 min)
+[12-05 01:50:30] M1c jobs done
+[12-05 01:50:30] analysis written
+[12-05 01:54:15] analysis written

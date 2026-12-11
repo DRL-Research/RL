@@ -1,0 +1,64 @@
+[12-11 14:03:13] C4 start: 24 jobs
+[12-11 14:48:42] ok  rc=0 central_ppo/seed_50 (45.2 min)
+[12-11 14:54:27] ok  rc=0 ippo/seed_50 (51.0 min)
+[12-11 15:05:49] ok  rc=0 vdn/seed_50 (62.5 min)
+[12-11 15:07:15] ok  rc=0 mappo/seed_50 (63.9 min)
+[12-11 15:35:11] ok  rc=0 qmix/seed_50 (91.9 min)
+[12-11 15:37:56] ok  rc=0 ref_priv_qmix/seed_50 (94.4 min)
+[12-11 15:44:50] ok  rc=0 q_both/seed_51 (101.2 min)
+[12-11 15:46:07] ok  rc=0 ref_maps_sched_q/seed_50 (102.5 min)
+[12-11 15:46:57] ok  rc=0 vdn/seed_51 (58.2 min)
+[12-11 15:54:57] ok  rc=0 q_both/seed_50 (111.7 min)
+[12-11 16:01:53] ok  rc=0 ippo/seed_51 (54.6 min)
+[12-11 16:09:33] ok  rc=0 mappo/seed_51 (63.7 min)
+[12-11 16:20:20] ok  rc=0 qmix/seed_51 (85.9 min)
+[12-11 16:27:22] ok  rc=0 central_ppo/seed_51 (52.2 min)
+[12-11 16:43:52] ok  rc=0 vdn/seed_52 (56.9 min)
+[12-11 17:01:36] ok  rc=0 central_ppo/seed_52 (41.3 min)
+[12-11 17:02:23] ok  rc=0 ippo/seed_52 (52.8 min)
+[12-11 17:04:37] ok  rc=0 mappo/seed_52 (62.7 min)
+[12-11 17:13:10] ok  rc=0 ref_priv_qmix/seed_51 (95.2 min)
+[12-11 17:13:27] ok  rc=0 qmix/seed_52 (78.5 min)
+[12-11 17:18:45] ok  rc=0 q_both/seed_52 (92.6 min)
+[12-11 17:18:50] ok  rc=0 ref_maps_sched_q/seed_51 (94.0 min)
+[12-11 17:41:21] ok  rc=0 ref_priv_qmix/seed_52 (74.0 min)
+[12-11 17:54:46] ok  rc=0 ref_maps_sched_q/seed_52 (70.9 min)
+[12-11 17:54:46] C4 jobs done
+[12-11 18:03:39] C4 start: 40 jobs
+[12-11 18:48:48] ok  rc=0 central_ppo/seed_53 (43.7 min)
+[12-11 18:54:24] ok  rc=0 ippo/seed_53 (49.3 min)
+[12-11 19:07:09] ok  rc=0 mappo/seed_53 (62.1 min)
+[12-11 19:16:31] ok  rc=0 vdn/seed_53 (71.6 min)
+[12-11 19:36:53] ok  rc=0 qmix/seed_53 (91.9 min)
+[12-11 19:41:03] ok  rc=0 ref_maps_sched_q/seed_53 (95.8 min)
+[12-11 19:43:30] ok  rc=0 ref_priv_qmix/seed_53 (98.3 min)
+[12-11 19:47:37] ok  rc=0 q_both/seed_54 (102.3 min)
+[12-11 19:51:34] ok  rc=0 q_both/seed_53 (106.7 min)
+[12-11 19:51:56] ok  rc=0 vdn/seed_54 (63.1 min)
+[12-11 20:03:55] ok  rc=0 ippo/seed_54 (47.4 min)
+[12-11 20:05:28] ok  rc=0 mappo/seed_54 (58.3 min)
+[12-11 20:06:44] ok  rc=0 qmix/seed_54 (72.3 min)
+[12-11 20:12:47] ok  rc=0 central_ppo/seed_54 (35.9 min)
+[12-11 20:46:53] ok  rc=0 ref_priv_qmix/seed_54 (65.8 min)
+[12-11 20:50:13] ok  rc=0 ref_maps_sched_q/seed_54 (66.7 min)
+[12-11 20:50:13] C4 jobs done
+[12-11 20:54:15] C4 start: 21 jobs
+[12-11 21:59:43] ok  rc=0 qmix/seed_56 (64.5 min)
+[12-11 22:02:59] ok  rc=0 qmix/seed_55 (67.9 min)
+[12-11 22:11:20] ok  rc=0 q_both/seed_55 (76.3 min)
+[12-11 22:12:50] ok  rc=0 ref_maps_sched_q/seed_55 (77.7 min)
+[12-11 22:13:01] ok  rc=0 ref_maps_sched_q/seed_56 (77.8 min)
+[12-11 22:13:40] ok  rc=0 q_both/seed_56 (78.5 min)
+[12-11 22:13:40] C4 jobs done
+[12-11 22:13:40] C4 start: 40 jobs
+[12-11 22:15:42] C4 jobs done
+[12-11 22:24:43] C4 start: 27 jobs
+[12-11 23:36:35] ok  rc=0 qmix/seed_58 (70.6 min)
+[12-11 23:38:07] ok  rc=0 qmix/seed_57 (72.3 min)
+[12-11 23:46:14] ok  rc=0 ref_maps_sched_q/seed_58 (80.2 min)
+[12-11 23:47:30] ok  rc=0 q_both/seed_58 (81.6 min)
+[12-11 23:55:42] ok  rc=0 ref_maps_sched_q/seed_57 (89.8 min)
+[12-11 23:56:49] ok  rc=0 q_both/seed_57 (91.0 min)
+[12-11 23:56:49] C4 jobs done
+[12-11 23:56:50] C4 start: 40 jobs
+[12-11 23:58:51] C4 jobs done

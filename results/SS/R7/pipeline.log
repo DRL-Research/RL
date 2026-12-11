@@ -1,0 +1,9 @@
+[12-10 23:00:18] R7 start: 6 jobs, ncores 9
+[12-11 01:53:17] ok  rc=0 SC10RW/qmix_H_24k/seed_0 (173.0 min)
+[12-11 01:55:10] ok  rc=0 SC10RW/qmix_H_24k/seed_1 (174.8 min)
+[12-11 01:55:37] ok  rc=0 SC10RW/qmix_H_24k/seed_2 (175.1 min)
+[12-11 02:09:05] ok  rc=0 SC10RW/maps_q_24k/seed_2 (188.5 min)
+[12-11 02:10:56] ok  rc=0 SC10RW/maps_q_24k/seed_0 (190.6 min)
+[12-11 02:17:21] ok  rc=0 SC10RW/maps_q_24k/seed_1 (196.9 min)
+[12-11 02:17:21] R7 jobs done
+[12-11 02:17:21] analysis written

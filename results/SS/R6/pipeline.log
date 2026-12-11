@@ -1,0 +1,29 @@
+[12-06 04:28:54] R6 start: 24 jobs, ncores 9
+[12-06 04:28:59] R6 start: 24 jobs, ncores 9
+[12-06 04:30:47] R6 start: 18 jobs, ncores 9
+[12-06 05:45:14] ok  rc=0 SC10RW/qmix_H/seed_2 (75.9 min)
+[12-06 05:47:18] ok  rc=0 SC10RW/qmix_H/seed_1 (78.1 min)
+[12-06 05:47:22] ok  rc=0 SC10RW/pa_vdn_aux1/seed_1 (78.1 min)
+[12-06 05:52:57] ok  rc=0 SC10RW/qmix_H/seed_0 (84.0 min)
+[12-06 05:53:12] ok  rc=0 SC10RW/pa_vdn_aux1/seed_0 (84.2 min)
+[12-06 05:57:08] ok  rc=0 SC10RW/pa_qmix_aux1_lr1e3/seed_0 (88.0 min)
+[12-06 06:02:05] ok  rc=0 SC10RW/pa_qmix_aux1_lr1e3/seed_1 (92.7 min)
+[12-06 06:03:31] ok  rc=0 SC10RW/pa_qmix_aux1_lr5e4/seed_0 (94.4 min)
+[12-06 06:03:58] ok  rc=0 SC10RW/pa_qmix_aux1_lr5e4/seed_1 (94.7 min)
+[12-06 06:35:57] ok  rc=0 SC8RW/qmix_H/seed_0 (43.0 min)
+[12-06 06:52:31] ok  rc=0 SC8RW/pa_vdn_aux1/seed_0 (59.3 min)
+[12-06 06:53:48] ok  rc=0 SC8RW/pa_qmix_aux1_lr5e4/seed_0 (56.7 min)
+[12-06 06:57:30] ok  rc=0 SC8RW/qmix_H/seed_1 (54.0 min)
+[12-06 07:02:55] ok  rc=0 SC8RW/pa_vdn_aux1/seed_1 (58.9 min)
+[12-06 07:06:46] ok  rc=0 SC8RW/pa_qmix_aux1_lr1e3/seed_0 (64.7 min)
+[12-06 07:15:56] ok  rc=0 SC10RW/pa_vdn_aux1/seed_2 (90.7 min)
+[12-06 07:17:46] ok  rc=0 SC10RW/pa_qmix_aux1_lr5e4/seed_2 (90.5 min)
+[12-06 07:18:21] ok  rc=0 SC10RW/pa_qmix_aux1_lr1e3/seed_2 (91.0 min)
+[12-06 07:36:03] ok  rc=0 SC8RW/pa_qmix_aux1_lr5e4/seed_1 (60.1 min)
+[12-06 07:36:29] ok  rc=0 SC8RW/qmix_H/seed_2 (42.7 min)
+[12-06 07:45:22] ok  rc=0 SC8RW/pa_vdn_aux1/seed_2 (47.9 min)
+[12-06 07:49:03] ok  rc=0 SC8RW/pa_qmix_aux1_lr5e4/seed_2 (46.1 min)
+[12-06 07:49:04] ok  rc=0 SC8RW/pa_qmix_aux1_lr1e3/seed_1 (56.6 min)
+[12-06 07:55:43] ok  rc=0 SC8RW/pa_qmix_aux1_lr1e3/seed_2 (49.0 min)
+[12-06 07:55:43] R6 jobs done
+[12-06 07:55:43] analysis written

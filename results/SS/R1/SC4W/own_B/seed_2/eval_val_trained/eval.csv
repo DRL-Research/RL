@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-ss/results/SS/R1/SC4W/own_B/seed_2,/Users/gil/PycharmProjects/RL-ss/eval_manifests/SC4W/eval_val.csv,na,1,False,0.0,0.0,0,0.0,20,0.85,0.15,0.0,11.3,8.411764705882353,236d3b2b4cd5489b1e829c0215e4a36b7eb6c1b40f4b0b926abdde7869d9e56a

@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-ss/results/SS/C2/ref_maps_noaux/seed_26,/Users/gil/PycharmProjects/RL-ss/eval_manifests/SC10RW/eval_all.csv,trained,10,False,0.0,0.0,0,0.0,640,0.7234375,0.2765625,0.0,16.58109375,14.669546436285097,7c68f671f2db4968ee7a0fb4a4e678d2f5bcf51031d98a6705249bf272db4564

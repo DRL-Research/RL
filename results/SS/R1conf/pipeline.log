@@ -1,0 +1,14 @@
+[12-04 18:19:57] R1conf start: 10 jobs, ncores 9
+[12-04 19:24:47] ok  rc=0 SC6W/priv_A/seed_11 (12.1 min)
+[12-04 19:37:14] ok  rc=0 SC6W/priv_A/seed_14 (12.4 min)
+[12-04 19:47:05] ok  rc=0 SC6W/own_A/seed_10 (9.7 min)
+[12-04 20:09:42] ok  rc=0 SC6W/priv_A/seed_10 (13.2 min)
+[12-04 22:15:11] ok  rc=0 SC6W/priv_A/seed_12 (15.4 min)
+[12-04 22:25:43] ok  rc=0 SC6W/own_A/seed_11 (12.6 min)
+[12-04 22:41:00] ok  rc=0 SC6W/own_A/seed_12 (10.1 min)
+[12-04 22:50:56] ok  rc=0 SC6W/own_A/seed_13 (9.7 min)
+[12-04 22:53:09] analysis written
+[12-04 22:56:32] ok  rc=0 SC6W/own_A/seed_14 (9.6 min)
+[12-04 23:03:50] ok  rc=0 SC6W/priv_A/seed_13 (12.8 min)
+[12-04 23:03:50] R1conf jobs done
+[12-04 23:03:50] analysis written

@@ -1,0 +1,15 @@
+[12-04 16:12:51] R1b start: 12 jobs, ncores 9
+[12-04 18:23:42] ok  rc=0 SC8RW/own_A/seed_0 (14.3 min)
+[12-04 18:27:52] ok  rc=0 SC8RW/own_A/seed_2 (13.7 min)
+[12-04 18:36:21] ok  rc=0 SC8RW/priv_A/seed_0 (18.2 min)
+[12-04 18:38:31] ok  rc=0 SC8RW/own_B/seed_2 (14.8 min)
+[12-04 18:46:56] ok  rc=0 SC8RW/priv_A/seed_2 (19.1 min)
+[12-04 18:52:44] ok  rc=0 SC8RW/priv_B/seed_2 (16.4 min)
+[12-04 18:56:47] ok  rc=0 SC8RW/priv_B/seed_0 (18.2 min)
+[12-04 20:00:54] ok  rc=0 SC8RW/own_B/seed_0 (13.8 min)
+[12-04 20:51:32] ok  rc=0 SC8RW/own_A/seed_1 (14.3 min)
+[12-04 22:24:19] ok  rc=0 SC8RW/priv_A/seed_1 (24.6 min)
+[12-04 22:30:48] ok  rc=0 SC8RW/own_B/seed_1 (17.7 min)
+[12-04 22:49:31] ok  rc=0 SC8RW/priv_B/seed_1 (17.6 min)
+[12-04 22:49:31] R1b jobs done
+[12-04 22:49:31] analysis written

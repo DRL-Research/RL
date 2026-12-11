@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-ss2/results/SS/R8/SC8RW/q_sched_pre/seed_2,/Users/gil/PycharmProjects/RL-ss2/eval_manifests/SC8RW/eval_val.csv,trained,10,False,0.0,0.0,0,0.0,160,0.81875,0.18125,0.0,13.6046875,12.870229007633588,05ebd6950a0f79eb1e5cb7416fb139a71e344928a058063d06aa94d9cf54d4cb

@@ -1,0 +1,29 @@
+[12-04 17:44:01] R1c start: 24 jobs, ncores 9
+[12-04 18:26:44] ok  rc=0 SC10RW/own_A/seed_0 (19.3 min)
+[12-04 18:34:15] ok  rc=0 SC10RW/own_B/seed_0 (18.8 min)
+[12-04 18:41:58] ok  rc=0 SC10RW/priv_B/seed_0 (23.1 min)
+[12-04 18:47:19] ok  rc=0 SC10RW/own_B/seed_2 (20.6 min)
+[12-04 18:59:11] ok  rc=0 SC10RW/priv_A/seed_2 (24.9 min)
+[12-04 19:10:54] ok  rc=0 SC10RW/priv_A/seed_0 (24.9 min)
+[12-04 19:13:48] ok  rc=0 SC12RW/own_A/seed_0 (26.5 min)
+[12-04 19:15:12] ok  rc=0 SC10RW/priv_B/seed_2 (22.2 min)
+[12-04 19:20:19] ok  rc=0 SC12RW/own_B/seed_0 (21.1 min)
+[12-04 19:40:34] ok  rc=0 SC12RW/own_A/seed_1 (25.4 min)
+[12-04 19:41:15] ok  rc=0 SC12RW/priv_A/seed_0 (30.3 min)
+[12-04 19:42:27] ok  rc=0 SC12RW/priv_B/seed_0 (28.7 min)
+[12-04 19:43:55] ok  rc=0 SC12RW/own_B/seed_1 (23.6 min)
+[12-04 20:07:08] ok  rc=0 SC12RW/own_A/seed_2 (24.7 min)
+[12-04 20:09:41] ok  rc=0 SC12RW/priv_B/seed_1 (28.4 min)
+[12-04 20:10:38] ok  rc=0 SC12RW/priv_A/seed_1 (30.1 min)
+[12-04 20:12:56] ok  rc=0 SC12RW/own_B/seed_2 (29.0 min)
+[12-04 20:37:13] ok  rc=0 SC12RW/priv_A/seed_2 (30.1 min)
+[12-04 20:38:06] ok  rc=0 SC12RW/priv_B/seed_2 (28.4 min)
+[12-04 21:12:58] ok  rc=0 SC10RW/own_A/seed_1 (21.3 min)
+[12-04 21:57:38] ok  rc=0 SC10RW/own_B/seed_1 (21.9 min)
+[12-04 22:13:03] ok  rc=0 SC10RW/priv_B/seed_1 (26.6 min)
+[12-04 22:53:09] analysis written
+[12-04 23:07:01] ok  rc=0 SC10RW/priv_A/seed_1 (25.8 min)
+[12-04 23:08:52] ok  rc=0 SC10RW/own_A/seed_2 (18.9 min)
+[12-04 23:08:52] R1c jobs done
+[12-04 23:08:52] analysis written
+[12-04 23:10:59] analysis written

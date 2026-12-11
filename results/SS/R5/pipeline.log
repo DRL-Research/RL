@@ -1,0 +1,15 @@
+[12-05 04:26:56] R5 start: 12 jobs, ncores 9
+[12-05 05:51:46] ok  rc=0 SC8RW/pa_qmix/seed_0 (58.8 min)
+[12-05 06:22:33] ok  rc=0 SC8RW/pa_qmix_aux01/seed_0 (60.2 min)
+[12-05 06:22:44] ok  rc=0 SC8RW/pa_qmix_aux1/seed_0 (57.6 min)
+[12-05 06:26:59] ok  rc=0 SC8RW/pa_vdn_aux1/seed_0 (60.5 min)
+[12-05 06:49:43] ok  rc=0 SC8RW/pa_qmix/seed_1 (61.1 min)
+[12-05 06:50:14] ok  rc=0 SC8RW/pa_qmix_aux01/seed_2 (58.5 min)
+[12-05 06:52:56] ok  rc=0 SC8RW/pa_qmix_aux1/seed_1 (62.2 min)
+[12-05 06:53:34] ok  rc=0 SC8RW/pa_qmix_aux01/seed_1 (63.3 min)
+[12-05 06:53:40] ok  rc=0 SC8RW/pa_qmix/seed_2 (57.3 min)
+[12-05 06:56:44] ok  rc=0 SC8RW/pa_vdn_aux1/seed_1 (55.3 min)
+[12-05 07:08:25] ok  rc=0 SC8RW/pa_qmix_aux1/seed_2 (45.9 min)
+[12-05 07:08:33] ok  rc=0 SC8RW/pa_vdn_aux1/seed_2 (45.8 min)
+[12-05 07:08:33] R5 jobs done
+[12-05 07:08:33] analysis written
