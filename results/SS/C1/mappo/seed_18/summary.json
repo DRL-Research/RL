@@ -1,0 +1,8 @@
+{
+  "method": "mappo",
+  "episodes": 12000,
+  "training_collisions": 4621,
+  "arrival_rate_avg_pct": 72.20520833333333,
+  "arrival_rate_last50_pct": 85.5,
+  "wallclock_min": 50.86
+}

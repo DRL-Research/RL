@@ -1,0 +1,284 @@
+{
+  "args": {
+    "out": "/Users/gil/PycharmProjects/RL-sb/results/P3/G/dsweep/d1/seed_2",
+    "seed": 2,
+    "episodes": 3600,
+    "cycles": 1,
+    "no_joint": false,
+    "embedding_size": 1,
+    "master_hides_background": false,
+    "proto_plan": "trained",
+    "train_manifest": "/Users/gil/PycharmProjects/RL-sb/eval_manifests/SC/id_train.csv",
+    "master_reward": "return_min",
+    "softmin_beta": 0.05,
+    "cvar_alpha": 0.34,
+    "worker_reward": "team",
+    "episodes_per_update": 3,
+    "warmup_episodes": 0,
+    "ent_coef": 0.05,
+    "agent_lr": 0.001,
+    "master_lr": 0.0003,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "agent_arch": "wide",
+    "collision_reward": -300,
+    "arrived_reward": 50,
+    "starvation_reward": -5,
+    "high_speed_reward": 5,
+    "lr_schedule": "constant",
+    "lr_floor": 0.0,
+    "reward_scale": 0.01,
+    "ent_coef_final": 0.0,
+    "vf_coef": 1.0,
+    "max_grad_norm": 0.5,
+    "n_epochs": 4,
+    "clip_range": null,
+    "target_kl": 0.02,
+    "batch_size": 64,
+    "master_log_std_init": null,
+    "worker_sample": false,
+    "fix_worker_logprob": false,
+    "ema": 0.0,
+    "save_at": "",
+    "diag_log": false,
+    "separate_clip": true,
+    "master_std_schedule": "1.0:0.05",
+    "diff_z": false,
+    "diff_z_master_pg": 1
+  },
+  "git_sha": "10d92feabb51293977a791e50ba1b991083c5a30",
+  "env_id": "RELintersection-v0",
+  "hierarchy_mode": "single",
+  "stability": {
+    "lr_schedule": "constant",
+    "lr_floor": 0.0,
+    "reward_scale": 0.01,
+    "n_epochs": 4,
+    "clip_range": null,
+    "target_kl": 0.02,
+    "batch_size": 64,
+    "max_grad_norm": 0.5,
+    "ema": 0.0,
+    "save_at": [],
+    "worker_sample": false,
+    "fix_worker_logprob": false,
+    "diag": false,
+    "separate_clip": true,
+    "master_std_schedule": [
+      1.0,
+      0.05
+    ],
+    "diff_z": false,
+    "diff_z_master_pg": true,
+    "ppo_mode": true
+  },
+  "env_config": {
+    "observation": {
+      "type": "Kinematics",
+      "features": [
+        "x",
+        "y",
+        "vx",
+        "vy"
+      ],
+      "features_range": {
+        "x": [
+          -100,
+          100
+        ],
+        "y": [
+          -100,
+          100
+        ],
+        "vx": [
+          -20,
+          20
+        ],
+        "vy": [
+          -20,
+          20
+        ]
+      },
+      "absolute": true,
+      "flatten": false,
+      "observe_intentions": false
+    },
+    "action": {
+      "type": "CustomMultiAgentAction",
+      "action_config": {
+        "type": "CustomDiscreteAction"
+      },
+      "target_speeds": [
+        5,
+        10
+      ]
+    },
+    "collision_reward": -300,
+    "arrived_reward": 50,
+    "normalize_reward": false,
+    "starvation_reward": -5,
+    "offroad_terminal": false,
+    "duration": 50,
+    "initial_vehicle_count": 3,
+    "spawn_probability": 0,
+    "screen_width": 900,
+    "screen_height": 800,
+    "centering_position": [
+      0.5,
+      0.6
+    ],
+    "scaling": 3.9000000000000004,
+    "controlled_cars": {
+      "car1": {
+        "start_lane": [
+          "o0",
+          "ir0",
+          0
+        ],
+        "destination": "o2",
+        "speed": 10,
+        "init_location": {
+          "longitudinal": 40,
+          "lateral": 0
+        },
+        "color": [
+          0,
+          204,
+          0
+        ]
+      },
+      "car2": {
+        "start_lane": [
+          "o3",
+          "ir3",
+          0
+        ],
+        "destination": "o1",
+        "speed": 10,
+        "init_location": {
+          "longitudinal": 60,
+          "lateral": 0
+        },
+        "color": [
+          0,
+          0,
+          204
+        ]
+      },
+      "car3": {
+        "start_lane": [
+          "o3",
+          "ir3",
+          0
+        ],
+        "destination": "o1",
+        "speed": 10,
+        "init_location": {
+          "longitudinal": 20,
+          "lateral": 0
+        },
+        "color": [
+          204,
+          0,
+          0
+        ]
+      }
+    },
+    "static_cars": {
+      "car4": {
+        "start_lane": [
+          "o2",
+          "ir2",
+          0
+        ],
+        "destination": "o1",
+        "speed": 10,
+        "init_location": {
+          "longitudinal": 0,
+          "lateral": 0
+        },
+        "color": [
+          0,
+          0,
+          50
+        ]
+      },
+      "car5": {
+        "start_lane": [
+          "o2",
+          "ir2",
+          0
+        ],
+        "destination": "o1",
+        "speed": 12,
+        "init_location": {
+          "longitudinal": 30,
+          "lateral": 0
+        },
+        "color": [
+          0,
+          50,
+          0
+        ]
+      }
+    },
+    "high_speed_reward": 5,
+    "scenario_set": "3_cars_conflict",
+    "scenario_index_pool": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      11,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      32,
+      33,
+      35,
+      36,
+      37,
+      38,
+      41,
+      42,
+      43,
+      44,
+      45,
+      47,
+      48,
+      50,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      61,
+      62,
+      63,
+      64,
+      66,
+      67,
+      68,
+      69,
+      71
+    ]
+  }
+}

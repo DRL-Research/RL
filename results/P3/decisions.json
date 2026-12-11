@@ -1,0 +1,495 @@
+{
+  "A": {
+    "winner": "lr1e-3_sched",
+    "args": "--ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward return_min --worker-reward team --n-epochs 4 --batch-size 64 --target-kl 0.02 --reward-scale 0.01 --separate-clip --agent-lr 1e-3 --master-std-schedule 1.0:0.05",
+    "rows": [
+      {
+        "config": "lr1e-3_std0.2",
+        "args": "--agent-lr 1e-3 --master-log-std-init -1.6",
+        "sr": 0.4333333333333334,
+        "per_seed": [
+          0.4444444444444444,
+          0.5555555555555556,
+          0.2222222222222222,
+          0.5555555555555556,
+          0.3888888888888889
+        ],
+        "random_z": 0.37111111111111106,
+        "zero_z": 0.3888888888888889,
+        "z_use": 0.06222222222222227,
+        "n_below_0.5": 3,
+        "order": 0
+      },
+      {
+        "config": "lr3e-3_std0.2",
+        "args": "--agent-lr 3e-3 --master-log-std-init -1.6",
+        "sr": 0.3,
+        "per_seed": [
+          0.0,
+          0.2777777777777778,
+          0.2777777777777778,
+          0.4444444444444444,
+          0.5
+        ],
+        "random_z": 0.36666666666666664,
+        "zero_z": 0.37777777777777777,
+        "z_use": -0.06666666666666665,
+        "n_below_0.5": 4,
+        "order": 1
+      },
+      {
+        "config": "lr1e-3_sched",
+        "args": "--agent-lr 1e-3 --master-std-schedule 1.0:0.05",
+        "sr": 0.41111111111111115,
+        "per_seed": [
+          0.3888888888888889,
+          0.4444444444444444,
+          0.7777777777777778,
+          0.2222222222222222,
+          0.2222222222222222
+        ],
+        "random_z": 0.31111111111111106,
+        "zero_z": 0.33333333333333337,
+        "z_use": 0.10000000000000005,
+        "n_below_0.5": 4,
+        "order": 2
+      },
+      {
+        "config": "lr3e-3_sched",
+        "args": "--agent-lr 3e-3 --master-std-schedule 1.0:0.05",
+        "sr": 0.41111111111111115,
+        "per_seed": [
+          0.2777777777777778,
+          0.2777777777777778,
+          0.6111111111111112,
+          0.6666666666666666,
+          0.2222222222222222
+        ],
+        "random_z": 0.4355555555555556,
+        "zero_z": 0.37777777777777777,
+        "z_use": -0.024444444444444442,
+        "n_below_0.5": 3,
+        "order": 3
+      },
+      {
+        "config": "diffz_lr1e-3_std0.2",
+        "args": "--agent-lr 1e-3 --master-log-std-init -1.6 --diff-z",
+        "sr": 0.3888888888888889,
+        "per_seed": [
+          0.3888888888888889,
+          0.4444444444444444,
+          0.6111111111111112,
+          0.1111111111111111,
+          0.3888888888888889
+        ],
+        "random_z": 0.4288888888888889,
+        "zero_z": 0.39999999999999997,
+        "z_use": -0.03999999999999998,
+        "n_below_0.5": 4,
+        "order": 4
+      },
+      {
+        "config": "diffz_lr1e-3_sched",
+        "args": "--agent-lr 1e-3 --master-std-schedule 1.0:0.05 --diff-z",
+        "sr": 0.3555555555555555,
+        "per_seed": [
+          0.3888888888888889,
+          0.2777777777777778,
+          0.3333333333333333,
+          0.5555555555555556,
+          0.2222222222222222
+        ],
+        "random_z": 0.3911111111111111,
+        "zero_z": 0.41111111111111115,
+        "z_use": -0.03555555555555552,
+        "n_below_0.5": 4,
+        "order": 5
+      }
+    ]
+  },
+  "Tx": {
+    "central_ppo": {
+      "winner": "lr0.003_ent0.01",
+      "args": "--method central_ppo --lr 0.003 --ent-coef 0.01",
+      "rows": [
+        {
+          "tag": "lr0.0001_ent0.01",
+          "args": "--method central_ppo --lr 0.0001 --ent-coef 0.01",
+          "sr": 0.0,
+          "ctt": 44.2962962962963,
+          "order": 0
+        },
+        {
+          "tag": "lr0.0001_ent0.05",
+          "args": "--method central_ppo --lr 0.0001 --ent-coef 0.05",
+          "sr": 0.0,
+          "ctt": 44.2962962962963,
+          "order": 1
+        },
+        {
+          "tag": "lr0.0003_ent0.01",
+          "args": "--method central_ppo --lr 0.0003 --ent-coef 0.01",
+          "sr": 0.11111111111111105,
+          "ctt": 39.95370370370371,
+          "order": 2
+        },
+        {
+          "tag": "lr0.0003_ent0.05",
+          "args": "--method central_ppo --lr 0.0003 --ent-coef 0.05",
+          "sr": 0.02777777777777775,
+          "ctt": 43.5,
+          "order": 3
+        },
+        {
+          "tag": "lr0.001_ent0.01",
+          "args": "--method central_ppo --lr 0.001 --ent-coef 0.01",
+          "sr": 0.3333333333333333,
+          "ctt": 33.5462962962963,
+          "order": 4
+        },
+        {
+          "tag": "lr0.001_ent0.05",
+          "args": "--method central_ppo --lr 0.001 --ent-coef 0.05",
+          "sr": 0.0833333333333333,
+          "ctt": 42.55555555555556,
+          "order": 5
+        },
+        {
+          "tag": "lr0.003_ent0.01",
+          "args": "--method central_ppo --lr 0.003 --ent-coef 0.01",
+          "sr": 0.4444444444444444,
+          "ctt": 30.703703703703702,
+          "order": 6
+        },
+        {
+          "tag": "lr0.003_ent0.05",
+          "args": "--method central_ppo --lr 0.003 --ent-coef 0.05",
+          "sr": 0.2222222222222222,
+          "ctt": 36.69444444444444,
+          "order": 7
+        }
+      ],
+      "changed": true
+    },
+    "mappo": {
+      "winner": "lr0.001_ent0.01",
+      "args": "--method mappo --lr 0.001 --ent-coef 0.01",
+      "rows": [
+        {
+          "tag": "lr0.0001_ent0.01",
+          "args": "--method mappo --lr 0.0001 --ent-coef 0.01",
+          "sr": 0.2777777777777778,
+          "ctt": 34.00925925925926,
+          "order": 0
+        },
+        {
+          "tag": "lr0.0001_ent0.05",
+          "args": "--method mappo --lr 0.0001 --ent-coef 0.05",
+          "sr": 0.7222222222222222,
+          "ctt": 17.22222222222222,
+          "order": 1
+        },
+        {
+          "tag": "lr0.0003_ent0.01",
+          "args": "--method mappo --lr 0.0003 --ent-coef 0.01",
+          "sr": 0.6388888888888888,
+          "ctt": 20.361111111111114,
+          "order": 2
+        },
+        {
+          "tag": "lr0.0003_ent0.05",
+          "args": "--method mappo --lr 0.0003 --ent-coef 0.05",
+          "sr": 0.6666666666666667,
+          "ctt": 19.324074074074073,
+          "order": 3
+        },
+        {
+          "tag": "lr0.001_ent0.01",
+          "args": "--method mappo --lr 0.001 --ent-coef 0.01",
+          "sr": 0.8055555555555556,
+          "ctt": 13.75925925925926,
+          "order": 4
+        },
+        {
+          "tag": "lr0.001_ent0.05",
+          "args": "--method mappo --lr 0.001 --ent-coef 0.05",
+          "sr": 0.5555555555555556,
+          "ctt": 23.71296296296297,
+          "order": 5
+        },
+        {
+          "tag": "lr0.003_ent0.01",
+          "args": "--method mappo --lr 0.003 --ent-coef 0.01",
+          "sr": 0.3055555555555556,
+          "ctt": 33.27777777777778,
+          "order": 6
+        },
+        {
+          "tag": "lr0.003_ent0.05",
+          "args": "--method mappo --lr 0.003 --ent-coef 0.05",
+          "sr": 0.2777777777777778,
+          "ctt": 34.00925925925925,
+          "order": 7
+        }
+      ],
+      "changed": false
+    },
+    "ippo": {
+      "winner": "lr0.001_ent0.05",
+      "args": "--method ippo --lr 0.001 --ent-coef 0.05",
+      "rows": [
+        {
+          "tag": "lr0.0001_ent0.01",
+          "args": "--method ippo --lr 0.0001 --ent-coef 0.01",
+          "sr": 0.4722222222222222,
+          "ctt": 25.61111111111111,
+          "order": 0
+        },
+        {
+          "tag": "lr0.0001_ent0.05",
+          "args": "--method ippo --lr 0.0001 --ent-coef 0.05",
+          "sr": 0.2777777777777778,
+          "ctt": 33.5462962962963,
+          "order": 1
+        },
+        {
+          "tag": "lr0.0003_ent0.01",
+          "args": "--method ippo --lr 0.0003 --ent-coef 0.01",
+          "sr": 0.5833333333333334,
+          "ctt": 22.203703703703702,
+          "order": 2
+        },
+        {
+          "tag": "lr0.0003_ent0.05",
+          "args": "--method ippo --lr 0.0003 --ent-coef 0.05",
+          "sr": 0.6944444444444444,
+          "ctt": 17.935185185185187,
+          "order": 3
+        },
+        {
+          "tag": "lr0.001_ent0.01",
+          "args": "--method ippo --lr 0.001 --ent-coef 0.01",
+          "sr": 0.5277777777777778,
+          "ctt": 25.685185185185183,
+          "order": 4
+        },
+        {
+          "tag": "lr0.001_ent0.05",
+          "args": "--method ippo --lr 0.001 --ent-coef 0.05",
+          "sr": 0.75,
+          "ctt": 16.666666666666664,
+          "order": 5
+        },
+        {
+          "tag": "lr0.003_ent0.01",
+          "args": "--method ippo --lr 0.003 --ent-coef 0.01",
+          "sr": 0.2777777777777778,
+          "ctt": 33.48148148148148,
+          "order": 6
+        },
+        {
+          "tag": "lr0.003_ent0.05",
+          "args": "--method ippo --lr 0.003 --ent-coef 0.05",
+          "sr": 0.4722222222222222,
+          "ctt": 24.76851851851852,
+          "order": 7
+        }
+      ],
+      "changed": false
+    },
+    "uncompressed": {
+      "winner": "lr0.001_ent0.01",
+      "args": "--method uncompressed --lr 0.001 --ent-coef 0.01",
+      "rows": [
+        {
+          "tag": "lr0.0001_ent0.01",
+          "args": "--method uncompressed --lr 0.0001 --ent-coef 0.01",
+          "sr": 0.02777777777777775,
+          "ctt": 43.14814814814815,
+          "order": 0
+        },
+        {
+          "tag": "lr0.0001_ent0.05",
+          "args": "--method uncompressed --lr 0.0001 --ent-coef 0.05",
+          "sr": 0.0,
+          "ctt": 44.2962962962963,
+          "order": 1
+        },
+        {
+          "tag": "lr0.0003_ent0.01",
+          "args": "--method uncompressed --lr 0.0003 --ent-coef 0.01",
+          "sr": 0.25,
+          "ctt": 34.47222222222222,
+          "order": 2
+        },
+        {
+          "tag": "lr0.0003_ent0.05",
+          "args": "--method uncompressed --lr 0.0003 --ent-coef 0.05",
+          "sr": 0.16666666666666666,
+          "ctt": 37.23148148148148,
+          "order": 3
+        },
+        {
+          "tag": "lr0.001_ent0.01",
+          "args": "--method uncompressed --lr 0.001 --ent-coef 0.01",
+          "sr": 0.3055555555555555,
+          "ctt": 33.111111111111114,
+          "order": 4
+        },
+        {
+          "tag": "lr0.001_ent0.05",
+          "args": "--method uncompressed --lr 0.001 --ent-coef 0.05",
+          "sr": 0.2777777777777778,
+          "ctt": 34.592592592592595,
+          "order": 5
+        },
+        {
+          "tag": "lr0.003_ent0.01",
+          "args": "--method uncompressed --lr 0.003 --ent-coef 0.01",
+          "sr": 0.13888888888888884,
+          "ctt": 40.05555555555556,
+          "order": 6
+        },
+        {
+          "tag": "lr0.003_ent0.05",
+          "args": "--method uncompressed --lr 0.003 --ent-coef 0.05",
+          "sr": 0.2222222222222222,
+          "ctt": 34.39814814814815,
+          "order": 7
+        }
+      ],
+      "changed": false
+    },
+    "vdn": {
+      "winner": "lr0.001_eps450",
+      "args": "--method vdn --lr 0.001 --eps-decay-episodes 450",
+      "rows": [
+        {
+          "tag": "lr0.0001_eps450",
+          "args": "--method vdn --lr 0.0001 --eps-decay-episodes 450",
+          "sr": 0.7777777777777778,
+          "ctt": 15.768518518518517,
+          "order": 0
+        },
+        {
+          "tag": "lr0.0001_eps900",
+          "args": "--method vdn --lr 0.0001 --eps-decay-episodes 900",
+          "sr": 0.8333333333333334,
+          "ctt": 13.722222222222221,
+          "order": 1
+        },
+        {
+          "tag": "lr0.0005_eps450",
+          "args": "--method vdn --lr 0.0005 --eps-decay-episodes 450",
+          "sr": 0.8333333333333333,
+          "ctt": 13.87962962962963,
+          "order": 2
+        },
+        {
+          "tag": "lr0.0005_eps900",
+          "args": "--method vdn --lr 0.0005 --eps-decay-episodes 900",
+          "sr": 0.8333333333333333,
+          "ctt": 12.972222222222221,
+          "order": 3
+        },
+        {
+          "tag": "lr0.001_eps450",
+          "args": "--method vdn --lr 0.001 --eps-decay-episodes 450",
+          "sr": 0.8888888888888888,
+          "ctt": 12.722222222222223,
+          "order": 4
+        },
+        {
+          "tag": "lr0.001_eps900",
+          "args": "--method vdn --lr 0.001 --eps-decay-episodes 900",
+          "sr": 0.7777777777777778,
+          "ctt": 15.296296296296298,
+          "order": 5
+        },
+        {
+          "tag": "lr0.003_eps450",
+          "args": "--method vdn --lr 0.003 --eps-decay-episodes 450",
+          "sr": 0.75,
+          "ctt": 14.75,
+          "order": 6
+        },
+        {
+          "tag": "lr0.003_eps900",
+          "args": "--method vdn --lr 0.003 --eps-decay-episodes 900",
+          "sr": 0.7777777777777778,
+          "ctt": 15.092592592592593,
+          "order": 7
+        }
+      ],
+      "changed": false
+    },
+    "qmix": {
+      "winner": "lr0.0001_eps900",
+      "args": "--method qmix --lr 0.0001 --eps-decay-episodes 900",
+      "rows": [
+        {
+          "tag": "lr0.0001_eps450",
+          "args": "--method qmix --lr 0.0001 --eps-decay-episodes 450",
+          "sr": 0.6944444444444444,
+          "ctt": 19.175925925925927,
+          "order": 0
+        },
+        {
+          "tag": "lr0.0001_eps900",
+          "args": "--method qmix --lr 0.0001 --eps-decay-episodes 900",
+          "sr": 0.8055555555555556,
+          "ctt": 14.074074074074076,
+          "order": 1
+        },
+        {
+          "tag": "lr0.0005_eps450",
+          "args": "--method qmix --lr 0.0005 --eps-decay-episodes 450",
+          "sr": 0.6666666666666666,
+          "ctt": 17.89814814814815,
+          "order": 2
+        },
+        {
+          "tag": "lr0.0005_eps900",
+          "args": "--method qmix --lr 0.0005 --eps-decay-episodes 900",
+          "sr": 0.7222222222222222,
+          "ctt": 15.638888888888893,
+          "order": 3
+        },
+        {
+          "tag": "lr0.001_eps450",
+          "args": "--method qmix --lr 0.001 --eps-decay-episodes 450",
+          "sr": 0.8055555555555556,
+          "ctt": 14.083333333333332,
+          "order": 4
+        },
+        {
+          "tag": "lr0.001_eps900",
+          "args": "--method qmix --lr 0.001 --eps-decay-episodes 900",
+          "sr": 0.8055555555555556,
+          "ctt": 15.231481481481481,
+          "order": 5
+        },
+        {
+          "tag": "lr3e-05_eps450",
+          "args": "--method qmix --lr 3e-05 --eps-decay-episodes 450",
+          "sr": 0.5555555555555556,
+          "ctt": 21.64814814814815,
+          "order": 6
+        },
+        {
+          "tag": "lr3e-05_eps900",
+          "args": "--method qmix --lr 3e-05 --eps-decay-episodes 900",
+          "sr": 0.75,
+          "ctt": 16.203703703703706,
+          "order": 7
+        }
+      ],
+      "changed": false
+    }
+  },
+  "escalation": {
+    "best_baseline": "vdn",
+    "triggered": [],
+    "arms": []
+  }
+}

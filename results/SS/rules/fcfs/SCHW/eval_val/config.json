@@ -1,0 +1,13 @@
+{
+  "method": "fcfs",
+  "args": {
+    "seed": 0,
+    "method": "fcfs",
+    "margin": 0.25,
+    "box": 11.0
+  },
+  "hierarchy_mode": "baseline",
+  "env_id": "RELintersection-v0",
+  "git_sha": "c2f2fd8c6e9b61780ac1a8417266c2ec9fba7f72",
+  "experiment": "E5"
+}

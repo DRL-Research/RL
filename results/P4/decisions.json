@@ -1,0 +1,181 @@
+{
+  "B1_configs": {
+    "mapsq_vdn": "--method maps_q --mixer vdn --lr 0.001 --eps-decay-episodes 450",
+    "mapsq_vdn_lrx0.5": "--method maps_q --mixer vdn --lr 0.0005 --eps-decay-episodes 450",
+    "mapsq_vdn_lrx2": "--method maps_q --mixer vdn --lr 0.002 --eps-decay-episodes 450",
+    "mapsq_vdn_znoise0.1": "--method maps_q --mixer vdn --lr 0.001 --eps-decay-episodes 450 --z-noise 0.1",
+    "mapsq_qmix": "--method maps_q --mixer qmix --lr 0.0001 --eps-decay-episodes 900",
+    "mapsq_qmix_lrx0.5": "--method maps_q --mixer qmix --lr 5e-05 --eps-decay-episodes 900",
+    "mapsq_qmix_lrx2": "--method maps_q --mixer qmix --lr 0.0002 --eps-decay-episodes 900",
+    "mapsq_qmix_znoise0.1": "--method maps_q --mixer qmix --lr 0.0001 --eps-decay-episodes 900 --z-noise 0.1",
+    "mapsv2_clip10": "--ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward return_min --worker-reward team --n-epochs 4 --batch-size 64 --target-kl 0.02 --reward-scale 0.01 --separate-clip --agent-lr 1e-3 --master-std-schedule 1.0:0.05 --max-grad-norm 10"
+  },
+  "B1": {
+    "winner": "mapsq_vdn_znoise0.1",
+    "args": "--method maps_q --mixer vdn --lr 0.001 --eps-decay-episodes 450 --z-noise 0.1",
+    "rows": [
+      {
+        "config": "mapsq_vdn",
+        "args": "--method maps_q --mixer vdn --lr 0.001 --eps-decay-episodes 450",
+        "sr": 0.6111111111111112,
+        "per_seed": [
+          0.5555555555555556,
+          0.5555555555555556,
+          0.5555555555555556,
+          0.7777777777777778,
+          0.6111111111111112
+        ],
+        "random_z": 0.54,
+        "zero_z": 0.26666666666666666,
+        "z_use": 0.07111111111111114,
+        "n_below_0.5": 0,
+        "order": 0
+      },
+      {
+        "config": "mapsq_vdn_lrx0.5",
+        "args": "--method maps_q --mixer vdn --lr 0.0005 --eps-decay-episodes 450",
+        "sr": 0.5555555555555556,
+        "per_seed": [
+          0.6666666666666666,
+          0.3333333333333333,
+          0.3888888888888889,
+          0.7222222222222222,
+          0.6666666666666666
+        ],
+        "random_z": 0.3844444444444444,
+        "zero_z": 0.5444444444444444,
+        "z_use": 0.17111111111111113,
+        "n_below_0.5": 2,
+        "order": 1
+      },
+      {
+        "config": "mapsq_vdn_lrx2",
+        "args": "--method maps_q --mixer vdn --lr 0.002 --eps-decay-episodes 450",
+        "sr": 0.5666666666666667,
+        "per_seed": [
+          0.6111111111111112,
+          0.6111111111111112,
+          0.5555555555555556,
+          0.3333333333333333,
+          0.7222222222222222
+        ],
+        "random_z": 0.5288888888888889,
+        "zero_z": 0.4111111111111111,
+        "z_use": 0.037777777777777785,
+        "n_below_0.5": 1,
+        "order": 2
+      },
+      {
+        "config": "mapsq_vdn_znoise0.1",
+        "args": "--method maps_q --mixer vdn --lr 0.001 --eps-decay-episodes 450 --z-noise 0.1",
+        "sr": 0.6333333333333333,
+        "per_seed": [
+          0.7777777777777778,
+          0.5,
+          0.6666666666666666,
+          0.6111111111111112,
+          0.6111111111111112
+        ],
+        "random_z": 0.5755555555555556,
+        "zero_z": 0.4222222222222222,
+        "z_use": 0.057777777777777796,
+        "n_below_0.5": 0,
+        "order": 3
+      },
+      {
+        "config": "mapsq_qmix",
+        "args": "--method maps_q --mixer qmix --lr 0.0001 --eps-decay-episodes 900",
+        "sr": 0.5888888888888888,
+        "per_seed": [
+          0.5555555555555556,
+          0.7222222222222222,
+          0.5,
+          0.5,
+          0.6666666666666666
+        ],
+        "random_z": 0.25999999999999995,
+        "zero_z": 0.5222222222222221,
+        "z_use": 0.3288888888888889,
+        "n_below_0.5": 0,
+        "order": 4
+      },
+      {
+        "config": "mapsq_qmix_lrx0.5",
+        "args": "--method maps_q --mixer qmix --lr 5e-05 --eps-decay-episodes 900",
+        "sr": 0.5444444444444445,
+        "per_seed": [
+          0.4444444444444444,
+          0.5,
+          0.6111111111111112,
+          0.6666666666666666,
+          0.5
+        ],
+        "random_z": 0.2933333333333333,
+        "zero_z": 0.7111111111111111,
+        "z_use": 0.2511111111111112,
+        "n_below_0.5": 1,
+        "order": 5
+      },
+      {
+        "config": "mapsq_qmix_lrx2",
+        "args": "--method maps_q --mixer qmix --lr 0.0002 --eps-decay-episodes 900",
+        "sr": 0.5555555555555556,
+        "per_seed": [
+          0.5555555555555556,
+          0.5555555555555556,
+          0.6111111111111112,
+          0.5,
+          0.5555555555555556
+        ],
+        "random_z": 0.3155555555555555,
+        "zero_z": 0.4666666666666667,
+        "z_use": 0.24000000000000005,
+        "n_below_0.5": 0,
+        "order": 6
+      },
+      {
+        "config": "mapsq_qmix_znoise0.1",
+        "args": "--method maps_q --mixer qmix --lr 0.0001 --eps-decay-episodes 900 --z-noise 0.1",
+        "sr": 0.6555555555555554,
+        "per_seed": [
+          0.6111111111111112,
+          0.6666666666666666,
+          0.6666666666666666,
+          0.6666666666666666,
+          0.6666666666666666
+        ],
+        "random_z": 0.6044444444444445,
+        "zero_z": 0.5777777777777777,
+        "z_use": 0.05111111111111111,
+        "n_below_0.5": 0,
+        "order": 7
+      },
+      {
+        "config": "mapsv2_clip10",
+        "args": "--ent-coef 0.05 --gamma 0.99 --gae-lambda 0.95 --master-reward return_min --worker-reward team --n-epochs 4 --batch-size 64 --target-kl 0.02 --reward-scale 0.01 --separate-clip --agent-lr 1e-3 --master-std-schedule 1.0:0.05 --max-grad-norm 10",
+        "sr": 0.25555555555555554,
+        "per_seed": [
+          0.1111111111111111,
+          0.3888888888888889,
+          0.2222222222222222,
+          0.1666666666666666,
+          0.3888888888888889
+        ],
+        "random_z": 0.18222222222222217,
+        "zero_z": 0.16666666666666663,
+        "z_use": 0.07333333333333339,
+        "n_below_0.5": 5,
+        "order": 8
+      }
+    ]
+  },
+  "F3_arms": {
+    "maps_q": "--method maps_q --mixer vdn --lr 0.001 --eps-decay-episodes 450 --z-noise 0.1",
+    "maps_q_zero_z": "--method maps_q --mixer vdn --lr 0.001 --eps-decay-episodes 450 --z-noise 0.1 --z-override zero",
+    "vdn_full": "--method vdn_full  --lr 0.001 --eps-decay-episodes 450 "
+  },
+  "escalation": {
+    "best_baseline": "vdn",
+    "triggered": []
+  }
+}

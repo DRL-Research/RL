@@ -1,0 +1,8 @@
+{
+  "method": "uncompressed",
+  "episodes": 3600,
+  "training_collisions": 2342,
+  "arrival_rate_avg_pct": 43.72222222222222,
+  "arrival_rate_last50_pct": 56.5,
+  "wallclock_min": 14.84
+}

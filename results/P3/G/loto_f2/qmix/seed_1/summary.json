@@ -1,0 +1,8 @@
+{
+  "method": "qmix",
+  "episodes": 3600,
+  "training_collisions": 911,
+  "arrival_rate_avg_pct": 79.00925925925925,
+  "arrival_rate_last50_pct": 84.66666666666669,
+  "wallclock_min": 13.54
+}

@@ -1,0 +1,6 @@
+{
+  "episodes": 3600,
+  "training_collisions": 14,
+  "arrival_rate_avg_pct": 99.66666666666667,
+  "arrival_rate_last50_pct": 100.0
+}

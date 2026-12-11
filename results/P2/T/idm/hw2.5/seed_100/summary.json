@@ -1,0 +1,8 @@
+{
+  "method": "idm",
+  "episodes": 0,
+  "training_collisions": 0,
+  "arrival_rate_avg_pct": null,
+  "arrival_rate_last50_pct": null,
+  "wallclock_min": 0.0
+}
