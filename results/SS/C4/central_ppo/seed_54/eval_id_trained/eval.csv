@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-ss2/results/SS/C4/central_ppo/seed_54,/Users/gil/PycharmProjects/RL-ss2/eval_manifests/SC10RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.1375,0.8625,0.0,38.14375,11.681818181818182,c11e25a1edf6924210c084a576ad93bd7784968d0ffdd75614bf231a2ca51e53
