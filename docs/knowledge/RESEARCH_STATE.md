@@ -308,3 +308,6 @@ eval_id SR 0.924; beats VDN .761, QMIX .827 (+0.097, p_Holm 1e-4), MAPPO .786, I
 
 ### 12-11 R8 (aux targets, val, seeds 0–2) → R9 launched
 q_both (order + FCFS-scheduler aux) is the best arm: SC10RW 0.923 (vs QMIX H 0.808 and maps_q 0.875), SC8RW 0.925, with tight seed spread. The sched target alone is unstable. q_both is the SC10RW candidate (disclosed deviation: rule clauses conflicted). R9: QMIX gets 12 more configs on SC10RW (equal budget, 21 vs 22). The winner faces q_both in C4 (SC10RW, fresh seeds, sequential rule).
+
+### 12-11 R9 (equal-budget QMIX tuning, SC10RW val)
+Tuned QMIX (target update 100) reaches 0.908 vs old config 0.808. The MAPS q_both lead shrinks to +0.015 on 3 seeds. The earlier 10-car "QMIX gap" partly reflected under-tuned QMIX. C4 (q_both vs tuned QMIX + 4 baselines, fresh seeds 50+, sequential rule) launched.
