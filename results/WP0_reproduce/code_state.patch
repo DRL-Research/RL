@@ -1,0 +1,223 @@
+diff --git a/.gitignore b/.gitignore
+index 07076d8..c1da5fc 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -34,3 +34,7 @@ neptune_token*
+ .DS_Store
+ .vscode/
+ .idea/
++
++# Experiment outputs (runbook §2.5: only small metadata gets committed, via git add -f)
++results/
++logs/
+diff --git a/highwayenv/intersection_class.py b/highwayenv/intersection_class.py
+index c8bf564..5d03f34 100644
+--- a/highwayenv/intersection_class.py
++++ b/highwayenv/intersection_class.py
+@@ -270,8 +270,15 @@ class IntersectionEnv(AbstractEnv):
+         use_held_out = self.config.get("use_held_out_scenarios", False)
+         use_conflict_only = self.config.get("use_conflict_scenarios_only", False)
+         conflict_ratio = self.config.get("conflict_ratio", 0.0)
++        index_pool = self.config.get("scenario_index_pool") or []
++        picked_index = None
+         if force_idx is not None:
+-            chosen_scenario = all_scenarios[int(force_idx) % len(all_scenarios)]
++            picked_index = int(force_idx) % len(all_scenarios)
++            chosen_scenario = all_scenarios[picked_index]
++        elif index_pool:
++            # Training on a frozen split manifest (scenario_registry indices).
++            picked_index = int(random.choice(index_pool))
++            chosen_scenario = all_scenarios[picked_index]
+         elif custom_regular and custom_only:
+             ix_pick = self.config.get("custom_regular_episode_index", None)
+             if ix_pick is not None:
+@@ -382,6 +389,8 @@ class IntersectionEnv(AbstractEnv):
+             pool_size = len(active_regular)
+             tag = "regular"
+ 
++        if picked_index is not None:
++            scenario_index = picked_index  # exact, even if two configs compare equal
+         base_scenario_num = scenario_index // 4 if scenario_index >= 0 else -1
+         rotation_num = scenario_index % 4 if scenario_index >= 0 else 0
+         rotation_names = ["Original", "90° CW", "180° CW", "270° CW"]
+diff --git a/scripts/training/train_single_master.py b/scripts/training/train_single_master.py
+index fed4cfc..e93d073 100644
+--- a/scripts/training/train_single_master.py
++++ b/scripts/training/train_single_master.py
+@@ -51,6 +51,15 @@ def parse_args(argv=None):
+                    help="Master slots hold controlled vehicles only (background invisible).")
+     p.add_argument("--proto-plan", choices=("trained", "zero", "random"), default="trained",
+                    help="Train-time channel override (controls for WP-M).")
++    p.add_argument("--train-manifest", default="",
++                   help="eval_manifests/<layout>/<split>_train.csv; train only on these configs "
++                        "(default: all 72).")
++    p.add_argument("--master-reward", default="step_min",
++                   choices=("step_min", "mean", "return_min", "softmin", "cvar"))
++    p.add_argument("--softmin-beta", type=float, default=0.05)
++    p.add_argument("--cvar-alpha", type=float, default=0.34)
++    p.add_argument("--worker-reward", choices=("team", "own"), default="team",
++                   help="team: Workers get the Master's team signal; own: per-vehicle reward (Eq. 5).")
+     p.add_argument("--episodes-per-update", type=int, default=3)
+     p.add_argument("--warmup-episodes", type=int, default=0)
+     p.add_argument("--ent-coef", type=float, default=0.05)
+@@ -127,6 +136,10 @@ def main(argv=None) -> None:
+         STATE_INPUT_SIZE=args.embedding_size + 4,
+         HIERARCHY_MODE="single",
+         MASTER_SEES_BACKGROUND=not args.master_hides_background,
++        MASTER_REWARD_MODE=args.master_reward,
++        SOFTMIN_BETA=args.softmin_beta,
++        CVAR_ALPHA=args.cvar_alpha,
++        WORKER_REWARD=args.worker_reward,
+     )
+     exp.PROTO_PLAN_OVERRIDE = None if args.proto_plan == "trained" else args.proto_plan
+     exp.ENV_ID = "RELintersection-v0"
+@@ -139,6 +152,10 @@ def main(argv=None) -> None:
+         starvation_reward=args.starvation_reward,
+         high_speed_reward=args.high_speed_reward,
+     )
++    if args.train_manifest:
++        import pandas as pd
++        pool = pd.read_csv(args.train_manifest)["scenario_index"].astype(int).tolist()
++        env_config["scenario_index_pool"] = sorted(set(pool))
+ 
+     resolved = {"args": vars(args), "git_sha": git_sha(), "env_id": exp.ENV_ID,
+                 "hierarchy_mode": exp.HIERARCHY_MODE, "env_config": env_config}
+diff --git a/src/experiment/experiment_config.py b/src/experiment/experiment_config.py
+index 223a277..758319b 100644
+--- a/src/experiment/experiment_config.py
++++ b/src/experiment/experiment_config.py
+@@ -133,6 +133,11 @@ class Experiment:
+     HIERARCHY_MODE: str = 'two_level'
+     # single mode only: whether background (constant-speed) vehicles fill Master slots.
+     MASTER_SEES_BACKGROUND: bool = True
++    # single mode only — see src/training/team_reward.py
++    MASTER_REWARD_MODE: str = 'step_min'   # step_min | mean | return_min | softmin | cvar
++    SOFTMIN_BETA: float = 0.05
++    CVAR_ALPHA: float = 0.34
++    WORKER_REWARD: str = 'team'            # team (shared Master signal) | own (Eq. 5 per vehicle)
+ 
+     # Cars Setup Configuration
+     RANDOM_INIT: bool = False
+diff --git a/src/model/model_handler.py b/src/model/model_handler.py
+index b5911cf..eb74193 100644
+--- a/src/model/model_handler.py
++++ b/src/model/model_handler.py
+@@ -77,7 +77,9 @@ class Model:
+ def load_models(agent_model, master_model, load_dir):
+     """Try loading agent and master model weights."""
+     try:
+-        agent_model.load(f"{load_dir}_agent.pth")
++        # SB3 ``load`` is a classmethod that RETURNS a new model; calling it on
++        # an instance leaves that instance's weights untouched. Load in place.
++        agent_model.set_parameters(f"{load_dir}_agent.pth")
+         master_model.load(f"{load_dir}_master.pth")
+         print(f"Loaded weights from {load_dir}.")
+         return True
+@@ -89,7 +91,7 @@ def load_models(agent_model, master_model, load_dir):
+ def load_models_from_paths(agent_model, master_model, agent_path: str, master_path: str) -> bool:
+     """Load from separate agent/master checkpoint paths (distinct directories allowed)."""
+     try:
+-        agent_model.load(agent_path)
++        agent_model.set_parameters(agent_path)  # in place; see load_models
+         master_model.load(master_path)
+         print(f"Loaded weights:\n  agent={agent_path}\n  master={master_path}")
+         return True
+diff --git a/src/training/episode_utils.py b/src/training/episode_utils.py
+index 90868ab..ce9f98a 100644
+--- a/src/training/episode_utils.py
++++ b/src/training/episode_utils.py
+@@ -18,6 +18,7 @@ from src.training.general_utils import (
+     sanitize_float_vector,
+ )
+ from src.training.rollout_buffer_utils import reset_all_buffers
++from src.training.team_reward import TeamReward
+ 
+ 
+ def reshape_drivers_states(all_drivers_states):
+@@ -392,7 +393,8 @@ def _run_episode_hierarchical(
+         episode_sum_of_rewards += float(reward)
+         actions_per_episode.append(tuple(cars_scalar_action))
+ 
+-        if step_info.get("crashed", False) and done:
++        # info["crashed"] is the ego only; count a crash of any controlled car.
++        if done and any(getattr(v, "crashed", False) for v in drv._get_unwrapped_env().controlled_vehicles):
+             crashed = True
+ 
+         prepared_next = drv._prepare_state_for_master(raw_next)
+@@ -601,6 +603,7 @@ def _run_episode_single(
+     *,
+     training_master: bool,
+     training_agent: bool,
++    on_step=None,
+ ):
+     """
+     One episode of the paper's MAPS: one Master, one shared z_t per step.
+@@ -632,6 +635,13 @@ def _run_episode_single(
+     done = truncated = False
+     first_add_agent = [True] * int(experiment.CARS_AMOUNT)
+     first_add_master = True
++    team = TeamReward(
++        getattr(experiment, "MASTER_REWARD_MODE", "step_min"), int(experiment.CARS_AMOUNT),
++        beta=float(getattr(experiment, "SOFTMIN_BETA", 0.05)),
++        alpha=float(getattr(experiment, "CVAR_ALPHA", 0.34)),
++    )
++    worker_own = getattr(experiment, "WORKER_REWARD", "team") == "own"
++    shaped_return = 0.0
+ 
+     while not done and not truncated:
+         steps_counter += 1
+@@ -675,12 +685,18 @@ def _run_episode_single(
+         reward = float(reward)
+         episode_sum_of_rewards += reward
+         actions_per_episode.append(tuple(cars_scalar_action))
+-        if step_info.get("crashed", False) and done:
++        # info["crashed"] is the ego (controlled_vehicles[0]) only; count any controlled car.
++        if done and any(getattr(v, "crashed", False) for v in inner.controlled_vehicles):
+             crashed = True
+         _sync_arrival_flags_length(experiment)
+ 
++        per_vehicle = list(step_info.get("agents_rewards") or [reward] * int(experiment.CARS_AMOUNT))
++        active = [not f for f in arrived_before[: int(experiment.CARS_AMOUNT)]]
++        team_r = team.step(per_vehicle[: int(experiment.CARS_AMOUNT)], active, reward)
++        shaped_return += team_r
++
+         if training_master and master_buf is not None:
+-            master_buf.add(master_in, z, reward, first_add_master, mv, mlp)
++            master_buf.add(master_in, z, team_r, first_add_master, mv, mlp)
+             first_add_master = False
+         if training_agent:
+             for car_index in range(len(car_observations)):
+@@ -689,7 +705,7 @@ def _run_episode_single(
+                 rollout_buffers[car_index].add(
+                     np.array(car_observations[car_index], dtype=np.float32),
+                     cars_action_arrays[car_index],
+-                    reward,
++                    float(per_vehicle[car_index]) if worker_own else team_r,
+                     first_add_agent[car_index],
+                     cars_values[car_index],
+                     cars_log_probas[car_index],
+@@ -697,6 +713,8 @@ def _run_episode_single(
+                 first_add_agent[car_index] = False
+ 
+         master_in, ctrl_states, n_bg_now = _single_master_views(drv, experiment)
++        if on_step is not None:
++            on_step(inner, steps_counter, z, tuple(cars_scalar_action), step_info)
+ 
+     arrived = sum(1 for v in inner.controlled_vehicles if getattr(v, "is_arrived", False))
+     arrival_rate = 100.0 * arrived / max(1, experiment.CARS_AMOUNT)
+@@ -718,6 +736,7 @@ def _run_episode_single(
+         "steps": int(steps_counter),
+         "truncated": bool(truncated and not done),
+         "arrived": int(arrived),
++        "team_return": float(shaped_return),
+     }
+     return episode_sum_of_rewards, actions_per_episode, steps_counter, crashed, arrival_rate, bootstrap, episode_info
+ 
+@@ -753,6 +772,7 @@ def process_episode(
+             episode_idx, total_steps, env, master_model, agent_model, experiment,
+             training_master=bool(train_both or training_local_master or training_global_master),
+             training_agent=bool(train_both or training_agent),
++            on_step=kwargs.get("on_step"),
+         )
+         reward, actions, steps, crashed, arrival_rate, bootstrap, info = out
+         logger.info("Episode %d ended with %s | arrival≈%.1f%%", episode_idx,
