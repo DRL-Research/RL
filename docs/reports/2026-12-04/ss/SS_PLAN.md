@@ -364,3 +364,12 @@ Symmetric gate with the best of 4 configs per side (flat A/B + attention A/B), 3
   - Arms: maps_sched_q (C3 config) and qmix_H, both at 24 000 episodes.
   - Comparators: R6 at 12 000 episodes gave QMIX 0.808 and maps_q lr 1e-3 0.875.
   - **Rule:** if maps_q_24k − qmix_H_24k ≥ +0.05, the confirmatory recipe uses 24k episodes for **all** arms (equal budget). Otherwise it stays at 12k.
+
+## R7 results (12-11) — training length 24k, SC10RW, seeds 0–2, eval_val
+| arm | per-seed SR | mean |
+|---|---|---:|
+| qmix_H_24k | 0.838 0.863 0.894 | 0.865 |
+| maps_q_24k | 0.906 0.931 0.856 | 0.898 |
+
+Gap +0.033 < +0.05 → pre-registered rule: confirmation stays at **12k** episodes.
+Note: both arms gain from 24k vs R6 12k (QMIX 0.808→0.865, MAPS 0.875→0.898); the MAPS lead shrinks (+0.067→+0.033). Longer training helps QMIX more, so it is not a route to separating the methods.
