@@ -412,3 +412,10 @@ Comparators (R6): maps_q 0.875 / 0.950; QMIX H 0.808 / 0.802.
   - Test: one-sided seed bootstrap, Holm over the 5.
   - Sequential seed rule: looks at n = 3, 5, 7, 9, 10; significant only at p < 0.005 for n < 10 and p < 0.025 at n = 10.
   - Stop for all baselines at the first look where all 5 are significant, or at n = 10.
+
+## R9 results (12-11) — QMIX equal-budget tuning, SC10RW val, seeds 0–2
+Best config: **qT_tu100** (target update every 100 episodes), 0.908 (.888 .900 .938). Next best: lr 2.5e-4 0.883, lr 1e-3 + h256 0.883, me64 0.865. Old qmix_H: 0.808.
+Tuning lifts QMIX by +0.10. q_both's 3-seed lead shrinks to +0.015 (0.923 vs 0.908). The equal-budget question was material: the old QMIX config was under-tuned.
+Per the R9 rule, QMIX in C4 = qT_tu100. Priv QMIX reference uses the same tu100 setting (disclosed: matched to the tuned QMIX).
+
+## C4 launch — look 1 (n=3, seeds 50–52), SC10RW, sequential rule as pre-registered above
