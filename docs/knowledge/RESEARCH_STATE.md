@@ -305,3 +305,6 @@ Each item lists what it would decide, its cost, and its dependencies.
 
 ### 12-11 C3b (SC8RW confirmatory, maps_sched_q, seeds 40–49) — FIRST CLEAN WIN
 eval_id SR 0.924; beats VDN .761, QMIX .827 (+0.097, p_Holm 1e-4), MAPPO .786, IPPO .758, central PPO .276 — all significant (Holm). Holds on eval_all (+0.088) and eval_val (+0.094) vs QMIX. On SC10RW (C3a) the same recipe ties QMIX (+0.022 n.s.). Open goal: SC10RW (and SC12RW).
+
+### 12-11 R8 (aux targets, val, seeds 0–2) → R9 launched
+q_both (order + FCFS-scheduler aux) is the best arm: SC10RW 0.923 (vs QMIX H 0.808 and maps_q 0.875), SC8RW 0.925, with tight seed spread. The sched target alone is unstable. q_both is the SC10RW candidate (disclosed deviation: rule clauses conflicted). R9: QMIX gets 12 more configs on SC10RW (equal budget, 21 vs 22). The winner faces q_both in C4 (SC10RW, fresh seeds, sequential rule).
