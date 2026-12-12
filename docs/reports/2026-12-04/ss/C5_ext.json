@@ -1,0 +1,159 @@
+{
+  "round": "C5",
+  "layout": "SC8RW",
+  "episodes": 12000,
+  "train_split": "id",
+  "evals": "id,all,val",
+  "note": "Mac extension of C5 (12-12, Gil): the four light baselines get seeds 63-69 so every C5 arm has n=10, for the Welch t-test re-analysis. Same round dir results/SS/C5; does not change the sequential C5 decision (stopped at look 2). Run with scripts/nightly/mac_queue.py C5_ext:0-6.",
+  "seeds": [
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69
+  ],
+  "arms": {
+    "vdn": "--method vdn --own-obs egof --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+    "mappo": "--method mappo --own-obs egof --lr 0.0003 --ent-coef 0.05",
+    "ippo": "--method ippo --own-obs egof --lr 0.0003 --ent-coef 0.05",
+    "central_ppo": "--method central_ppo --lr 0.003 --ent-coef 0.01"
+  },
+  "primary": "q_both",
+  "baselines": [
+    "vdn",
+    "mappo",
+    "ippo",
+    "central_ppo"
+  ],
+  "references": [],
+  "shards": [
+    [
+      [
+        "vdn",
+        63
+      ],
+      [
+        "mappo",
+        63
+      ],
+      [
+        "ippo",
+        63
+      ],
+      [
+        "central_ppo",
+        63
+      ]
+    ],
+    [
+      [
+        "vdn",
+        64
+      ],
+      [
+        "mappo",
+        64
+      ],
+      [
+        "ippo",
+        64
+      ],
+      [
+        "central_ppo",
+        64
+      ]
+    ],
+    [
+      [
+        "vdn",
+        65
+      ],
+      [
+        "mappo",
+        65
+      ],
+      [
+        "ippo",
+        65
+      ],
+      [
+        "central_ppo",
+        65
+      ]
+    ],
+    [
+      [
+        "vdn",
+        66
+      ],
+      [
+        "mappo",
+        66
+      ],
+      [
+        "ippo",
+        66
+      ],
+      [
+        "central_ppo",
+        66
+      ]
+    ],
+    [
+      [
+        "vdn",
+        67
+      ],
+      [
+        "mappo",
+        67
+      ],
+      [
+        "ippo",
+        67
+      ],
+      [
+        "central_ppo",
+        67
+      ]
+    ],
+    [
+      [
+        "vdn",
+        68
+      ],
+      [
+        "mappo",
+        68
+      ],
+      [
+        "ippo",
+        68
+      ],
+      [
+        "central_ppo",
+        68
+      ]
+    ],
+    [
+      [
+        "vdn",
+        69
+      ],
+      [
+        "mappo",
+        69
+      ],
+      [
+        "ippo",
+        69
+      ],
+      [
+        "central_ppo",
+        69
+      ]
+    ]
+  ]
+}
