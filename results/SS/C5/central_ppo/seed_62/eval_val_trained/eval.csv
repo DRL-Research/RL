@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/user/RL/results/SS/C5/central_ppo/seed_62,/home/user/RL/eval_manifests/SC8RW/eval_val.csv,na,10,False,0.0,0.0,0,0.0,160,0.24375,0.75625,0.0,32.6453125,16.23076923076923,120db87ac40cd539453a2184c4a12e11126d8f0e1dd8d81a2ff5953cffdc7bb8
