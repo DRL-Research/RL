@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL/results/SS/C5/central_ppo/seed_67,/home/gillif/projects/RL/eval_manifests/SC8RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.20625,0.79375,0.0,35.471875,11.454545454545455,3ff45ce6166838baf9b01d951818e2ffc6bac4c1c1db963b18de748a91b526dd
