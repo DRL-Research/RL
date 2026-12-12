@@ -1,0 +1,8 @@
+{
+  "method": "tarmac",
+  "episodes": 12000,
+  "training_collisions": 4314,
+  "arrival_rate_avg_pct": 74.24416666666667,
+  "arrival_rate_last50_pct": 78.0,
+  "wallclock_min": 275.83
+}
