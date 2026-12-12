@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/user/RL/results/SS/C5/vdn/seed_60,/home/user/RL/eval_manifests/SC8RW/eval_val.csv,na,10,False,0.0,0.0,0,0.0,160,0.80625,0.19375,0.0,13.41171875,10.705426356589147,2dcec5be55420751fead6c725dfb21f240b520c78ab96529cee53b2aabc8cce6
