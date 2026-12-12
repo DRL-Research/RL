@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/user/RL/results/SS/C5/mappo/seed_60,/home/user/RL/eval_manifests/SC8RW/eval_val.csv,na,10,False,0.0,0.0,0,0.0,160,0.5375,0.4625,0.0,21.93828125,9.918604651162791,25a185b1e3c4961f490fcaa35fbc59693488a168fb35fd47b636b538bfcc97ab
