@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/user/RL/results/SS/C5/qmix/seed_64,/home/user/RL/eval_manifests/SC8RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.75625,0.24375,0.0,14.34921875,11.231404958677686,4c0dddaa13c8f0f972958a7509461e31a8a080875e55aaa55cb50a1f126e5dbd
