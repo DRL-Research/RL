@@ -7,6 +7,11 @@
 #
 # Each job writes to results/SS/<round>/<arm>/seed_<s>/, so shards never touch
 # the same files; the push rebases on whatever other shards pushed meanwhile.
+#
+# Restarts: training checkpoints every MAPS_CKPT_EVERY episodes (default 500) to
+# <job>/ckpt.pt on local disk; if the session dies, run the same command again and
+# every unfinished job resumes from its last checkpoint (bit-identical to an
+# uninterrupted run, tests/test_ckpt_resume.py); finished jobs are skipped.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 PLAN=$1
@@ -15,6 +20,7 @@ BRANCH=${BRANCH:-scenario-search}
 ROUND=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['round'])" "$PLAN")
 
 [ -x .venv/bin/python ] || SMOKE=0 bash scripts/cloud_setup.sh
+export MAPS_CKPT_EVERY=${MAPS_CKPT_EVERY:-500}
 .venv/bin/python scripts/nightly/ss_confirm.py --plan "$PLAN" --shard "$K" --ncores 4
 RC=$?
 

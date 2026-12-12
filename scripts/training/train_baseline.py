@@ -15,6 +15,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import pickle
+import random
 import sys
 import time
 
@@ -164,6 +166,35 @@ def parse_args(argv=None):
     return args
 
 
+CKPT = "ckpt.pt"
+
+
+def _rng_state():
+    return {"py": random.getstate(), "np": np.random.get_state(), "torch": torch.get_rng_state()}
+
+
+def _set_rng_state(st):
+    random.setstate(st["py"])
+    np.random.set_state(st["np"])
+    torch.set_rng_state(st["torch"])
+
+
+def save_ckpt(out, state):
+    """Atomic: write to a temp file, then rename (a kill mid-write leaves the previous checkpoint)."""
+    tmp = os.path.join(out, CKPT + ".tmp")
+    with open(tmp, "wb") as f:
+        pickle.dump(state, f, protocol=pickle.HIGHEST_PROTOCOL)
+    os.replace(tmp, os.path.join(out, CKPT))
+
+
+def load_ckpt(out):
+    p = os.path.join(out, CKPT)
+    if not os.path.exists(p):
+        return None
+    with open(p, "rb") as f:
+        return pickle.load(f)
+
+
 def main(argv=None) -> None:
     args = parse_args(argv)
     torch.set_num_threads(1)
@@ -184,12 +215,27 @@ def main(argv=None) -> None:
     with open(os.path.join(out, "config.json"), "w") as f:
         json.dump(resolved, f, indent=2, default=str)
 
+    # Checkpoint / resume (MAPS_CKPT_EVERY=N episodes; env var, so job hashes and config.json args are
+    # unchanged). The checkpoint pickles the learner (nets, optimisers, replay buffer, counters), the env
+    # (incl. its own RNG) and the python/numpy/torch global RNG states, so a resumed run continues the
+    # same random stream as an uninterrupted one (tests/test_ckpt_resume.py checks bit-identity).
+    ckpt_every = int(os.environ.get("MAPS_CKPT_EVERY", "0") or 0)
     t0 = time.time()
     rows, arr = [], []
     if args.method != "idm":
         env = BaselineEnv(env_config, sees_background=not args.hide_background)
-        last = None
-        for ep in range(1, args.episodes + 1):
+        last, start = None, 1
+        ck = load_ckpt(out) if ckpt_every else None
+        if ck is not None and ck["episodes_total"] == args.episodes and ck["seed"] == args.seed:
+            env.close()
+            learner, env, rows, arr, last = ck["learner"], ck["env"], ck["rows"], ck["arr"], ck["last"]
+            _set_rng_state(ck["rng"])
+            start = ck["ep"] + 1
+            t0 -= ck["elapsed"]
+            print(f"[resume] {out} from episode {ck['ep']}", flush=True)
+            with open(os.path.join(out, "resumed.json"), "a") as f:
+                f.write(json.dumps({"from_episode": ck["ep"], "time": time.time()}) + "\n")
+        for ep in range(start, args.episodes + 1):
             reward, _, steps, crashed, arrival, traj, info = run_episode(
                 env, learner.act, team_mode=args.team_reward, softmin_beta=args.softmin_beta,
                 cvar_alpha=args.cvar_alpha)
@@ -203,6 +249,12 @@ def main(argv=None) -> None:
                 print(f"[{args.method}] ep {ep} arrival(last {args.log_every})="
                       f"{np.mean(arr[-args.log_every:]):.1f}% {json.dumps(last)} t={time.time() - t0:.0f}s",
                       flush=True)
+            if ckpt_every and ep % ckpt_every == 0 and ep < args.episodes:
+                save_ckpt(out, {"ep": ep, "episodes_total": args.episodes, "seed": args.seed, "learner": learner,
+                                "env": env, "rows": rows, "arr": arr, "last": last, "rng": _rng_state(),
+                                "elapsed": time.time() - t0})
+                if int(os.environ.get("MAPS_CKPT_EXIT_AT", "0") or 0) == ep:   # test hook: simulate a kill
+                    sys.exit(75)
         learner.finish()
         env.close()
         torch.save(learner.state_dict(), os.path.join(out, "model.pt"))
@@ -222,6 +274,8 @@ def main(argv=None) -> None:
     with open(os.path.join(out, "summary.json"), "w") as f:
         json.dump(summary, f, indent=2)
     open(os.path.join(out, "DONE"), "w").close()
+    if os.path.exists(os.path.join(out, CKPT)):
+        os.remove(os.path.join(out, CKPT))
     print(json.dumps(summary))
 
 
