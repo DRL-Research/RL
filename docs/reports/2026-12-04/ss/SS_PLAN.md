@@ -483,7 +483,7 @@ All 45 jobs ran as 12 parallel cloud shards. Shards were killed by container res
 - **C5_ext (plan `C5_ext.json`):** VDN, MAPPO, IPPO and central PPO get seeds 63–69 (28 jobs) so every C5 arm has n = 10 for the Welch t-test re-analysis. The sequential C5 decision (stopped at look 2) is unchanged. These jobs run on the Mac; the other C5 jobs ran in the cloud.
 
 ## C6 look 1 (12-12 16:30 UTC, n = 3, seeds 50–52, eval_id) — continue
-- q_both 0.796; QMIX (tu100) 0.794, **+0.002 [−0.113, +0.140], p_Holm 0.49, not significant** (rule needs < 0.005). VDN +0.317, MAPPO +0.296, IPPO +0.538, central PPO +0.773 (p_Holm ≤ 0.011, but the first look only counts at < 0.005, so VDN, MAPPO, IPPO and central PPO are significant only at p_Holm < 0.005; VDN is 0.011 and not yet significant).
+- q_both 0.796; QMIX (tu100) 0.794, **+0.002 [−0.113, +0.140], p_Holm 0.49, not significant** (rule needs < 0.005). VDN +0.317 (p_Holm 0.011, not significant at < 0.005), MAPPO +0.296 (p_Holm < 0.0001), IPPO +0.538 and central PPO +0.773 (both p_Holm < 0.0001). Significant at this look: MAPPO, IPPO, central PPO.
 - Reference: privileged QMIX 0.715 (q_both +0.081); C3 recipe 0.860 (q_both −0.065, n.s.).
 - **Decision: continue** to look 2 (n = 5, seeds 53–54 still to run). Stop rule (pre-registered): stop when all 5 baselines are significant at p_Holm < 0.005. QMIX is the blocker and is far from significant at n = 3 (eval_all +0.039, eval_val +0.025). Seeds 55–59 stay queued only if look 2 does not stop.
 - Tables: `results/SS/C6/tables_look3.md`, `analysis_look3.json`.
