@@ -475,3 +475,9 @@ All 45 jobs ran as 12 parallel cloud shards. Shards were killed by container res
 - **References (descriptive):** privileged QMIX (tu100) 0.848 (q_both +0.086); C3 recipe 0.920 (q_both +0.014 [−0.016, +0.047], n.s.).
 - **Seeds past the stopping look (descriptive, already run in parallel):** n=10 q_both 0.936 vs QMIX 0.812, +0.124 [+0.081, +0.162]; C3 recipe 0.924.
 - **Reading:** the 8-car win survives the R9-tuned QMIX. The tu100 setting tuned on 10 cars does not help QMIX on 8 cars (0.812 here vs old config 0.827 in C3b, different seeds). q_both and the C3 recipe are equal on 8 cars, so the 8-car claim does not depend on the scheduler-decision aux.
+
+## Remaining rounds move to the Mac (12-12 ~10:40 UTC, before any C6, R10cm or R11h result)
+- **Why:** cloud capacity ran out; no C6, R10cm or R11h job had finished anywhere. Gil (12-12): heavy compute runs on the Mac from now on.
+- **How:** `scripts/nightly/mac_queue.py` runs the plans' shards on one machine (9 parallel jobs, checkpoint every 500 episodes) in this order: C6 seeds 50–54 → C5_ext → R11h → R10cm. Plans, arms, seeds and tests are unchanged.
+- **C6:** seeds 55–59 (shards 10–13) are queued only if look 2 (n = 5) does not stop the round, i.e. after looks 1–2 are read. Stricter than the cloud plan above; the test is unchanged. All C6 jobs run on the Mac. The 4 stub folders left by the killed cloud shard 11 (job.json/config.json only, no results) were removed.
+- **C5_ext (plan `C5_ext.json`):** VDN, MAPPO, IPPO and central PPO get seeds 63–69 (28 jobs) so every C5 arm has n = 10 for the Welch t-test re-analysis. The sequential C5 decision (stopped at look 2) is unchanged. These jobs run on the Mac; the other C5 jobs ran in the cloud.

@@ -38,3 +38,4 @@ neptune_token*
 # Experiment outputs (runbook §2.5: only small metadata gets committed, via git add -f)
 results/
 logs/
+results/SS/_mac/
