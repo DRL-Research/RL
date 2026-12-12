@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/user/RL/results/SS/C4/ref_maps_sched_q/seed_59,/home/user/RL/eval_manifests/SC10RW/eval_all.csv,trained,10,False,0.0,0.0,0,0.0,640,0.90625,0.09375,0.0,12.61390625,16.351724137931033,18abcfc9d8cf10f920c3dd163a48fb262ddd5ce5bcbf92c38acbc35abb91f2c0

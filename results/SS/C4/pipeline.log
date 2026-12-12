@@ -62,3 +62,9 @@
 [12-11 23:56:49] C4 jobs done
 [12-11 23:56:50] C4 start: 40 jobs
 [12-11 23:58:51] C4 jobs done
+[12-12 00:47:42] C4 start: 30 jobs
+[12-12 04:53:02] C4 start: 30 jobs
+[12-12 07:40:15] ok  rc=0 qmix/seed_59 (165.9 min)
+[12-12 07:51:07] ok  rc=0 ref_maps_sched_q/seed_59 (176.7 min)
+[12-12 08:01:47] ok  rc=0 q_both/seed_59 (187.5 min)
+[12-12 08:01:47] C4 jobs done
