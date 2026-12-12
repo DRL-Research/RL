@@ -32,40 +32,5 @@
  "references": [
   "ref_priv_qmix",
   "ref_maps_sched_q"
- ],
- "looks": [
-  3,
-  5,
-  7,
-  9,
-  10
- ],
- "analysis_seeds": [
-  50,
-  51,
-  52,
-  53,
-  54,
-  55,
-  56,
-  57,
-  58,
-  59
- ],
- "alpha_one_sided_prereg": {
-  "3": 0.005,
-  "5": 0.005,
-  "7": 0.005,
-  "9": 0.005,
-  "10": 0.025
- },
- "test": "welch",
- "alpha_one_sided": {
-  "3": 0.005,
-  "5": 0.005,
-  "7": 0.005,
-  "9": 0.005,
-  "10": 0.02
- },
- "test_note": "12-12 revision (SS_PLAN 'Statistical test revision'): one-sided Welch t-test replaces the seed-bootstrap p; final threshold 0.020 (was 0.025); original thresholds kept in alpha_one_sided_prereg"
+ ]
 }
