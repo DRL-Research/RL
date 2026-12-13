@@ -78,6 +78,12 @@ def env_config_for_layout(layout: str, a: dict | None = None) -> dict:
     from src.experiment.scenario_registry import ARRIVAL_JITTER
     if layout in ARRIVAL_JITTER:   # stochastic-arrival layouts (SCR family), see scenario_registry
         cfg["arrival_jitter"] = dict(ARRIVAL_JITTER[layout])
+        # Eval-time robustness shift (C7): MAPS_JITTER_LO / MAPS_JITTER_HI override the layout's range.
+        # Unset (every training job) = unchanged.
+        for k in ("lo", "hi"):
+            v = os.environ.get(f"MAPS_JITTER_{k.upper()}")
+            if v:
+                cfg["arrival_jitter"][k] = float(v)
     return cfg
 
 

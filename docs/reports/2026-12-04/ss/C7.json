@@ -1,0 +1,227 @@
+{
+ "round": "C7",
+ "layout": "SC10RW",
+ "seeds": [
+  70,
+  71,
+  72,
+  73,
+  74,
+  75,
+  76,
+  77,
+  78,
+  79
+ ],
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id,val",
+ "arms": {
+  "q_both": "FILL_FROM_R12SYM:qb",
+  "qmix": "FILL_FROM_R12SYM:qx",
+  "ref_maps_sched_q": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50"
+ },
+ "primary": "q_both",
+ "baselines": [
+  "qmix"
+ ],
+ "references": [
+  "ref_maps_sched_q"
+ ],
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "shift_evals": {
+  "noise2": {
+   "manifest": "SC10RW/eval_id.csv",
+   "args": [
+    "--obs-noise-pos",
+    "2.0",
+    "--obs-noise-vel",
+    "1.0"
+   ]
+  },
+  "noise5": {
+   "manifest": "SC10RW/eval_id.csv",
+   "args": [
+    "--obs-noise-pos",
+    "5.0",
+    "--obs-noise-vel",
+    "2.0"
+   ]
+  },
+  "jit60": {
+   "manifest": "SC10RW/eval_id.csv",
+   "env": {
+    "MAPS_JITTER_LO": "-60"
+   }
+  }
+ },
+ "endpoint": {
+  "primary": "auc_id = mean eval_id SR over checkpoints 2000, 4000, 8000, 12000 (per seed); one-sided seed bootstrap P(diff<=0), q_both - qmix",
+  "secondary_auc_family": "SR at 12000 on eval_id (C4 endpoint, fresh seeds); SR at each snapshot (descriptive)",
+  "robustness_family": "noise2, noise5, jit60 on eval_id with the 12000-episode model; q_both - qmix; Holm over the 3; final look (n=10) only, alpha 0.025"
+ },
+ "looks": [
+  3,
+  5,
+  7,
+  9,
+  10
+ ],
+ "alpha_one_sided": {
+  "3": 0.005,
+  "5": 0.005,
+  "7": 0.005,
+  "9": 0.005,
+  "10": 0.025
+ },
+ "note": "Pre-registered 2026-12-13 (SS_PLAN, C7) before any C7 job. Arms q_both / qmix are filled by scripts/analysis/r12_pick.py from R12sym (rule in R12sym.json) and committed before C7 starts.",
+ "shards": [
+  [
+   [
+    "q_both",
+    70
+   ],
+   [
+    "qmix",
+    70
+   ],
+   [
+    "ref_maps_sched_q",
+    70
+   ]
+  ],
+  [
+   [
+    "q_both",
+    71
+   ],
+   [
+    "qmix",
+    71
+   ],
+   [
+    "ref_maps_sched_q",
+    71
+   ]
+  ],
+  [
+   [
+    "q_both",
+    72
+   ],
+   [
+    "qmix",
+    72
+   ],
+   [
+    "ref_maps_sched_q",
+    72
+   ]
+  ],
+  [
+   [
+    "q_both",
+    73
+   ],
+   [
+    "qmix",
+    73
+   ],
+   [
+    "ref_maps_sched_q",
+    73
+   ]
+  ],
+  [
+   [
+    "q_both",
+    74
+   ],
+   [
+    "qmix",
+    74
+   ],
+   [
+    "ref_maps_sched_q",
+    74
+   ]
+  ],
+  [
+   [
+    "q_both",
+    75
+   ],
+   [
+    "qmix",
+    75
+   ],
+   [
+    "ref_maps_sched_q",
+    75
+   ]
+  ],
+  [
+   [
+    "q_both",
+    76
+   ],
+   [
+    "qmix",
+    76
+   ],
+   [
+    "ref_maps_sched_q",
+    76
+   ]
+  ],
+  [
+   [
+    "q_both",
+    77
+   ],
+   [
+    "qmix",
+    77
+   ],
+   [
+    "ref_maps_sched_q",
+    77
+   ]
+  ],
+  [
+   [
+    "q_both",
+    78
+   ],
+   [
+    "qmix",
+    78
+   ],
+   [
+    "ref_maps_sched_q",
+    78
+   ]
+  ],
+  [
+   [
+    "q_both",
+    79
+   ],
+   [
+    "qmix",
+    79
+   ],
+   [
+    "ref_maps_sched_q",
+    79
+   ]
+  ]
+ ]
+}
