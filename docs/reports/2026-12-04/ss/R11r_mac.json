@@ -1,0 +1,69 @@
+{
+ "round": "R11r_mac",
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "layout": "SC10RW",
+ "episodes": 12000,
+ "train_split": "tune",
+ "evals": "val",
+ "arms": {
+  "q_both": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --aux-target both"
+ },
+ "primary": "q_both",
+ "baselines": [],
+ "note": "Exploratory diagnostic (not pre-registered, not a confirmatory round): replicate R8/R11h q_both (SC10RW, tune split, val eval) on Gil's Mac, seeds 0-9. Seeds 0-2 re-run R8 exactly: if they reproduce 0.925/0.900/0.944, Mac training is deterministic and unchanged since R8. Compare with R11r_bgu (same config on the BGU cluster).",
+ "shards": [
+  [
+   [
+    "q_both",
+    0
+   ],
+   [
+    "q_both",
+    1
+   ],
+   [
+    "q_both",
+    2
+   ],
+   [
+    "q_both",
+    3
+   ],
+   [
+    "q_both",
+    4
+   ],
+   [
+    "q_both",
+    5
+   ],
+   [
+    "q_both",
+    6
+   ],
+   [
+    "q_both",
+    7
+   ],
+   [
+    "q_both",
+    8
+   ],
+   [
+    "q_both",
+    9
+   ]
+  ]
+ ]
+}

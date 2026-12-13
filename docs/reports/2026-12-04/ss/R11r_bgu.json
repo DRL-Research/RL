@@ -1,0 +1,56 @@
+{
+ "round": "R11r_bgu",
+ "seeds": [
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "layout": "SC10RW",
+ "episodes": 12000,
+ "train_split": "tune",
+ "evals": "val",
+ "arms": {
+  "q_both": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --aux-target both"
+ },
+ "primary": "q_both",
+ "baselines": [],
+ "note": "Exploratory diagnostic (not pre-registered): same q_both config as R8/R11h on the BGU cluster, seeds 3-9 (seeds 0-2 = R11h q_both). Run with a 1-day limit so no job resumes. Compare with R11r_mac.",
+ "shards": [
+  [
+   [
+    "q_both",
+    3
+   ],
+   [
+    "q_both",
+    4
+   ],
+   [
+    "q_both",
+    5
+   ],
+   [
+    "q_both",
+    6
+   ]
+  ],
+  [
+   [
+    "q_both",
+    7
+   ],
+   [
+    "q_both",
+    8
+   ],
+   [
+    "q_both",
+    9
+   ]
+  ]
+ ]
+}
