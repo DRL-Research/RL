@@ -70,7 +70,7 @@
     "high_speed_reward": 5,
     "log_every": 100
   },
-  "git_sha": "b1dd0b9c6f1920c46ff30572bca7ac5df400808a",
+  "git_sha": "f221dc7cda5764833aec8b138ee78f27b04f08e8-dirty",
   "env_id": "RELintersection-v0",
   "hierarchy_mode": "baseline",
   "env_config": {
