@@ -81,19 +81,75 @@
   "9": 0.005,
   "10": 0.025
  },
- "note": "Pre-registered 2026-12-13 (SS_PLAN, C7) before any C7 job. Arms q_both / qmix are filled by scripts/analysis/r12_pick.py from R12sym (rule in R12sym.json) and committed before C7 starts.",
+ "note": "Pre-registered 2026-12-13 (SS_PLAN, C7) before any C7 job. Arms q_both / qmix are filled by scripts/analysis/r12_pick.py from R12sym (rule in R12sym.json) and committed before C7 starts. Shards 0-9 (reference arm, fixed config) can start before R12sym ends; shards 10-19 (q_both, qmix) start only after r12_pick.py --fill-c7 is committed.",
  "shards": [
   [
    [
+    "ref_maps_sched_q",
+    70
+   ]
+  ],
+  [
+   [
+    "ref_maps_sched_q",
+    71
+   ]
+  ],
+  [
+   [
+    "ref_maps_sched_q",
+    72
+   ]
+  ],
+  [
+   [
+    "ref_maps_sched_q",
+    73
+   ]
+  ],
+  [
+   [
+    "ref_maps_sched_q",
+    74
+   ]
+  ],
+  [
+   [
+    "ref_maps_sched_q",
+    75
+   ]
+  ],
+  [
+   [
+    "ref_maps_sched_q",
+    76
+   ]
+  ],
+  [
+   [
+    "ref_maps_sched_q",
+    77
+   ]
+  ],
+  [
+   [
+    "ref_maps_sched_q",
+    78
+   ]
+  ],
+  [
+   [
+    "ref_maps_sched_q",
+    79
+   ]
+  ],
+  [
+   [
     "q_both",
     70
    ],
    [
     "qmix",
-    70
-   ],
-   [
-    "ref_maps_sched_q",
     70
    ]
   ],
@@ -105,10 +161,6 @@
    [
     "qmix",
     71
-   ],
-   [
-    "ref_maps_sched_q",
-    71
    ]
   ],
   [
@@ -118,10 +170,6 @@
    ],
    [
     "qmix",
-    72
-   ],
-   [
-    "ref_maps_sched_q",
     72
    ]
   ],
@@ -132,10 +180,6 @@
    ],
    [
     "qmix",
-    73
-   ],
-   [
-    "ref_maps_sched_q",
     73
    ]
   ],
@@ -146,10 +190,6 @@
    ],
    [
     "qmix",
-    74
-   ],
-   [
-    "ref_maps_sched_q",
     74
    ]
   ],
@@ -160,10 +200,6 @@
    ],
    [
     "qmix",
-    75
-   ],
-   [
-    "ref_maps_sched_q",
     75
    ]
   ],
@@ -174,10 +210,6 @@
    ],
    [
     "qmix",
-    76
-   ],
-   [
-    "ref_maps_sched_q",
     76
    ]
   ],
@@ -188,10 +220,6 @@
    ],
    [
     "qmix",
-    77
-   ],
-   [
-    "ref_maps_sched_q",
     77
    ]
   ],
@@ -202,10 +230,6 @@
    ],
    [
     "qmix",
-    78
-   ],
-   [
-    "ref_maps_sched_q",
     78
    ]
   ],
@@ -216,10 +240,6 @@
    ],
    [
     "qmix",
-    79
-   ],
-   [
-    "ref_maps_sched_q",
     79
    ]
   ]
