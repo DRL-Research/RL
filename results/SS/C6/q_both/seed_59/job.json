@@ -303,6 +303,6 @@
   },
   "trainer": "baseline",
   "job_hash": "09bf32aa54dc59b2",
-  "git_sha": "8ad66b73c6d99b763b788d35ec9786603ed0c4c0",
-  "git_dirty": false
+  "git_sha": "6c04fa1dc97e63110fc974294d453f0a4f35ff0c",
+  "git_dirty": true
 }
