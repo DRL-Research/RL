@@ -3,9 +3,8 @@
   python scripts/analysis/c7_analyse.py --look 5
 
 Primary: auc_id = per-seed mean eval_id SR over checkpoints 2000/4000/8000/12000; q_both - qmix, seed bootstrap,
-one-sided p; significant at p < alpha_one_sided[look] (0.005 interim, 0.025 at n = 10). Single baseline, so Holm
-is the identity. Secondary: eval_id SR at 12000 and at each snapshot (descriptive). Robustness family (n = 10
-only): noise2, noise5, jit60, Holm over the 3, alpha 0.025. Writes results/SS/C7/c7_look<n>.{json,md}.
+one-sided p; significant at p < alpha_one_sided[look] (0.005 at n = 10 and 20, 0.025 at n = 30). Single baseline, so Holm
+is the identity. Secondary: eval_id SR at 12000 and at each snapshot (descriptive). Robustness family (n = 30 only): noise2, noise5, jit60, Holm over the 3, alpha 0.025. Writes results/SS/C7/c7_look<n>.{json,md}.
 """
 import argparse
 import json
@@ -77,6 +76,17 @@ def main():
             res["vs"][f"shift:{s}"] = {"diff": d, "lo": lo, "hi": hi, "p": p, "p_holm": ph, "sig": ph < 0.025}
             lines.append(f"| {s} | {np.mean(list(x.values())):.3f} | {np.mean(list(y.values())):.3f} | "
                          f"{d:+.3f} [{lo:+.3f}, {hi:+.3f}] | {p:.4f} | {ph:.4f} | {'yes' if ph < 0.025 else 'no'} |")
+    if a.look == len(plan["seeds"]) and plan.get("secondary_baselines"):
+        lines += ["", "## Secondary: CommNet / TarMAC (Holm over the 2 per endpoint, alpha 0.025)", "",
+                  "| endpoint | contrast | diff [95% CI] | p | p Holm | sig |", "|---|---|---|---:|---:|---|"]
+        for ep, get in (("auc_id", lambda arm: res["arms"][arm]["auc_per_seed"]),
+                        ("id 12k", lambda arm: per_seed(out, arm, "id", seeds))):
+            rows = [(b, boot(list(get("q_both").values()), list(get(b).values())))
+                    for b in plan["secondary_baselines"] if get("q_both") and get(b)]
+            for (b, (d, lo, hi, p)), ph in zip(rows, holm([r[1][3] for r in rows])):
+                res["vs"][f"{ep}:{b}"] = {"diff": d, "lo": lo, "hi": hi, "p": p, "p_holm": ph, "sig": ph < 0.025}
+                lines.append(f"| {ep} | q_both − {b} | {d:+.3f} [{lo:+.3f}, {hi:+.3f}] | {p:.4f} | {ph:.4f} | "
+                             f"{'yes' if ph < 0.025 else 'no'} |")
     json.dump(res, open(os.path.join(out, f"c7_look{a.look}.json"), "w"), indent=2)
     open(os.path.join(out, f"c7_look{a.look}.md"), "w").write("\n".join(lines) + "\n")
     print("\n".join(lines))
