@@ -487,3 +487,19 @@ All 45 jobs ran as 12 parallel cloud shards. Shards were killed by container res
 - Reference: privileged QMIX 0.715 (q_both +0.081); C3 recipe 0.860 (q_both −0.065, n.s.).
 - **Decision: continue** to look 2 (n = 5, seeds 53–54 still to run). Stop rule (pre-registered): stop when all 5 baselines are significant at p_Holm < 0.005. QMIX is the blocker and is far from significant at n = 3 (eval_all +0.039, eval_val +0.025). Seeds 55–59 stay queued only if look 2 does not stop.
 - Tables: `results/SS/C6/tables_look3.md`, `analysis_look3.json`.
+
+## C6 results (12-14, SC12RW, all 55 jobs complete) — q_both vs tuned QMIX: not significant at the pre-registered final look
+Looks on the pre-registered sequence (n = 3, 5, 7, 9, 10; eval_id; one-sided seed bootstrap; Holm over the 5 baselines). Tables: `results/SS/C6/tables_look{3,5,7,9,10}.md`.
+- **Look 1 (n=3):** q_both 0.796; QMIX 0.794, p_Holm 0.49. Continue.
+- **Look 2 (n=5):** q_both 0.836; QMIX 0.789, +0.047 [−0.054, +0.154], p_Holm 0.19. VDN, MAPPO, IPPO and central PPO are significant (all p_Holm < 0.0001). Stop rule not met (QMIX). Continue.
+- **Look 3 (n=7):** QMIX 0.795, +0.039 [−0.038, +0.121], p 0.17. Continue.
+- **Look 4 (n=9):** QMIX 0.801, +0.051 [−0.015, +0.119], p 0.065. Continue.
+- **Look 5 (n=10, final, p < 0.025):** QMIX 0.805, **+0.047 [−0.012, +0.109], p 0.061: not significant.** q_both 0.853; ref priv QMIX 0.698 (q_both +0.155); C3 recipe 0.847 (q_both +0.006, n.s.).
+- The light baselines have n = 5 only, as the plan allows: they were significant at look 2, so no extra seeds were needed.
+- **Decision:** the claim "q_both beats the tuned own-state QMIX on SC12RW" is **not** confirmed under the pre-registered test. The point estimate favours q_both (+0.05), but its CI includes zero. The four light baselines are significantly below q_both. The round is reported as a non-confirmation of the QMIX comparison; the paper wording must not claim a 12-car win over tuned QMIX.
+- Seeds 50–59 were all run; the 12-car result is final.
+
+## R12sym screen result (12-14, val, seeds 0–2): sanity gate FAILED, C7 tuned arms paused
+- Winners by the pre-registered rule: q_both → `qb_upe4` (0.954), QMIX → `qx_qb256` (0.871).
+- **Gate:** `qb_base` mean 0.800, below the 0.85 threshold, so the pre-registered rule pauses C7 (the tuned-config fill and shards 10–19). R8 and R9 reference values were 0.923 and 0.908 for the same settings. The gap is unexplained and must be looked at before any C7 tuned arm is run.
+- Not run: C7 shards 10–19 (pending the gate decision). C7 shards 0–9 (the fixed reference arm) are not affected by the gate.
