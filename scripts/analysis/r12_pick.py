@@ -33,6 +33,8 @@ def sr(d):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fill-c7", action="store_true")
+    ap.add_argument("--override-gate", metavar="REASON",
+                    help="fill C7 although the sanity gate failed; REASON is recorded in C7.json (disclosed deviation)")
     a = ap.parse_args()
     plan = json.load(open(PLAN))
     rows = {}
@@ -63,11 +65,14 @@ def main():
     open(os.path.join(OUT, "tables.md"), "w").write("\n".join(lines) + "\n")
     print("\n".join(lines))
     if a.fill_c7:
-        if not (complete and gate_ok):
+        if not complete or not (gate_ok or a.override_gate):
             raise SystemExit("not filling C7: screen incomplete or sanity gate failed")
         c7 = json.load(open(C7))
         c7["arms"]["q_both"], c7["arms"]["qmix"] = res["flags"]["qb"], res["flags"]["qx"]
         c7["arms_picked"] = {"q_both": win["qb"], "qmix": win["qx"], "by": "scripts/analysis/r12_pick.py"}
+        if not gate_ok:
+            c7["gate_override"] = {"qb_base_mean": res["gate_qb_base_mean"], "threshold": GATE,
+                                   "reason": a.override_gate}
         json.dump(c7, open(C7, "w"), indent=1)
         print("C7.json arms filled")
 

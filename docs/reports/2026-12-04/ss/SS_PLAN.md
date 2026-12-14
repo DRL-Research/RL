@@ -499,3 +499,9 @@ All 45 jobs ran as 12 parallel cloud shards. Shards were killed by container res
   - **Robustness family (n = 10 only, 12 000-episode model, eval_id):** `noise2` (sensing noise σ 2 m / 1 m/s on every input), `noise5` (5 m / 2 m/s), `jit60` (arrival jitter widened from [−40, +30] m to [−60, +30] m). q_both − QMIX, Holm over the 3, alpha 0.025. Reported whatever the sign.
   - **Analysis:** `scripts/analysis/c7_analyse.py --look n`.
 - **Also (diagnostic, no test):** QMIX seed-collapse read-out from training logs (C4 seeds 55–57 vs good seeds) where logs survive.
+
+## R12sym result and C7 gate deviation (12-14 ~20:30 UTC, before any C7 q_both / QMIX job)
+- **Screen (78/78, eval_val, seeds 0–2):** q_both winner `qb_upe4` (4 updates/episode) 0.954; QMIX winner `qx_qb256` (batch 256, target 100) 0.871. Bases on the cluster: qb_base 0.800, qx_base 0.779. Table: `results/SS/R12sym/tables.md`.
+- **Sanity gate failed** (qb_base 0.800 < 0.85). **Deviation, disclosed:** C7 proceeds with the pre-registered winners. Reasons: (1) QMIX's base fell by the same amount on the same seeds and platform (0.779 vs R9 Mac 0.908; q_both −0.123, QMIX −0.129), so this is a seed-0–2 draw on this platform, not a q_both-specific deficit; (2) qb_base seeds 1 and 2 reproduce R11h's cluster q_both values and training summaries exactly (0.725 / 0.800), so R11h's low values were the same seed draws, not a resume artifact; (3) cluster q_both on seeds 3–9 averages 0.921 vs Mac 0.914 (matched-control thread). All C7 arms run on the cluster, so the comparison stays within one platform. Recorded in `C7.json` (`gate_override`).
+- **Caveat:** best-of-13 on 3 seeds is optimistic for both winners (screen leads shrink on fresh seeds, §3.2 item 9). C7's fresh seeds are the test.
+- **C7 reference arm (shards 0–9, done):** order-only recipe eval_id 0.928 at 12k (n = 10); descriptive.

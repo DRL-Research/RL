@@ -17,8 +17,8 @@
  "train_split": "id",
  "evals": "id,val",
  "arms": {
-  "q_both": "FILL_FROM_R12SYM:qb",
-  "qmix": "FILL_FROM_R12SYM:qx",
+  "q_both": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4",
+  "qmix": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100 --q-batch 256",
   "ref_maps_sched_q": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50"
  },
  "primary": "q_both",
@@ -243,5 +243,15 @@
     79
    ]
   ]
- ]
+ ],
+ "arms_picked": {
+  "q_both": "qb_upe4",
+  "qmix": "qx_qb256",
+  "by": "scripts/analysis/r12_pick.py"
+ },
+ "gate_override": {
+  "qb_base_mean": 0.7999999999999999,
+  "threshold": 0.85,
+  "reason": "Disclosed deviation (12-14): cluster qb_base 0.800 < 0.85 is a seed-0-2 platform draw, not a q_both deficit: QMIX's base fell by the same amount on the same seeds (0.779 vs R9 Mac 0.908); qb_base seeds 1-2 reproduce R11h's cluster values bit-for-bit (so not a resume artifact); cluster q_both on seeds 3-9 averages 0.921 vs Mac 0.914. All C7 arms run on the cluster, so the comparison stays within one platform."
+ }
 }

@@ -1,0 +1,14 @@
+{
+  "complete": true,
+  "winners": {
+    "qb": "qb_upe4",
+    "qx": "qx_qb256"
+  },
+  "flags": {
+    "qb": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4",
+    "qx": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100 --q-batch 256"
+  },
+  "gate_qb_base_mean": 0.7999999999999999,
+  "gate_threshold": 0.85,
+  "gate_ok": false
+}
