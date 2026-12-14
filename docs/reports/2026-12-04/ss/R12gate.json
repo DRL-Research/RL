@@ -1,0 +1,87 @@
+{
+ "round": "R12gate",
+ "layout": "SC10RW",
+ "seeds": [
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "episodes": 12000,
+ "train_split": "tune",
+ "evals": "val",
+ "arms": {
+  "qb_base": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50",
+  "qx_base": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100"
+ },
+ "shards": [
+  [
+   [
+    "qb_base",
+    3
+   ],
+   [
+    "qx_base",
+    3
+   ],
+   [
+    "qb_base",
+    4
+   ],
+   [
+    "qx_base",
+    4
+   ]
+  ],
+  [
+   [
+    "qb_base",
+    5
+   ],
+   [
+    "qx_base",
+    5
+   ],
+   [
+    "qb_base",
+    6
+   ],
+   [
+    "qx_base",
+    6
+   ]
+  ],
+  [
+   [
+    "qb_base",
+    7
+   ],
+   [
+    "qx_base",
+    7
+   ],
+   [
+    "qb_base",
+    8
+   ],
+   [
+    "qx_base",
+    8
+   ]
+  ],
+  [
+   [
+    "qb_base",
+    9
+   ],
+   [
+    "qx_base",
+    9
+   ]
+  ]
+ ],
+ "note": "Diagnostic (12-14), asked by Gil before any tuned C7 arm: is the cluster's qb_base 0.800 / qx_base 0.779 (R12sym seeds 0-2) a seed draw or a cluster effect? Same flags as R12sym bases, seeds 3-9, tune -> val. Read with R12sym seeds 0-2 (10 seeds per arm) and R11r_bgu/R11r_mac (q_both seeds 0-9 on both machines)."
+}
