@@ -1,0 +1,34 @@
+{
+ "round": "R11r_bgu0",
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "layout": "SC10RW",
+ "episodes": 12000,
+ "train_split": "tune",
+ "evals": "val",
+ "arms": {
+  "q_both": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --aux-target both"
+ },
+ "primary": "q_both",
+ "baselines": [],
+ "note": "Exploratory: uninterrupted cluster rerun of R11h q_both seeds 0-2 (R11h's runs hit the 6h TIMEOUT and resumed at ep 11000). Same SR as R11h (0.6875/0.725/0.80) = seed outcome on this platform; different = the interrupted run differs.",
+ "shards": [
+  [
+   [
+    "q_both",
+    0
+   ],
+   [
+    "q_both",
+    1
+   ],
+   [
+    "q_both",
+    2
+   ]
+  ]
+ ]
+}
