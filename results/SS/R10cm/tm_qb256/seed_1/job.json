@@ -285,6 +285,6 @@
   },
   "trainer": "baseline",
   "job_hash": "a1a0d1b1408c5962",
-  "git_sha": "f9250c0b24e387e14a1c83d930785fe7965427af",
-  "git_dirty": false
+  "git_sha": "b6abc8d44924f06c247341d5dd59664134b62cad",
+  "git_dirty": true
 }
