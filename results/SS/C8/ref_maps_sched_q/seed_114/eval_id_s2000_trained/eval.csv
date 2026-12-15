@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-c8/results/SS/C8/ref_maps_sched_q/seed_114/snap_2000,/home/gillif/projects/RL-c8/eval_manifests/SC12RW/eval_id.csv,trained,10,False,0.0,0.0,0,0.0,160,0.5625,0.4375,0.0,25.559895833333336,28.955555555555556,e4e727268e665cbf8bc87ebdcc5308feff1f3e518d9dc429a8cf49d84de94efc
