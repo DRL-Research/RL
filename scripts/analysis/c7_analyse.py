@@ -23,9 +23,11 @@ PLAN = os.path.join(R, "docs/reports/2026-12-04/ss/C7.json")
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--look", type=int, required=True)
+    ap.add_argument("--plan", default=PLAN, help="C7.json (default) or C8.json (same design, SC12RW)")
     a = ap.parse_args()
-    plan = json.load(open(PLAN))
-    out = os.path.join(R, "results/SS/C7")
+    plan = json.load(open(a.plan))
+    out = os.path.join(R, "results/SS", plan["round"])
+    os.makedirs(out, exist_ok=True)
     seeds = plan["seeds"][:a.look]
     alpha = plan["alpha_one_sided"][str(a.look)]
     cps = [f"id_s{e}" for e in plan["snapshot_at"]] + ["id"]
@@ -38,7 +40,7 @@ def main():
         curves[arm] = {sp: (float(np.mean(list(v.values()))) if v else None) for sp, v in per.items()}
         res["arms"][arm] = {"auc_mean": float(np.mean(list(auc.values()))) if auc else None, "n": len(auc),
                             "curve": curves[arm], "auc_per_seed": auc}
-    lines = [f"# C7 sample-efficiency round (SC10RW) — look n={a.look}, alpha {alpha}", "",
+    lines = [f"# {plan['round']} sample-efficiency round ({plan['layout']}) — look n={a.look}, alpha {alpha}", "",
              "## Primary: eval_id SR averaged over 2k/4k/8k/12k (area under the curve)", "",
              "| arm | AUC (n) | 2k | 4k | 8k | 12k |", "|---|---:|---:|---:|---:|---:|"]
     for arm, r in res["arms"].items():
@@ -63,7 +65,7 @@ def main():
             d, lo, hi, p = boot(list(p12.values()), list(b12.values()))
             res["vs"][f"id12k:{b}"] = {"diff": d, "lo": lo, "hi": hi, "p": p}
             lines.append(f"| q_both − {b} | {d:+.3f} [{lo:+.3f}, {hi:+.3f}] | {p:.4f} |")
-    if a.look == plan["seeds"].__len__():
+    if a.look == len(plan["seeds"]) and plan.get("shift_evals"):
         lines += ["", "## Robustness family (12k model, eval_id; Holm over 3, alpha 0.025)", "",
                   "| shift | q_both | qmix | diff [95% CI] | p | p Holm | sig |", "|---|---:|---:|---|---:|---:|---|"]
         sh, rows = list(plan["shift_evals"]), []
@@ -87,8 +89,8 @@ def main():
                 res["vs"][f"{ep}:{b}"] = {"diff": d, "lo": lo, "hi": hi, "p": p, "p_holm": ph, "sig": ph < 0.025}
                 lines.append(f"| {ep} | q_both − {b} | {d:+.3f} [{lo:+.3f}, {hi:+.3f}] | {p:.4f} | {ph:.4f} | "
                              f"{'yes' if ph < 0.025 else 'no'} |")
-    json.dump(res, open(os.path.join(out, f"c7_look{a.look}.json"), "w"), indent=2)
-    open(os.path.join(out, f"c7_look{a.look}.md"), "w").write("\n".join(lines) + "\n")
+    json.dump(res, open(os.path.join(out, f"{plan['round'].lower()}_look{a.look}.json"), "w"), indent=2)
+    open(os.path.join(out, f"{plan['round'].lower()}_look{a.look}.md"), "w").write("\n".join(lines) + "\n")
     print("\n".join(lines))
 
 
