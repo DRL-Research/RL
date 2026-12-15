@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-qx/results/SS/R12gate/qx_base/seed_9,/home/gillif/projects/RL-qx/eval_manifests/SC10RW/eval_val.csv,na,10,False,0.0,0.0,0,0.0,160,0.83125,0.16875,0.0,15.044999999999998,18.007518796992482,bc07cd8c9380edb8892a7bb8dbf116ba8fb5c0f67d320a53bb49258eb5fc3632
