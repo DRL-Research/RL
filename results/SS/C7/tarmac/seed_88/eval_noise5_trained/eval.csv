@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-qx/results/SS/C7/tarmac/seed_88,/home/gillif/projects/RL-qx/eval_manifests/SC10RW/eval_id.csv,na,10,False,5.0,2.0,0,0.0,160,0.61875,0.38125,0.0,21.44875,15.656565656565656,c66b042fcbef6bf04c18a530310f5dda188e25a2e8600c07d564276216908b8a
