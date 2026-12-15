@@ -527,3 +527,9 @@ Gil (12-14): run all proposed runs, add seeds, run everything possible tonight. 
 - **Descriptive only (no claim):** eval_all, eval_val, per-run share below 0.80, median and IQM, training arrival, best config per method. Analysis: `scripts/analysis/r13hp_analyse.py`.
 - **Machines:** BGU cluster, AMD EPYC 7702P (`--constraint=cpu128`) for every job, no time limit, 4 CPUs per task.
 - **Reading:** a significant result supports "q_both is less sensitive to hyperparameters than QMIX on SC10RW" (expected score under random tuning), not "q_both beats tuned QMIX". Reported whatever the sign, next to C4, C4x and C7.
+
+## R12gate result (12-15 ~12:00 UTC) — read by the rule set on 12-14
+- **(a) Evaluation:** all 6 cross-machine evals (3 cluster models on the Mac, 3 Mac models on the cluster) match their home-machine scores exactly. Evaluation is not machine-dependent.
+- **10-seed cluster means (eval_val):** qb_base 0.850 (seeds 0–2 0.800, 3–9 0.871, incl. seed 9 at 0.613); qx_base 0.785. Mac q_both (R11r_mac, seeds 0–9) 0.914.
+- **(c) Training is node-dependent:** the same config and seed on different cluster nodes gives different runs. R11r_bgu (Intel) vs R12gate on seeds 3–9: 0.921 vs 0.871; seed 9 0.906 vs 0.613, with different training curves. R12gate itself ran on mixed nodes (seeds 3–6 cpu128, 7–8 Intel, 9 cpu256). On the AMD cpu128 nodes only: qb_base 0.876 (seeds 0–6), qx_base 0.756.
+- **Reading:** the 0.800 was run-to-run training variance on these seeds and nodes, not a q_both-specific cluster deficit. qb_base meets the 0.85 gate at 10 seeds (0.850), and QMIX's base is lower on the same nodes. Per rule (c), every C7 arm runs on cpu128 only (already the case for CommNet/TarMAC). C7's q_both/QMIX release is Gil's decision.
