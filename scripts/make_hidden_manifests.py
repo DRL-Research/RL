@@ -33,9 +33,12 @@ JITTER_BASES = {"SCR": "SC", "SC4R": "SC4", "SCR_J10": "SC", "SCR_J20": "SC",
                 # hidden-intention layouts (E6): 10 route draws per config, like the jitter layouts
                 "SCI": "SC", "SCIS": "SC", "SCHI": "SC", "SC6R": "SC6",
                 # many-car jittered layouts (scenario search 2026-12-04)
-                "SC8R": "SC8", "SC10R": "SC10", "SC12R": "SC12"}
+                "SC8R": "SC8", "SC10R": "SC10", "SC12R": "SC12",
+                # double-intersection jittered layouts (second geometry, 2026-12-17)
+                "DI8R": "DI8", "DI10R": "DI10", "DI12R": "DI12"}
 # wide-clip copies (scenario_registry.WIDE_BASES): same rows as the base, renamed
-WIDE = {b + "W": b for b in ["SC", "SCH", "SCR", "SC4", "SC4H", "SC4R", "SC6", "SC6R", "SC8R", "SC10R", "SC12R", "SC8", "SC10", "SC12"]}
+WIDE = {b + "W": b for b in ["SC", "SCH", "SCR", "SC4", "SC4H", "SC4R", "SC6", "SC6R", "SC8R", "SC10R", "SC12R", "SC8", "SC10", "SC12",
+                             "DI8R", "DI10R", "DI12R", "DI8", "DI10", "DI12"]}
 JITTER_REPS = 10
 
 

@@ -21,6 +21,9 @@ def make(name, layout, seed0, c9):
     seeds = list(range(seed0, seed0 + 10))
     fam = list(c9["family"])
     p = copy.deepcopy(c9)
+    # q_both's aux teacher on this road: di_sched.DoubleIntersectionPolicy with the DI-tuned margin
+    # (1.0; cap 20 m/s is its default) instead of the intersection's 0.25 (disclosed).
+    p["arms"]["q_both"] = c9["arms"]["q_both"] + " --aux-fcfs-margin 1.0"
     shards = [[["q_both", s]] for s in seeds]
     shards += [[[a, s]] for s in seeds[:5] for a in fam]
     b5 = len(shards) - 1
@@ -36,6 +39,9 @@ def make(name, layout, seed0, c9):
                  f"seeds {seeds[0]}-{seeds[-1]}, one CPU family. Arms and flags as C9 (configs tuned on SC10RW, "
                  "carried over unchanged, no DI tuning for any method; disclosed). --master-canon uses the "
                  "half-turn (k in {0, 2}) on this road; egof's own frame rotates about the road centre. "
+                 "q_both's aux teacher is the two-junction scheduler (src/baseline/di_sched.py: one reservation "
+                 "box per junction, speed cap 20 m/s, margin 1.0, tuned on DI8RW/DI12RW eval_val, gate >= 0.85 "
+                 "passed: 0.969 / 0.944; DI10RW checked before submission). "
                  "q_both runs all 10 seeds in batch 1 (comparator); the other 7 arms are sequential at looks "
                  "n=5, 10, Holm over 7."),
     })

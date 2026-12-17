@@ -13,6 +13,9 @@ import numpy as np
 import pandas as pd
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import sys
+if R not in sys.path:
+    sys.path.insert(0, R)
 
 
 def sha(path):
@@ -28,10 +31,17 @@ def main():
     tr = pd.read_csv(os.path.join(d, "id_train.csv"))
     rng = np.random.default_rng(a.seed)
     val_ids = []
-    for combo, g in sorted(tr.groupby("turn_combo")):
-        ids = sorted(g["scenario_id"])
-        k = max(1, len(ids) // 3)
-        val_ids += list(rng.choice(ids, size=k, replace=False))
+    from src.experiment.scenario_registry import n_rotations
+    if n_rotations(a.layout) == 2:
+        # double intersection (a turn combo per base, 2 variants): the per-combo rule would take
+        # every config; take a third of id_train at random instead (16 of 48, as SC10 / SC12).
+        ids = sorted(tr["scenario_id"])
+        val_ids = list(rng.choice(ids, size=len(ids) // 3, replace=False))
+    else:
+        for combo, g in sorted(tr.groupby("turn_combo")):
+            ids = sorted(g["scenario_id"])
+            k = max(1, len(ids) // 3)
+            val_ids += list(rng.choice(ids, size=k, replace=False))
     val_ids = set(val_ids)
     tune = tr[~tr["scenario_id"].isin(val_ids)]
     ev = pd.read_csv(os.path.join(d, "eval_all.csv"))

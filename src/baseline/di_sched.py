@@ -6,7 +6,9 @@ centre. A controlled car is scheduled by its NEXT box: the box it is inside, oth
 box it is approaching; a car approaching neither (leaving the road) goes. A box sees only the cars it
 schedules (background cars, if any, are offered to every box they approach). After both boxes have
 decided, the same-lane following rule of fcfs is applied once more over all cars, so a car never
-closes on a car ahead that another box schedules (e.g. on the connector).
+closes on a car ahead that another box schedules (e.g. on the connector). Finally every car is held
+at or below a speed cap (DI_V_CAP), which the boxes' GO / YIELD predictions also assume: a car that
+crossed the first junction at full speed could not slow down in time for the second.
 """
 
 from __future__ import annotations
@@ -17,6 +19,11 @@ from src.baseline import fcfs
 from src.baseline.fcfs import FCFSReservationPolicy, lane_overrides
 
 N_CTRL, N_SLOTS = fcfs.N_CTRL, fcfs.N_SLOTS
+# Tuned 2026-12-17 on DI8RW / DI12RW eval_val (cap x margin in {20, 25, 30} x {0.5, 1.0}, box 11):
+# without a cap cars cross the first junction at ~29 m/s and cannot brake for the second one 80 m
+# later (DI8RW 0.750); cap 20 m/s + margin 1.0 gives DI8RW 0.969, DI12RW 0.944.
+DI_V_CAP = 20.0
+DI_MARGIN = 1.0
 
 
 def _centres():
@@ -40,10 +47,18 @@ def next_box(p, v, centres, box: float) -> int:
 
 
 class DoubleIntersectionPolicy:
-    def __init__(self, margin: float = 0.5, box: float = 11.0, follow_gap: float = 15.0, rear_gap: float = 25.0):
+    def __init__(self, margin: float = 0.5, box: float = 11.0, follow_gap: float = 15.0, rear_gap: float = 25.0,
+                 inside_v_floor: float = None, v_cap: float = None):
+        import os
+        if inside_v_floor is None:
+            inside_v_floor = float(os.environ.get("MAPS_DI_VFLOOR", fcfs.V_MIN))
+        if v_cap is None:
+            v_cap = float(os.environ.get("MAPS_DI_VCAP", DI_V_CAP))
+        self.v_cap = float(v_cap)
         self.margin, self.box, self.follow_gap, self.rear_gap = float(margin), float(box), follow_gap, rear_gap
         self.centres = _centres()
-        self.boxes = [FCFSReservationPolicy(margin=margin, box=box, follow_gap=follow_gap, rear_gap=rear_gap)
+        self.boxes = [FCFSReservationPolicy(margin=margin, box=box, follow_gap=follow_gap, rear_gap=rear_gap,
+                                            inside_v_floor=inside_v_floor, v_max=self.v_cap)
                       for _ in self.centres]
         self.episode_reset()
 
@@ -79,6 +94,9 @@ class DoubleIntersectionPolicy:
                 continue
             must_slow, _ = lane_overrides(i, p, v, present, self.follow_gap, self.rear_gap)
             if must_slow:
+                acts[i] = 0
+            # speed cap: never accelerate past v_cap (the GO plans above assume it)
+            if acts[i] == 1 and float(np.hypot(*v[i])) > self.v_cap - fcfs.DV / 2:
                 acts[i] = 0
         self.last_decision = {"next_box": nb[:N_CTRL],
                               "boxes": [b.last_decision for b in self.boxes]}

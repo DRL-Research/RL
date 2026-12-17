@@ -34,7 +34,7 @@ if _REPO not in sys.path:
 
 import pandas as pd
 
-from src.experiment.scenario_registry import list_configs
+from src.experiment.scenario_registry import list_configs, n_rotations
 
 # Turn-class folds for S, chosen to balance size (configs): 32 / 16 / 12 / 12.
 LOTO_FOLDS_S = [["SSS"], ["RRR"], ["LRS", "RSS"], ["LLL", "LLR", "LRR"]]
@@ -82,12 +82,28 @@ def make_layout(layout: str, seed: int, reps: int, out_dir: str) -> dict:
     for c in cfgs:
         by_combo[c.turn_combo].append(c)
     id_train, id_test = [], []
-    for combo in sorted(by_combo):
-        group = sorted(by_combo[combo], key=lambda c: c.scenario_id)
-        rng.shuffle(group)
-        n_test = max(1, round(0.2 * len(group)))
-        id_test += group[:n_test]
-        id_train += group[n_test:]
+    if n_rotations(layout) == 2:
+        # Double intersection: every base has its own turn combo and only 2 variants, so the
+        # per-combo rule would hold out half the configs. Instead hold out one variant of a
+        # quarter of the bases (16 of 64 configs, as the 4-rotation many-car layouts).
+        bases_sorted = sorted({c.base_idx for c in cfgs})
+        rng.shuffle(bases_sorted)
+        test_bases = set(bases_sorted[: len(cfgs) // 4])
+        for b in sorted({c.base_idx for c in cfgs}):
+            group = sorted((c for c in cfgs if c.base_idx == b), key=lambda c: c.scenario_id)
+            if b in test_bases:
+                k = rng.randrange(len(group))
+                id_test.append(group[k])
+                id_train += [c for j, c in enumerate(group) if j != k]
+            else:
+                id_train += group
+    else:
+        for combo in sorted(by_combo):
+            group = sorted(by_combo[combo], key=lambda c: c.scenario_id)
+            rng.shuffle(group)
+            n_test = max(1, round(0.2 * len(group)))
+            id_test += group[:n_test]
+            id_train += group[n_test:]
     splits["id"] = (id_train, id_test)
 
     # lobo: group folds over base templates, greedily balanced by turn combo.
