@@ -304,6 +304,9 @@ def canon_k(gs0: np.ndarray) -> int:
     """--master-canon: the quarter-turn k that brings controlled car 0's position at the episode's
     first step onto the +x axis (k = round(angle / 90 deg) mod 4). Fixed for the whole episode."""
     x, y = np.asarray(gs0, dtype=np.float32).reshape(N_SLOTS, STATE_DIM + 1)[0, :2]
+    if os.environ.get("MAPS_ROAD") == "double":
+        # the double intersection has only the half-turn symmetry: k in {0, 2}, car 0 onto x >= 0
+        return 2 if x < 0 else 0
     return int(np.round(np.arctan2(y, x) / (np.pi / 2))) % 4
 
 

@@ -162,6 +162,9 @@ for _b in WIDE_BASES:
     if _b in ARRIVAL_JITTER:
         ARRIVAL_JITTER[_w] = dict(ARRIVAL_JITTER[_b])
 WIDE200 = {_b + "W" for _b in WIDE_BASES}
+# Double-intersection W layouts clip at 250 m: the farthest spawn (outer arm 111 m from a junction
+# 51 m off-centre, offset -55, jitter -40) is about 217 m from the origin.
+WIDE250 = {_b + "W" for _b in WIDE_BASES if _b.startswith("DI")}
 
 
 # layout -> env config["road"] (highwayenv/roads.py); absent = the 4-way intersection.
@@ -197,6 +200,8 @@ def layout_env_vars(layout: str) -> dict:
     out = {"MAPS_N_CTRL": str(n_ctrl), "MAPS_N_SLOTS": str(n_slots)}
     if layout in WIDE_RANGE:
         out.update({"MAPS_POS_RANGE": "150", "MAPS_VEL_RANGE": "30"})
+    elif layout in WIDE250:
+        out.update({"MAPS_POS_RANGE": "250", "MAPS_VEL_RANGE": "30"})
     elif layout in WIDE200:
         out.update({"MAPS_POS_RANGE": "200", "MAPS_VEL_RANGE": "30"})
     if road_for_layout(layout) != "intersection":   # selects the road's hand-built scheduler (rb_sched)

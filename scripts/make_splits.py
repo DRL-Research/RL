@@ -108,7 +108,7 @@ def make_layout(layout: str, seed: int, reps: int, out_dir: str) -> dict:
             test = [c for c in cfgs if c.turn_combo in classes]
             train = [c for c in cfgs if c.turn_combo not in classes]
             splits[f"loto_f{k}"] = (train, test)
-        for r in range(4):
+        for r in sorted({c.rotation for c in cfgs}):   # 4 rotations; 2 on the double intersection
             test = [c for c in cfgs if c.rotation == r]
             train = [c for c in cfgs if c.rotation != r]
             splits[f"loro_r{r}"] = (train, test)
