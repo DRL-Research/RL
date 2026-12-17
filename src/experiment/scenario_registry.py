@@ -31,6 +31,7 @@ from typing import List
 from src.experiment.scenarios import (
     base_complete_scenarios_3_cars, conflict_scenarios_3_cars, conflict_scenarios_4_cars, conflict_scenarios_6_cars,
     conflict_scenarios_8_cars, conflict_scenarios_10_cars, conflict_scenarios_12_cars,
+    conflict_scenarios_rb8, conflict_scenarios_rb10, conflict_scenarios_rb12,
 )
 
 ROTATIONS = 4
@@ -68,6 +69,12 @@ MANY_CAR_N = (8, 10, 12)
 for _n, _pool in zip(MANY_CAR_N, (conflict_scenarios_8_cars, conflict_scenarios_10_cars, conflict_scenarios_12_cars)):
     LAYOUTS[f"SC{_n}"] = (f"{_n}_cars_conflict", _pool)
     LAYOUTS[f"SC{_n}R"] = (f"{_n}_cars_conflict", _pool)
+# Roundabout layouts (second geometry, 2026-12-17): same protocol as SC<N> / SC<N>R / SC<N>RW on the
+# one-lane 40 m roundabout of highwayenv/roads.py (env config["road"] = "roundabout"). Node names match
+# the intersection, so rotations, turn labels, splits and manifests carry over unchanged.
+for _n, _pool in zip(MANY_CAR_N, (conflict_scenarios_rb8, conflict_scenarios_rb10, conflict_scenarios_rb12)):
+    LAYOUTS[f"RB{_n}"] = (f"rb{_n}_conflict", _pool)
+    LAYOUTS[f"RB{_n}R"] = (f"rb{_n}_conflict", _pool)
 
 # layout -> env config["hidden_bg"] (absent = no hidden context)
 # Values chosen by the pre-run oracle (docs/reports/2026-12-01/HIDDEN_ORACLE.md): background cars
@@ -90,6 +97,7 @@ ARRIVAL_JITTER = {
     "SCR_J20": {"lo": -20.0, "hi": 20.0},
     "SC6R": {"lo": -40.0, "hi": 30.0},
     **{f"SC{_n}R": {"lo": -40.0, "hi": 30.0} for _n in MANY_CAR_N},
+    **{f"RB{_n}R": {"lo": -40.0, "hi": 30.0} for _n in MANY_CAR_N},
 }
 # Hidden-intention layouts (E6): every placed background car follows a route whose turn is drawn
 # uniformly from "turns" per episode (background cars are route-following, constant speed, never
@@ -123,6 +131,7 @@ LAYOUT_CARS = {
     "SCHI": (3, 2, 5),
     "SC6R": (6, 0, 6),
     **{f"SC{_n}{_s}": (_n, 0, _n) for _n in MANY_CAR_N for _s in ("", "R")},
+    **{f"RB{_n}{_s}": (_n, 0, _n) for _n in MANY_CAR_N for _s in ("", "R")},
 }
 
 # Wide-clip family (scenario search, 2026-12-04): "<base>W" = the base layout's configs, hidden
@@ -130,7 +139,8 @@ LAYOUT_CARS = {
 # The legacy +-100 m / +-20 m/s clip hid every car spawned beyond 100 m (95-100 % of episodes on
 # SC / SCH / SCR / SC4R / SC6 have one) and every speed above 20 m/s (cars cruise at up to 30), so
 # own-state and global-state inputs were both partly blind. Base layouts are unchanged.
-WIDE_BASES = ["SC", "SCH", "SCR", "SC4", "SC4H", "SC4R", "SC6", "SC6R"] + [f"SC{_n}{_s}" for _n in MANY_CAR_N for _s in ("R", "")]
+WIDE_BASES = (["SC", "SCH", "SCR", "SC4", "SC4H", "SC4R", "SC6", "SC6R"] + [f"SC{_n}{_s}" for _n in MANY_CAR_N for _s in ("R", "")]
+              + [f"RB{_n}{_s}" for _n in MANY_CAR_N for _s in ("R", "")])
 BASE_OF = {}
 for _b in WIDE_BASES:
     _w = _b + "W"
@@ -142,6 +152,18 @@ for _b in WIDE_BASES:
     if _b in ARRIVAL_JITTER:
         ARRIVAL_JITTER[_w] = dict(ARRIVAL_JITTER[_b])
 WIDE200 = {_b + "W" for _b in WIDE_BASES}
+
+
+# layout -> env config["road"] (highwayenv/roads.py); absent = the 4-way intersection.
+ROAD = {name: "roundabout" for name in LAYOUTS if name.startswith("RB")}
+
+
+# Episode length (steps of 1 s) per road; the intersection keeps its 50.
+ROAD_DURATION = {"roundabout": 60}
+
+
+def road_for_layout(layout: str) -> str:
+    return ROAD.get(layout, "intersection")
 
 
 def base_layout(layout: str) -> str:
@@ -166,6 +188,8 @@ def layout_env_vars(layout: str) -> dict:
         out.update({"MAPS_POS_RANGE": "150", "MAPS_VEL_RANGE": "30"})
     elif layout in WIDE200:
         out.update({"MAPS_POS_RANGE": "200", "MAPS_VEL_RANGE": "30"})
+    if road_for_layout(layout) != "intersection":   # selects the road's hand-built scheduler (rb_sched)
+        out["MAPS_ROAD"] = road_for_layout(layout)
     return out
 
 

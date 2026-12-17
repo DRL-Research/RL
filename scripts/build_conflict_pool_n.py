@@ -75,6 +75,10 @@ SPECS = {
     "SC8": (8, 0, "8_cars_conflict", "conflict_scenarios_8_cars"),
     "SC10": (10, 0, "10_cars_conflict", "conflict_scenarios_10_cars"),
     "SC12": (12, 0, "12_cars_conflict", "conflict_scenarios_12_cars"),
+    # roundabout pools (second geometry, 2026-12-17; registered as RB<N> / RB<N>R / RB<N>RW)
+    "RB8": (8, 0, "rb8_conflict", "conflict_scenarios_rb8"),
+    "RB10": (10, 0, "rb10_conflict", "conflict_scenarios_rb10"),
+    "RB12": (12, 0, "rb12_conflict", "conflict_scenarios_rb12"),
 }
 # Controlled-car offset grid per layout (default CTRL_OFFSETS = [-40, 0] on a 5 m grid). With the
 # 15 m same-lane gap [-40, 0] holds at most 3 cars per approach (12 on the junction), so the
@@ -82,6 +86,8 @@ SPECS = {
 CTRL_OFFSETS_BY_LAYOUT = {
     "SC10": list(range(-50, 1, 5)),
     "SC12": list(range(-55, 1, 5)),
+    "RB10": list(range(-50, 1, 5)),
+    "RB12": list(range(-55, 1, 5)),
 }
 # Above this many plans the full grid is not enumerated (6^8 = 1.7 M); a seeded random sample of
 # distinct non-zero plans is drawn instead (N <= 6 keep the original enumerate-and-sample path).

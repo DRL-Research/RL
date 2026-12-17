@@ -20,7 +20,7 @@ from src.experiment.scenarios import (
     conflict_scenarios_6_cars,
     conflict_scenarios_8_cars,
     conflict_scenarios_10_cars,
-    conflict_scenarios_12_cars,
+    conflict_scenarios_12_cars, conflict_scenarios_rb8, conflict_scenarios_rb10, conflict_scenarios_rb12,
     conflict_base_scenarios,
     EXCLUDED_SCENARIO_INDICES,
     HELD_OUT_SCENARIO_INDICES,
@@ -34,10 +34,14 @@ from src import project_globals
 # Scenario sets of the resubmission protocol (scenario_registry layouts): every config
 # is usable, no 6-car EXCLUDED / HELD_OUT index sets and no conflict pool.
 _PROTOCOL_SCENARIO_SETS = ("3_cars", "3_cars_conflict", "4_cars_conflict", "6_cars_conflict",
-                           "8_cars_conflict", "10_cars_conflict", "12_cars_conflict")
+                           "8_cars_conflict", "10_cars_conflict", "12_cars_conflict",
+                           "rb8_conflict", "rb10_conflict", "rb12_conflict")
 # Many-car conflict pools (layouts SC8 / SC10 / SC12 families, scenario_registry).
 _MANY_CAR_POOLS = {"8_cars_conflict": conflict_scenarios_8_cars, "10_cars_conflict": conflict_scenarios_10_cars,
-                   "12_cars_conflict": conflict_scenarios_12_cars}
+                   "12_cars_conflict": conflict_scenarios_12_cars,
+                   # roundabout pools (layouts RB8 / RB10 / RB12 families, config["road"] = "roundabout")
+                   "rb8_conflict": conflict_scenarios_rb8, "rb10_conflict": conflict_scenarios_rb10,
+                   "rb12_conflict": conflict_scenarios_rb12}
 
 
 def rotate_lane_id(lane_id, rotation):
@@ -556,8 +560,12 @@ class IntersectionEnv(AbstractEnv):
 
     def _make_road(self) -> None:
         """
-        Make an 4-way intersection.
+        Make an 4-way intersection (or the road named by config["road"], highwayenv/roads.py).
         """
+        road = self.config.get("road")
+        if road and road != "intersection":
+            from highwayenv.roads import ROADS
+            return ROADS[road](self)
         lane_width = AbstractLane.DEFAULT_WIDTH
         right_turn_radius = lane_width + 5
         left_turn_radius = right_turn_radius + lane_width

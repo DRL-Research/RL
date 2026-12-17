@@ -306,9 +306,9 @@ class QMixLearner:
             raise ValueError("--aux-pretrain-episodes / --aux-warmup-episodes need --master-aux > 0")
         self._fcfs, self._sched_buf, self._aux_log = None, [], []
         if self.aux_sched:
-            from src.baseline.fcfs import FCFSReservationPolicy
-            self._fcfs = FCFSReservationPolicy(margin=float(a.get("aux_fcfs_margin") or 0.25),
-                                               box=float(a.get("aux_fcfs_box") or 11.0))
+            from src.baseline.rb_sched import make_scheduler   # intersection: fcfs.FCFSReservationPolicy
+            self._fcfs = make_scheduler(margin=float(a.get("aux_fcfs_margin") or 0.25),
+                                        box=float(a.get("aux_fcfs_box") or 11.0))
         # ── P0 (z-coordination plan) ──
         self.master_arch = str(a.get("master_arch") or "mlp") if hm else "mlp"      # M3
         self.z_discrete = int(a.get("z_discrete") or 0) if hm else 0                # M4

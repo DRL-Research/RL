@@ -2042,3 +2042,14 @@ conflict_scenarios_12_cars = [
         "static": [],
     },
 ]
+
+# Roundabout conflict pools (layouts RB8 / RB10 / RB12, env config["road"] = "roundabout",
+# highwayenv/roads.py), built by scripts/build_conflict_pool_n.py exactly as SC8 / SC10 / SC12.
+conflict_scenarios_rb8 = [
+]
+
+conflict_scenarios_rb10 = [
+]
+
+conflict_scenarios_rb12 = [
+]
