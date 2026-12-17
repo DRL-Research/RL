@@ -1,0 +1,180 @@
+{
+ "round": "C9",
+ "layout": "SC8RW",
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id,val",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "seeds": [
+  120,
+  121,
+  122,
+  123,
+  124,
+  125,
+  126,
+  127,
+  128,
+  129
+ ],
+ "arms": {
+  "q_both": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4",
+  "qmix": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100 --q-batch 256"
+ },
+ "shift_evals": {
+  "noise2": {
+   "manifest": "SC8RW/eval_id.csv",
+   "args": [
+    "--obs-noise-pos",
+    "2.0",
+    "--obs-noise-vel",
+    "1.0"
+   ]
+  },
+  "noise5": {
+   "manifest": "SC8RW/eval_id.csv",
+   "args": [
+    "--obs-noise-pos",
+    "5.0",
+    "--obs-noise-vel",
+    "2.0"
+   ]
+  },
+  "jit60": {
+   "manifest": "SC8RW/eval_id.csv",
+   "env": {
+    "MAPS_JITTER_LO": "-60"
+   }
+  }
+ },
+ "cpu_pin": "cluster AMD cpu128 only (--constraint=cpu128), no time limit, no --nice; 1 job per task, 2 CPUs per task (the models were trained on cpu128; evaluation is machine-independent, R12gate)",
+ "shards": [
+  [
+   [
+    "q_both",
+    120
+   ]
+  ],
+  [
+   [
+    "q_both",
+    121
+   ]
+  ],
+  [
+   [
+    "q_both",
+    122
+   ]
+  ],
+  [
+   [
+    "q_both",
+    123
+   ]
+  ],
+  [
+   [
+    "q_both",
+    124
+   ]
+  ],
+  [
+   [
+    "q_both",
+    125
+   ]
+  ],
+  [
+   [
+    "q_both",
+    126
+   ]
+  ],
+  [
+   [
+    "q_both",
+    127
+   ]
+  ],
+  [
+   [
+    "q_both",
+    128
+   ]
+  ],
+  [
+   [
+    "q_both",
+    129
+   ]
+  ],
+  [
+   [
+    "qmix",
+    120
+   ]
+  ],
+  [
+   [
+    "qmix",
+    121
+   ]
+  ],
+  [
+   [
+    "qmix",
+    122
+   ]
+  ],
+  [
+   [
+    "qmix",
+    123
+   ]
+  ],
+  [
+   [
+    "qmix",
+    124
+   ]
+  ]
+ ],
+ "readout": {
+  "mode": "between",
+  "arms": [
+   "q_both",
+   "qmix"
+  ],
+  "seeds": {
+   "q_both": [
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129
+   ],
+   "qmix": [
+    120,
+    121,
+    122,
+    123,
+    124
+   ]
+  }
+ },
+ "endpoint": "C7's robustness family on this layout: noise2, noise5, jit60 on eval_id with the 12 000-episode model; q_both - QMIX, one-sided seed bootstrap, Holm over the 3, alpha 0.025. Analysis: scripts/analysis/robust_analyse.py --plan <this plan>",
+ "note": "Pre-registered 2026-12-17 before any job of this plan. Eval-only: ss_confirm --shard finds JOB_DONE and the snapshot evals' DONE, so it only adds eval_<shift>_trained to the existing run folders and rewrites sr.json. Shards 13-14 (QMIX seeds 123-124) train under C9t first: submit them only after C9t's QMIX 123/124 jobs have JOB_DONE (sbatch --dependency=afterok), otherwise ss_confirm would train them twice."
+}

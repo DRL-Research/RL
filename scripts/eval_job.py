@@ -236,8 +236,8 @@ def run_baseline(args, cfg: dict, run_dir: str, out: str) -> dict:
 
     method = cfg["method"]
     has_z = method == "maps_q"
-    if (args.proto_plan not in ("auto", "trained") and not has_z) or args.master_sampled or args.z_latency \
-            or args.z_loss_p:
+    if (args.proto_plan not in ("auto", "trained") and not has_z) or args.master_sampled \
+            or ((args.z_latency or args.z_loss_p) and not has_z):
         raise SystemExit(f"{method}: proto-plan / z-channel interventions do not apply to baselines")
     torch.set_num_threads(1)
     a = cfg.get("args", {})
@@ -256,9 +256,11 @@ def run_baseline(args, cfg: dict, run_dir: str, out: str) -> dict:
     torch.manual_seed(0)
     policy = load_policy(run_dir, cfg)
     learner = getattr(policy, "__self__", None)
+    if has_z and (args.z_latency or args.z_loss_p):   # eval-only z-channel interventions (maps_q)
+        learner.eval_z_latency, learner.eval_z_loss_p = int(args.z_latency), float(args.z_loss_p)
     inner = env.inner
     manifest = pd.read_csv(args.manifest)
-    stochastic = args.obs_noise_pos > 0 or args.obs_noise_vel > 0 or arm == "random"
+    stochastic = args.obs_noise_pos > 0 or args.obs_noise_vel > 0 or arm == "random" or args.z_loss_p > 0
     # Hidden-traffic layouts (SCH / SC4H): rep r plays hidden value index r % n_values, and a
     # deterministic policy is evaluated on reps 0..n_values-1, i.e. every config once per value.
     hidden = inner.config.get("hidden_bg")

@@ -1,0 +1,300 @@
+{
+ "round": "C7c",
+ "layout": "SC10RW",
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id,val",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "seeds": [
+  70,
+  71,
+  72,
+  73,
+  74,
+  75,
+  76,
+  77,
+  78,
+  79
+ ],
+ "arms": {
+  "qb_zero": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --z-override zero",
+  "qb_randproj": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --z-control randproj",
+  "qb_shuffled": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --z-control shuffled"
+ },
+ "family": [
+  "qb_zero",
+  "qb_randproj",
+  "qb_shuffled"
+ ],
+ "comparator": {
+  "round": "C7",
+  "arm": "q_both",
+  "seeds": [
+   70,
+   71,
+   72,
+   73,
+   74,
+   75,
+   76,
+   77,
+   78,
+   79,
+   80,
+   81,
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99
+  ]
+ },
+ "shift_evals": {},
+ "looks": [
+  3,
+  5,
+  7,
+  9,
+  10
+ ],
+ "alpha_one_sided": {
+  "3": 0.005,
+  "5": 0.005,
+  "7": 0.005,
+  "9": 0.005,
+  "10": 0.025
+ },
+ "cpu_pin": "cluster AMD cpu128 only (--constraint=cpu128), no time limit, no --nice; 1 job per task, 2 CPUs per task",
+ "endpoint": {
+  "primary": "auc_id = per-seed mean eval_id SR over checkpoints 2000/4000/8000/12000; C7 q_both (all 30 seeds) - control; one-sided seed bootstrap (ss_confirm.boot)",
+  "stopping": "as C7f/C8f/C9: sequential per arm, Holm over the 3 controls, stop when p_Holm < alpha[L]; at L = 10 not below 0.025 = not significant",
+  "secondary": "eval_id SR at 12k and per checkpoint (descriptive); the +0.03 practical bar of R11h is reported against the point estimate, it is not the test"
+ },
+ "analysis": "python scripts/analysis/seq_fill_analyse.py --plan docs/reports/2026-12-04/ss/C7c.json --look L",
+ "shards": [
+  [
+   [
+    "qb_zero",
+    70
+   ]
+  ],
+  [
+   [
+    "qb_randproj",
+    70
+   ]
+  ],
+  [
+   [
+    "qb_shuffled",
+    70
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    71
+   ]
+  ],
+  [
+   [
+    "qb_randproj",
+    71
+   ]
+  ],
+  [
+   [
+    "qb_shuffled",
+    71
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    72
+   ]
+  ],
+  [
+   [
+    "qb_randproj",
+    72
+   ]
+  ],
+  [
+   [
+    "qb_shuffled",
+    72
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    73
+   ]
+  ],
+  [
+   [
+    "qb_randproj",
+    73
+   ]
+  ],
+  [
+   [
+    "qb_shuffled",
+    73
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    74
+   ]
+  ],
+  [
+   [
+    "qb_randproj",
+    74
+   ]
+  ],
+  [
+   [
+    "qb_shuffled",
+    74
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    75
+   ]
+  ],
+  [
+   [
+    "qb_randproj",
+    75
+   ]
+  ],
+  [
+   [
+    "qb_shuffled",
+    75
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    76
+   ]
+  ],
+  [
+   [
+    "qb_randproj",
+    76
+   ]
+  ],
+  [
+   [
+    "qb_shuffled",
+    76
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    77
+   ]
+  ],
+  [
+   [
+    "qb_randproj",
+    77
+   ]
+  ],
+  [
+   [
+    "qb_shuffled",
+    77
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    78
+   ]
+  ],
+  [
+   [
+    "qb_randproj",
+    78
+   ]
+  ],
+  [
+   [
+    "qb_shuffled",
+    78
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    79
+   ]
+  ],
+  [
+   [
+    "qb_randproj",
+    79
+   ]
+  ],
+  [
+   [
+    "qb_shuffled",
+    79
+   ]
+  ]
+ ],
+ "batches": {
+  "3": [
+   0,
+   8
+  ],
+  "5": [
+   9,
+   14
+  ],
+  "7": [
+   15,
+   20
+  ],
+  "9": [
+   21,
+   26
+  ],
+  "10": [
+   27,
+   29
+  ]
+ },
+ "note": "Pre-registered 2026-12-17 before any C7c job (Gil chose the fresh-seed confirmatory version over re-running R11h seeds 0-2). Same net, trainer, budget and flags as C7's q_both (qb_upe4) with the message removed (z = 0), frozen random Master (randproj) or z from another episode (shuffled). Train id, fresh seeds 70-79 as C7 (C7's q_both models on these seeds are the comparator, all 30 seeds as in C7f). R11h's screen (seeds 0-2, mixed nodes) and R11h10 (seeds 3-9) are not re-read."
+}

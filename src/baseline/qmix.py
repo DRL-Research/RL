@@ -336,6 +336,12 @@ class QMixLearner:
         self.aux_head = nn.Linear(self.z_dim, 2) if self.aux_order else None
         self.sched_head = nn.Linear(self.z_dim, 1) if self.aux_sched else None
         self._plan_step, self._plan_z = 0, None
+        # Eval-time z-channel interventions (scripts/eval_job.py --z-latency / --z-loss-p; 0 = off,
+        # never set during training): Workers act on the z computed k steps ago (the oldest one
+        # while fewer than k exist), and each step's z is lost with prob p (Workers keep the last
+        # delivered z; the first z of an episode is always delivered).
+        self.eval_z_latency, self.eval_z_loss_p = 0, 0.0
+        self._z_hist, self._z_rx, self.z_packets_lost = [], None, 0
         self._training = True
         self._sync()
         lr = float(a.get("lr", 5e-4))
@@ -400,6 +406,7 @@ class QMixLearner:
         """Called by run_episode at reset: restart the --z-period plan clock (and, for
         --z-control shuffled, move the finished episode's states into the bank)."""
         self._plan_step, self._plan_z = 0, None
+        self._z_hist, self._z_rx = [], None
         if self._fcfs is not None:
             self._fcfs.episode_reset()
             self._sched_buf = []
@@ -434,8 +441,21 @@ class QMixLearner:
             self._plan_z = z
         self._plan_step += 1
         z = self._plan_z
+        if not train and (self.eval_z_latency > 0 or self.eval_z_loss_p > 0):
+            z = self._z_channel(z)
         self.last_z = z[0].numpy().copy()
         return self.q(self._with_z(o.unsqueeze(0), z))
+
+    def _z_channel(self, z):
+        """Eval-only latency / loss on the per-step z (see eval_z_latency in __init__)."""
+        self._z_hist.append(z)
+        k = int(self.eval_z_latency)
+        sent = self._z_hist[max(0, len(self._z_hist) - 1 - k)]
+        if self._z_rx is not None and self.eval_z_loss_p > 0 and random.random() < self.eval_z_loss_p:
+            self.z_packets_lost += 1
+            return self._z_rx
+        self._z_rx = sent
+        return sent
 
     @torch.no_grad()
     def act(self, gs, ctrl, active):
@@ -505,6 +525,7 @@ class QMixLearner:
                 if self._fcfs is not None:
                     self._fcfs.episode_reset()
         self._plan_step, self._plan_z = 0, None   # also reset if the caller has no episode_reset hook
+        self._z_hist, self._z_rx = [], None
         self.episodes += 1
         self.eps = max(self.eps_final, 1.0 - (1.0 - self.eps_final) * self.episodes / self.eps_decay)
         if self.episodes % self.target_every == 0:
