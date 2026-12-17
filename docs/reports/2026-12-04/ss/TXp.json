@@ -1,0 +1,91 @@
+{
+ "round": "TXp",
+ "layout": "SC8RW",
+ "seeds": [
+  130,
+  131,
+  132,
+  133,
+  134,
+  135,
+  136,
+  137,
+  138,
+  139
+ ],
+ "arms": {
+  "q_both": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4"
+ },
+ "primary": "q_both",
+ "baselines": [],
+ "references": [],
+ "env": {
+  "MAPS_MODEL_SLOTS": "12"
+ },
+ "note": "Padded-row q_both for upward car-count transfer: C9's q_both flags unchanged, but the attention Master has 12 rows (MAPS_MODEL_SLOTS=12); on 8 cars rows 9-12 are always zero, as for departed cars. Its final models are evaluated on SC10RW and SC12RW by TX family 'up'. Native 8-car numbers (eval_id, snapshots) are descriptive (padding cost vs C9 q_both).",
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id,val",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "shift_evals": {},
+ "cpu_pin": "cluster AMD cpu128 only (--constraint=cpu128), no time limit, no --nice, 2 CPUs per 2-job shard (--ncores 2)",
+ "shards": [
+  [
+   [
+    "q_both",
+    130
+   ],
+   [
+    "q_both",
+    131
+   ]
+  ],
+  [
+   [
+    "q_both",
+    132
+   ],
+   [
+    "q_both",
+    133
+   ]
+  ],
+  [
+   [
+    "q_both",
+    134
+   ],
+   [
+    "q_both",
+    135
+   ]
+  ],
+  [
+   [
+    "q_both",
+    136
+   ],
+   [
+    "q_both",
+    137
+   ]
+  ],
+  [
+   [
+    "q_both",
+    138
+   ],
+   [
+    "q_both",
+    139
+   ]
+  ]
+ ]
+}

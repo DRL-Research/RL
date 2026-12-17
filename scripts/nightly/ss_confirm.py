@@ -52,6 +52,8 @@ def job(plan, out, arm, seed):
 
 
 def job_inner(plan, out, arm, seed, d):
+    for k, v in plan.get("env", {}).items():   # TXp: e.g. MAPS_MODEL_SLOTS=12 (padded-row Master)
+        os.environ[k] = str(v)
     if plan.get("snapshot_at"):   # C7: keep weights at these episodes (train_baseline.py MAPS_SNAPSHOT_AT)
         os.environ["MAPS_SNAPSHOT_AT"] = ",".join(str(e) for e in plan["snapshot_at"])
     rc = P5.run_job(d, seed, plan["episodes"], plan.get("train_split", "id"), plan.get("evals", "id,all"),
