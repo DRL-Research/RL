@@ -1,0 +1,8 @@
+{
+  "method": "ippo",
+  "episodes": 12000,
+  "training_collisions": 8606,
+  "arrival_rate_avg_pct": 47.00486111111111,
+  "arrival_rate_last50_pct": 60.5,
+  "wallclock_min": 165.01
+}
