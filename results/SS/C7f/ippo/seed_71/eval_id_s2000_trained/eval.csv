@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-seq/results/SS/C7f/ippo/seed_71/snap_2000,/home/gillif/projects/RL-seq/eval_manifests/SC10RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.0875,0.9125,0.0,40.29875,9.642857142857142,9519d3c986f8676dab8223eb98257be5916eb85ae9f5e622a8f04f79413dc6b7

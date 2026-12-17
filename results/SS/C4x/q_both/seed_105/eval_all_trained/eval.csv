@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-qx/results/SS/C4x/q_both/seed_105,/home/gillif/projects/RL-qx/eval_manifests/SC10RW/eval_all.csv,trained,10,False,0.0,0.0,0,0.0,640,0.5578125,0.44375,0.0,21.74375,13.193277310924369,82ccf3d702e1cf87f0574c74f068593e15a0f4a7c212d3da171d3ebe4b58635f

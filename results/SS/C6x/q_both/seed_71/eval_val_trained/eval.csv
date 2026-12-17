@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-qx/results/SS/C6x/q_both/seed_71,/home/gillif/projects/RL-qx/eval_manifests/SC12RW/eval_val.csv,trained,10,False,0.0,0.0,0,0.0,160,0.88125,0.11875,0.0,14.908333333333331,21.5177304964539,fd98655f2a73aead8f3aa0f34e8972f076f858c1bb4d72ce9008b68b0a453132
