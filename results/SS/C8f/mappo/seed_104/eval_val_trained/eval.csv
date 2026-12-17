@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-seq/results/SS/C8f/mappo/seed_104,/home/gillif/projects/RL-seq/eval_manifests/SC12RW/eval_val.csv,na,10,False,0.0,0.0,0,0.0,160,0.30625,0.69375,0.0,28.60625,13.326530612244898,9a9eefa1b1a62bfa4af7e7817eb22230d4544c6c7ff7f15bde583bb0a8d7a5d3
