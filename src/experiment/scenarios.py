@@ -2053,3 +2053,15 @@ conflict_scenarios_rb10 = [
 
 conflict_scenarios_rb12 = [
 ]
+
+# Double-intersection conflict pools (layouts DI8 / DI10 / DI12, env config["road"] = "double",
+# highwayenv/roads.py): lane keys carry the junction prefix ("A_o0", ...); 2 variants per base
+# (identity, half-turn), built by scripts/build_conflict_pool_n.py.
+conflict_scenarios_di8 = [
+]
+
+conflict_scenarios_di10 = [
+]
+
+conflict_scenarios_di12 = [
+]

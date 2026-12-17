@@ -20,7 +20,7 @@ from src.experiment.scenarios import (
     conflict_scenarios_6_cars,
     conflict_scenarios_8_cars,
     conflict_scenarios_10_cars,
-    conflict_scenarios_12_cars, conflict_scenarios_rb8, conflict_scenarios_rb10, conflict_scenarios_rb12,
+    conflict_scenarios_12_cars, conflict_scenarios_rb8, conflict_scenarios_rb10, conflict_scenarios_rb12, conflict_scenarios_di8, conflict_scenarios_di10, conflict_scenarios_di12,
     conflict_base_scenarios,
     EXCLUDED_SCENARIO_INDICES,
     HELD_OUT_SCENARIO_INDICES,
@@ -35,13 +35,17 @@ from src import project_globals
 # is usable, no 6-car EXCLUDED / HELD_OUT index sets and no conflict pool.
 _PROTOCOL_SCENARIO_SETS = ("3_cars", "3_cars_conflict", "4_cars_conflict", "6_cars_conflict",
                            "8_cars_conflict", "10_cars_conflict", "12_cars_conflict",
-                           "rb8_conflict", "rb10_conflict", "rb12_conflict")
+                           "rb8_conflict", "rb10_conflict", "rb12_conflict",
+                           "di8_conflict", "di10_conflict", "di12_conflict")
 # Many-car conflict pools (layouts SC8 / SC10 / SC12 families, scenario_registry).
 _MANY_CAR_POOLS = {"8_cars_conflict": conflict_scenarios_8_cars, "10_cars_conflict": conflict_scenarios_10_cars,
                    "12_cars_conflict": conflict_scenarios_12_cars,
                    # roundabout pools (layouts RB8 / RB10 / RB12 families, config["road"] = "roundabout")
                    "rb8_conflict": conflict_scenarios_rb8, "rb10_conflict": conflict_scenarios_rb10,
-                   "rb12_conflict": conflict_scenarios_rb12}
+                   "rb12_conflict": conflict_scenarios_rb12,
+                   # double-intersection pools (layouts DI8 / DI10 / DI12 families, config["road"] = "double")
+                   "di8_conflict": conflict_scenarios_di8, "di10_conflict": conflict_scenarios_di10,
+                   "di12_conflict": conflict_scenarios_di12}
 
 
 def rotate_lane_id(lane_id, rotation):
@@ -269,12 +273,20 @@ class IntersectionEnv(AbstractEnv):
             }
 
         # Generate expanded regular scenarios (each base × 4 rotations incl. orientation 0).
+        # Double intersection (config["road"] = "double"): each base × 2 (identity, half-turn A <-> B).
         all_scenarios = []
-        for base_scenario in base_complete_scenarios:
-            all_scenarios.append(base_scenario)
-            for rotation in [1, 2, 3]:
-                rotated_scenario = rotate_complete_scenario(base_scenario, rotation)
-                all_scenarios.append(rotated_scenario)
+        if self.config.get("road") == "double":
+            from highwayenv.roads import half_turn_scenario
+            for base_scenario in base_complete_scenarios:
+                all_scenarios.append(base_scenario)
+                all_scenarios.append({"agents": half_turn_scenario(base_scenario["agents"]),
+                                      "static": half_turn_scenario(base_scenario["static"])})
+        else:
+            for base_scenario in base_complete_scenarios:
+                all_scenarios.append(base_scenario)
+                for rotation in [1, 2, 3]:
+                    rotated_scenario = rotate_complete_scenario(base_scenario, rotation)
+                    all_scenarios.append(rotated_scenario)
 
         # Generate 80 conflict scenarios (20 × 4 rotations)
         all_conflict = []
@@ -452,8 +464,9 @@ class IntersectionEnv(AbstractEnv):
 
         if picked_index is not None:
             scenario_index = picked_index  # exact, even if two configs compare equal
-        base_scenario_num = scenario_index // 4 if scenario_index >= 0 else -1
-        rotation_num = scenario_index % 4 if scenario_index >= 0 else 0
+        n_rot = 2 if self.config.get("road") == "double" else 4
+        base_scenario_num = scenario_index // n_rot if scenario_index >= 0 else -1
+        rotation_num = scenario_index % n_rot if scenario_index >= 0 else 0
         rotation_names = ["Original", "90° CW", "180° CW", "270° CW"]
 
         # (verbose prints removed)
@@ -686,9 +699,24 @@ class IntersectionEnv(AbstractEnv):
         controlled_conf = self.config["controlled_cars"]
         other_conf = self.config["static_cars"]
 
+        # The config's car list names 4-way-intersection nodes ("o0", ...); on the double
+        # intersection those placeholder cars start at junction A (they are moved onto the
+        # episode's scenario lanes in _reset).
+        def _node(x):
+            if self.config.get("road") == "double" and isinstance(x, str) and not x.startswith(("A_", "B_")):
+                # junction A has arms 0-2, B has 0, 2, 3: arm 3 goes to B
+                return ("B_" if x[-1] == "3" else "A_") + x
+            return x
+
+        def _lane_key(k):
+            if self.config.get("road") == "double" and not str(k[0]).startswith(("A_", "B_")):
+                pre = "B_" if str(k[0])[-1] == "3" else "A_"
+                return tuple(pre + x if isinstance(x, str) else x for x in k)
+            return k
+
         # Controlled vehicles
         for other_car in controlled_conf.values():
-            lane = self.road.network.get_lane(other_car["start_lane"])
+            lane = self.road.network.get_lane(_lane_key(other_car["start_lane"]))
             controlled_vehicle = CustomControlledVehicle(
                 self.road,
                 lane.position(other_car["init_location"]["longitudinal"], other_car["init_location"]["lateral"]),
@@ -696,13 +724,13 @@ class IntersectionEnv(AbstractEnv):
                 heading=lane.heading_at(other_car["init_location"]["longitudinal"]),
             )
             controlled_vehicle.color = other_car["color"]
-            controlled_vehicle.plan_route_to(other_car["destination"])
+            controlled_vehicle.plan_route_to(_node(other_car["destination"]))
             self.road.vehicles.append(controlled_vehicle)
             self.controlled_vehicles.append(controlled_vehicle)
 
         # Regular Vehicle: Constant speed
         for other_car in other_conf.values():
-            lane = self.road.network.get_lane(other_car["start_lane"])
+            lane = self.road.network.get_lane(_lane_key(other_car["start_lane"]))
             # Route-following background (E6 / SCI: config["bg_routes"]): RouteVehicle holds its
             # initial speed (never brakes, like Vehicle) and steers along its route, so a
             # background car can turn. Otherwise the kinematic Vehicle drives straight.

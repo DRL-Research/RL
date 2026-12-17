@@ -199,10 +199,14 @@ class RoundaboutReservationPolicy:
 def make_scheduler(margin: float = 0.25, box: float = 11.0, **kw):
     """The hand-built scheduler for this process's road (MAPS_ROAD, scenario_registry.layout_env_vars):
     fcfs.FCFSReservationPolicy(margin, box) on the intersection, RoundaboutReservationPolicy(margin,
-    zone) on the roundabout (``box`` is read as the merge-zone half-length there)."""
+    zone) on the roundabout (``box`` is read as the merge-zone half-length there),
+    di_sched.DoubleIntersectionPolicy(margin, box) (one FCFS box per junction) on the double intersection."""
     import os
     road = os.environ.get("MAPS_ROAD", "intersection")
     if road == "roundabout":
         return RoundaboutReservationPolicy(margin=margin, zone=kw.pop("zone", box), **kw)
+    if road == "double":
+        from src.baseline.di_sched import DoubleIntersectionPolicy
+        return DoubleIntersectionPolicy(margin=margin, box=box, **kw)
     from src.baseline.fcfs import FCFSReservationPolicy
     return FCFSReservationPolicy(margin=margin, box=box, **kw)
