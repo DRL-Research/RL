@@ -48,3 +48,26 @@ def test_resume_is_bit_identical(tmp_path, method):
     wa = dict(_tensors(torch.load(os.path.join(a, "model.pt"), weights_only=False)))
     wb = dict(_tensors(torch.load(os.path.join(b, "model.pt"), weights_only=False)))
     assert wa.keys() == wb.keys() and all(torch.equal(wa[k], wb[k]) for k in wa)
+
+
+@pytest.mark.parametrize("method", ["qmix", "maps_q"])
+def test_snapshot_leaves_training_unchanged(tmp_path, method):
+    """MAPS_SNAPSHOT_AT must not change the run, and snap_<ep> must hold the weights at episode ep."""
+    a, b, c = str(tmp_path / "a"), str(tmp_path / "b"), str(tmp_path / "c")
+    assert _train(a, FLAGS[method], {}) == 0
+    assert _train(b, FLAGS[method], {"MAPS_SNAPSHOT_AT": "3"}) == 0
+    assert open(os.path.join(a, "episode_metrics.csv")).read() == open(os.path.join(b, "episode_metrics.csv")).read()
+    wa = dict(_tensors(torch.load(os.path.join(a, "model.pt"), weights_only=False)))
+    wb = dict(_tensors(torch.load(os.path.join(b, "model.pt"), weights_only=False)))
+    assert all(torch.equal(wa[k], wb[k]) for k in wa)
+    for f in ("model.pt", "config.json", "DONE"):
+        assert os.path.exists(os.path.join(b, "snap_3", f))
+    # a 3-episode run (same seed) ends where the 6-episode run's snapshot is
+    env = {**os.environ, **layout_env_vars("SC8RW")}
+    cmd = [sys.executable, os.path.join(REPO, "scripts/training/train_baseline.py"), "--out", c, "--seed", "3",
+           "--episodes", "3", "--log-every", "0", "--buffer-transitions", "5000",
+           "--train-manifest", os.path.join(REPO, "eval_manifests/SC8RW/id_train.csv")] + FLAGS[method].split()
+    assert subprocess.run(cmd, env=env, cwd=REPO, capture_output=True).returncode == 0
+    ws = dict(_tensors(torch.load(os.path.join(b, "snap_3", "model.pt"), weights_only=False)))
+    wc = dict(_tensors(torch.load(os.path.join(c, "model.pt"), weights_only=False)))
+    assert ws.keys() == wc.keys() and all(torch.equal(ws[k], wc[k]) for k in ws)

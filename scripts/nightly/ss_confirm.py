@@ -52,6 +52,8 @@ def job(plan, out, arm, seed):
 
 
 def job_inner(plan, out, arm, seed, d):
+    if plan.get("snapshot_at"):   # C7: keep weights at these episodes (train_baseline.py MAPS_SNAPSHOT_AT)
+        os.environ["MAPS_SNAPSHOT_AT"] = ",".join(str(e) for e in plan["snapshot_at"])
     rc = P5.run_job(d, seed, plan["episodes"], plan.get("train_split", "id"), plan.get("evals", "id,all"),
                     plan["arms"][arm], layout=plan["layout"])
     if rc != 0:
@@ -59,11 +61,41 @@ def job_inner(plan, out, arm, seed, d):
     for name, rel in plan.get("extra_evals", {}).items():
         rc = P5.eval_probe(d, os.path.join(R, "eval_manifests", rel), os.path.join(d, f"eval_{name}_trained"),
                            ["--proto-plan", "trained"], layout=plan["layout"]) or rc
+    # C7: snapshot evals (eval_<split>_s<ep>_trained) and eval-time robustness shifts on the final model
+    # (eval_<name>_trained); each shift = {"manifest", "args" (eval_job flags), "env" (extra env vars)}.
+    for ep in plan.get("snapshot_at", []):
+        for sp in plan.get("snapshot_evals", ["id"]):
+            rc = eval_run(plan, os.path.join(d, f"snap_{ep}"), f"{plan['layout']}/eval_{sp}.csv",
+                          os.path.join(d, f"eval_{sp}_s{ep}_trained"), [], {}) or rc
+    for name, sh in plan.get("shift_evals", {}).items():
+        rc = eval_run(plan, d, sh["manifest"], os.path.join(d, f"eval_{name}_trained"), sh.get("args", []),
+                      sh.get("env", {})) or rc
+    return rc
+
+
+def eval_run(plan, run_dir, rel_manifest, ev_out, args, extra_env):
+    """scripts/eval_job.py with per-call env vars (no shared os.environ edits across parallel jobs)."""
+    import subprocess
+    if os.path.exists(os.path.join(ev_out, "DONE")):
+        return 0
+    if not os.path.exists(os.path.join(run_dir, "model.pt")):
+        P2.log(f"FAIL eval {os.path.relpath(ev_out, R)}: no model.pt in {run_dir}")
+        return 1
+    env = {**os.environ, "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", **P5.PILOT_LAYOUTS.get(plan["layout"], {}),
+           **{k: str(v) for k, v in extra_env.items()}}
+    with open(ev_out + ".log", "w") as f:
+        rc = subprocess.call([P5.PY, os.path.join(R, "scripts/eval_job.py"), "--run", run_dir, "--manifest",
+                              os.path.join(R, "eval_manifests", rel_manifest), "--out", ev_out] + list(args),
+                             stdout=f, stderr=subprocess.STDOUT, env=env, cwd=R)
+    if rc != 0:
+        P2.log(f"FAIL eval {os.path.relpath(ev_out, R)} rc={rc}")
     return rc
 
 
 def splits(plan):
-    return plan.get("evals", "id,all").split(",") + list(plan.get("extra_evals", {}))
+    return (plan.get("evals", "id,all").split(",") + list(plan.get("extra_evals", {}))
+            + [f"{sp}_s{ep}" for ep in plan.get("snapshot_at", []) for sp in plan.get("snapshot_evals", ["id"])]
+            + list(plan.get("shift_evals", {})))
 
 
 def per_seed(out, arm, split, seeds=None):

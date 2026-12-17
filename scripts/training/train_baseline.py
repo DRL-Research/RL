@@ -187,6 +187,22 @@ def save_ckpt(out, state):
     os.replace(tmp, os.path.join(out, CKPT))
 
 
+def save_snapshot(out, ep, learner):
+    """Weights at episode ep as a self-contained run dir that scripts/eval_job.py --run can load.
+    Reads only the learner's state (no RNG draws), so the training stream is unchanged."""
+    d = os.path.join(out, f"snap_{ep}")
+    os.makedirs(d, exist_ok=True)
+    torch.save(learner.state_dict(), os.path.join(d, "model.pt.tmp"))
+    os.replace(os.path.join(d, "model.pt.tmp"), os.path.join(d, "model.pt"))
+    with open(os.path.join(out, "config.json")) as f:
+        cfg = json.load(f)
+    cfg["snapshot_episode"] = ep
+    with open(os.path.join(d, "config.json"), "w") as f:
+        json.dump(cfg, f, indent=2, default=str)
+    for m in ("DONE", "JOB_DONE"):
+        open(os.path.join(d, m), "w").close()
+
+
 def load_ckpt(out):
     p = os.path.join(out, CKPT)
     if not os.path.exists(p):
@@ -220,6 +236,9 @@ def main(argv=None) -> None:
     # (incl. its own RNG) and the python/numpy/torch global RNG states, so a resumed run continues the
     # same random stream as an uninterrupted one (tests/test_ckpt_resume.py checks bit-identity).
     ckpt_every = int(os.environ.get("MAPS_CKPT_EVERY", "0") or 0)
+    # MAPS_SNAPSHOT_AT="2000,4000,8000": also save <out>/snap_<ep>/{model.pt,config.json,DONE} at those
+    # episodes (env var, so job hashes and config.json args are unchanged; training itself is untouched).
+    snap_at = {int(x) for x in os.environ.get("MAPS_SNAPSHOT_AT", "").split(",") if x.strip()}
     t0 = time.time()
     rows, arr = [], []
     if args.method != "idm":
@@ -249,6 +268,8 @@ def main(argv=None) -> None:
                 print(f"[{args.method}] ep {ep} arrival(last {args.log_every})="
                       f"{np.mean(arr[-args.log_every:]):.1f}% {json.dumps(last)} t={time.time() - t0:.0f}s",
                       flush=True)
+            if ep in snap_at:   # MAPS_SNAPSHOT_AT: keep the weights at these episodes (C7 learning curve)
+                save_snapshot(out, ep, learner)
             if ckpt_every and ep % ckpt_every == 0 and ep < args.episodes:
                 save_ckpt(out, {"ep": ep, "episodes_total": args.episodes, "seed": args.seed, "learner": learner,
                                 "env": env, "rows": rows, "arr": arr, "last": last, "rng": _rng_state(),

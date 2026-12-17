@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-r13/results/SS/R13hp/hp08_qx/seed_201,/Users/gil/PycharmProjects/RL-r13/eval_manifests/SC10RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.91875,0.08125,0.0,14.70875,21.122448979591837,017b14bbc6ac37ba371fd9aa65d9ab8886c1f8821fe54321d207d7376f58aebc

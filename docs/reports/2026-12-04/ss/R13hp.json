@@ -1,0 +1,457 @@
+{
+ "round": "R13hp",
+ "layout": "SC10RW",
+ "seeds": [
+  200,
+  201
+ ],
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id,all,val",
+ "arms": {
+  "hp00_qb": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --lr 0.001 --target-update-episodes 100 --hidden 256,256 --eps-decay-episodes 1000 --gamma 0.98 --q-batch 128 --updates-per-episode 1 --mixer-embed 32",
+  "hp00_qx": "--method qmix --own-obs egof --lr 0.001 --target-update-episodes 100 --hidden 256,256 --eps-decay-episodes 1000 --gamma 0.98 --q-batch 128 --updates-per-episode 1 --mixer-embed 32",
+  "hp01_qb": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --lr 0.00075 --target-update-episodes 100 --hidden 128,128 --eps-decay-episodes 450 --gamma 0.98 --q-batch 256 --updates-per-episode 1 --mixer-embed 32",
+  "hp01_qx": "--method qmix --own-obs egof --lr 0.00075 --target-update-episodes 100 --hidden 128,128 --eps-decay-episodes 450 --gamma 0.98 --q-batch 256 --updates-per-episode 1 --mixer-embed 32",
+  "hp02_qb": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --lr 0.00075 --target-update-episodes 20 --hidden 256,256 --eps-decay-episodes 450 --gamma 0.99 --q-batch 128 --updates-per-episode 4 --mixer-embed 32",
+  "hp02_qx": "--method qmix --own-obs egof --lr 0.00075 --target-update-episodes 20 --hidden 256,256 --eps-decay-episodes 450 --gamma 0.99 --q-batch 128 --updates-per-episode 4 --mixer-embed 32",
+  "hp03_qb": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --lr 0.0005 --target-update-episodes 20 --hidden 256,256 --eps-decay-episodes 1000 --gamma 0.99 --q-batch 128 --updates-per-episode 2 --mixer-embed 32",
+  "hp03_qx": "--method qmix --own-obs egof --lr 0.0005 --target-update-episodes 20 --hidden 256,256 --eps-decay-episodes 1000 --gamma 0.99 --q-batch 128 --updates-per-episode 2 --mixer-embed 32",
+  "hp04_qb": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --lr 0.001 --target-update-episodes 200 --hidden 256,256 --eps-decay-episodes 1000 --gamma 0.98 --q-batch 128 --updates-per-episode 2 --mixer-embed 64",
+  "hp04_qx": "--method qmix --own-obs egof --lr 0.001 --target-update-episodes 200 --hidden 256,256 --eps-decay-episodes 1000 --gamma 0.98 --q-batch 128 --updates-per-episode 2 --mixer-embed 64",
+  "hp05_qb": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --lr 0.001 --target-update-episodes 50 --hidden 256,256 --eps-decay-episodes 450 --gamma 0.99 --q-batch 256 --updates-per-episode 2 --mixer-embed 64",
+  "hp05_qx": "--method qmix --own-obs egof --lr 0.001 --target-update-episodes 50 --hidden 256,256 --eps-decay-episodes 450 --gamma 0.99 --q-batch 256 --updates-per-episode 2 --mixer-embed 64",
+  "hp06_qb": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --lr 0.001 --target-update-episodes 20 --hidden 128,128 --eps-decay-episodes 1000 --gamma 0.99 --q-batch 256 --updates-per-episode 1 --mixer-embed 32",
+  "hp06_qx": "--method qmix --own-obs egof --lr 0.001 --target-update-episodes 20 --hidden 128,128 --eps-decay-episodes 1000 --gamma 0.99 --q-batch 256 --updates-per-episode 1 --mixer-embed 32",
+  "hp07_qb": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --lr 0.00075 --target-update-episodes 20 --hidden 128,128 --eps-decay-episodes 450 --gamma 0.98 --q-batch 256 --updates-per-episode 4 --mixer-embed 64",
+  "hp07_qx": "--method qmix --own-obs egof --lr 0.00075 --target-update-episodes 20 --hidden 128,128 --eps-decay-episodes 450 --gamma 0.98 --q-batch 256 --updates-per-episode 4 --mixer-embed 64",
+  "hp08_qb": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --lr 0.00025 --target-update-episodes 150 --hidden 256,256 --eps-decay-episodes 1000 --gamma 0.99 --q-batch 128 --updates-per-episode 2 --mixer-embed 64",
+  "hp08_qx": "--method qmix --own-obs egof --lr 0.00025 --target-update-episodes 150 --hidden 256,256 --eps-decay-episodes 1000 --gamma 0.99 --q-batch 128 --updates-per-episode 2 --mixer-embed 64",
+  "hp09_qb": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --lr 0.0005 --target-update-episodes 150 --hidden 256,256 --eps-decay-episodes 450 --gamma 0.99 --q-batch 256 --updates-per-episode 2 --mixer-embed 32",
+  "hp09_qx": "--method qmix --own-obs egof --lr 0.0005 --target-update-episodes 150 --hidden 256,256 --eps-decay-episodes 450 --gamma 0.99 --q-batch 256 --updates-per-episode 2 --mixer-embed 32",
+  "hp10_qb": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --lr 0.0005 --target-update-episodes 50 --hidden 256,256 --eps-decay-episodes 250 --gamma 0.99 --q-batch 256 --updates-per-episode 4 --mixer-embed 64",
+  "hp10_qx": "--method qmix --own-obs egof --lr 0.0005 --target-update-episodes 50 --hidden 256,256 --eps-decay-episodes 250 --gamma 0.99 --q-batch 256 --updates-per-episode 4 --mixer-embed 64",
+  "hp11_qb": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --lr 0.00025 --target-update-episodes 150 --hidden 256,256 --eps-decay-episodes 250 --gamma 0.98 --q-batch 128 --updates-per-episode 1 --mixer-embed 64",
+  "hp11_qx": "--method qmix --own-obs egof --lr 0.00025 --target-update-episodes 150 --hidden 256,256 --eps-decay-episodes 250 --gamma 0.98 --q-batch 128 --updates-per-episode 1 --mixer-embed 64"
+ },
+ "configs": [
+  {
+   "--lr": 0.001,
+   "--target-update-episodes": 100,
+   "--hidden": "256,256",
+   "--eps-decay-episodes": 1000,
+   "--gamma": 0.98,
+   "--q-batch": 128,
+   "--updates-per-episode": 1,
+   "--mixer-embed": 32
+  },
+  {
+   "--lr": 0.00075,
+   "--target-update-episodes": 100,
+   "--hidden": "128,128",
+   "--eps-decay-episodes": 450,
+   "--gamma": 0.98,
+   "--q-batch": 256,
+   "--updates-per-episode": 1,
+   "--mixer-embed": 32
+  },
+  {
+   "--lr": 0.00075,
+   "--target-update-episodes": 20,
+   "--hidden": "256,256",
+   "--eps-decay-episodes": 450,
+   "--gamma": 0.99,
+   "--q-batch": 128,
+   "--updates-per-episode": 4,
+   "--mixer-embed": 32
+  },
+  {
+   "--lr": 0.0005,
+   "--target-update-episodes": 20,
+   "--hidden": "256,256",
+   "--eps-decay-episodes": 1000,
+   "--gamma": 0.99,
+   "--q-batch": 128,
+   "--updates-per-episode": 2,
+   "--mixer-embed": 32
+  },
+  {
+   "--lr": 0.001,
+   "--target-update-episodes": 200,
+   "--hidden": "256,256",
+   "--eps-decay-episodes": 1000,
+   "--gamma": 0.98,
+   "--q-batch": 128,
+   "--updates-per-episode": 2,
+   "--mixer-embed": 64
+  },
+  {
+   "--lr": 0.001,
+   "--target-update-episodes": 50,
+   "--hidden": "256,256",
+   "--eps-decay-episodes": 450,
+   "--gamma": 0.99,
+   "--q-batch": 256,
+   "--updates-per-episode": 2,
+   "--mixer-embed": 64
+  },
+  {
+   "--lr": 0.001,
+   "--target-update-episodes": 20,
+   "--hidden": "128,128",
+   "--eps-decay-episodes": 1000,
+   "--gamma": 0.99,
+   "--q-batch": 256,
+   "--updates-per-episode": 1,
+   "--mixer-embed": 32
+  },
+  {
+   "--lr": 0.00075,
+   "--target-update-episodes": 20,
+   "--hidden": "128,128",
+   "--eps-decay-episodes": 450,
+   "--gamma": 0.98,
+   "--q-batch": 256,
+   "--updates-per-episode": 4,
+   "--mixer-embed": 64
+  },
+  {
+   "--lr": 0.00025,
+   "--target-update-episodes": 150,
+   "--hidden": "256,256",
+   "--eps-decay-episodes": 1000,
+   "--gamma": 0.99,
+   "--q-batch": 128,
+   "--updates-per-episode": 2,
+   "--mixer-embed": 64
+  },
+  {
+   "--lr": 0.0005,
+   "--target-update-episodes": 150,
+   "--hidden": "256,256",
+   "--eps-decay-episodes": 450,
+   "--gamma": 0.99,
+   "--q-batch": 256,
+   "--updates-per-episode": 2,
+   "--mixer-embed": 32
+  },
+  {
+   "--lr": 0.0005,
+   "--target-update-episodes": 50,
+   "--hidden": "256,256",
+   "--eps-decay-episodes": 250,
+   "--gamma": 0.99,
+   "--q-batch": 256,
+   "--updates-per-episode": 4,
+   "--mixer-embed": 64
+  },
+  {
+   "--lr": 0.00025,
+   "--target-update-episodes": 150,
+   "--hidden": "256,256",
+   "--eps-decay-episodes": 250,
+   "--gamma": 0.98,
+   "--q-batch": 128,
+   "--updates-per-episode": 1,
+   "--mixer-embed": 64
+  }
+ ],
+ "sampling": {
+  "draw_seed": 20261214,
+  "K": 12,
+  "space": {
+   "--lr": [
+    0.00025,
+    0.0005,
+    0.00075,
+    0.001
+   ],
+   "--target-update-episodes": [
+    20,
+    50,
+    100,
+    150,
+    200
+   ],
+   "--hidden": [
+    "128,128",
+    "256,256"
+   ],
+   "--eps-decay-episodes": [
+    250,
+    450,
+    1000
+   ],
+   "--gamma": [
+    0.98,
+    0.99
+   ],
+   "--q-batch": [
+    128,
+    256
+   ],
+   "--updates-per-episode": [
+    1,
+    2,
+    4
+   ],
+   "--mixer-embed": [
+    32,
+    64
+   ]
+  },
+  "fixed": {
+   "qb": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both",
+   "qx": "--method qmix --own-obs egof"
+  },
+  "rule": "each knob drawn independently and uniformly from its values, numpy default_rng(draw_seed); same K draws for both methods; scripts/analysis/r13hp_draw.py"
+ },
+ "endpoint": {
+  "primary": "per config c: d_c = mean eval_id SR over seeds 200-201 (q_both) - same (QMIX); statistic mean_c d_c over the 12 configs; one-sided bootstrap over configs (10000 resamples), p = P(resampled mean <= 0); fixed n, no interim look, alpha 0.025",
+  "secondary_descriptive": "same contrast on eval_all and eval_val; per-run fraction with eval_id SR < 0.80; median and IQM of run-level eval_id SR; training arrival_rate_avg_pct; best config per method. No test, no claim."
+ },
+ "machines": "BGU cluster, AMD EPYC 7702P cpu128 nodes only (--constraint=cpu128), no time limit, 4 CPUs per task",
+ "note": "Pre-registered 2026-12-14 (SS_PLAN, R13hp) before any R13hp job. Question: expected SC10RW performance under random tuning from one shared space (robustness to hyperparameters), q_both vs QMIX. Motivated by the R12sym screen (exploratory: mean val 0.893 vs 0.785 over 13 configs each), which is disclosed; R12sym is not re-read. Fresh seeds 200-201; 24 shards of 2 jobs (one config, both methods, one seed).",
+ "shards": [
+  [
+   [
+    "hp00_qb",
+    200
+   ],
+   [
+    "hp00_qx",
+    200
+   ]
+  ],
+  [
+   [
+    "hp01_qb",
+    200
+   ],
+   [
+    "hp01_qx",
+    200
+   ]
+  ],
+  [
+   [
+    "hp02_qb",
+    200
+   ],
+   [
+    "hp02_qx",
+    200
+   ]
+  ],
+  [
+   [
+    "hp03_qb",
+    200
+   ],
+   [
+    "hp03_qx",
+    200
+   ]
+  ],
+  [
+   [
+    "hp04_qb",
+    200
+   ],
+   [
+    "hp04_qx",
+    200
+   ]
+  ],
+  [
+   [
+    "hp05_qb",
+    200
+   ],
+   [
+    "hp05_qx",
+    200
+   ]
+  ],
+  [
+   [
+    "hp06_qb",
+    200
+   ],
+   [
+    "hp06_qx",
+    200
+   ]
+  ],
+  [
+   [
+    "hp07_qb",
+    200
+   ],
+   [
+    "hp07_qx",
+    200
+   ]
+  ],
+  [
+   [
+    "hp08_qb",
+    200
+   ],
+   [
+    "hp08_qx",
+    200
+   ]
+  ],
+  [
+   [
+    "hp09_qb",
+    200
+   ],
+   [
+    "hp09_qx",
+    200
+   ]
+  ],
+  [
+   [
+    "hp10_qb",
+    200
+   ],
+   [
+    "hp10_qx",
+    200
+   ]
+  ],
+  [
+   [
+    "hp11_qb",
+    200
+   ],
+   [
+    "hp11_qx",
+    200
+   ]
+  ],
+  [
+   [
+    "hp00_qb",
+    201
+   ],
+   [
+    "hp00_qx",
+    201
+   ]
+  ],
+  [
+   [
+    "hp01_qb",
+    201
+   ],
+   [
+    "hp01_qx",
+    201
+   ]
+  ],
+  [
+   [
+    "hp02_qb",
+    201
+   ],
+   [
+    "hp02_qx",
+    201
+   ]
+  ],
+  [
+   [
+    "hp03_qb",
+    201
+   ],
+   [
+    "hp03_qx",
+    201
+   ]
+  ],
+  [
+   [
+    "hp04_qb",
+    201
+   ],
+   [
+    "hp04_qx",
+    201
+   ]
+  ],
+  [
+   [
+    "hp05_qb",
+    201
+   ],
+   [
+    "hp05_qx",
+    201
+   ]
+  ],
+  [
+   [
+    "hp06_qb",
+    201
+   ],
+   [
+    "hp06_qx",
+    201
+   ]
+  ],
+  [
+   [
+    "hp07_qb",
+    201
+   ],
+   [
+    "hp07_qx",
+    201
+   ]
+  ],
+  [
+   [
+    "hp08_qb",
+    201
+   ],
+   [
+    "hp08_qx",
+    201
+   ]
+  ],
+  [
+   [
+    "hp09_qb",
+    201
+   ],
+   [
+    "hp09_qx",
+    201
+   ]
+  ],
+  [
+   [
+    "hp10_qb",
+    201
+   ],
+   [
+    "hp10_qx",
+    201
+   ]
+  ],
+  [
+   [
+    "hp11_qb",
+    201
+   ],
+   [
+    "hp11_qx",
+    201
+   ]
+  ]
+ ]
+}
