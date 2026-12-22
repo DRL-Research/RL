@@ -1,0 +1,86 @@
+% Figure environments for the resubmission. Needs graphicx; \graphicspath{{docs/figures/paper/}}.
+% Values and tests: see 2026-12-22-figures-readme.md.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{2026-12-22-fig-architecture.pdf}
+  \caption{MAPS as evaluated in this paper. The Master reads the state of all $N$ cars and sends each car its own 8-dimensional proto-plan $z_i$; Workers share weights and act on their own state and $z_i$. The dashed parts exist only in training: a QMIX mixer, whose TD loss trains Workers and Master end to end, and auxiliary heads that make $z_i$ predict arrival order, the time gap to the previous car, and the go/yield call of a hand-built scheduler. The scheduler is never used at test time.}
+  \label{fig:architecture}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{2026-12-22-fig-scenarios.pdf}
+  \caption{Start of one held-out episode per layout: (a--c) single intersection with 8, 10 and 12 controlled cars, (d) double intersection with 10. Colour gives the turn (in (d), at the first junction). Start positions are read from the simulator; cars are drawn larger than scale, and the arms are extended to the panel edge.}
+  \label{fig:scenarios}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{2026-12-22-fig-learning-curves.pdf}
+  \caption{Success rate during training for MAPS and all baselines, measured at 2k, 4k, 8k and 12k episodes. Held-out configurations (\texttt{eval\_id}, 160 episodes per seed). Intervals are 95\% bootstraps over seeds. Seeds: MAPS 10/30/20 for 8/10/12 cars; QMIX 5/30/20; CommNet and TarMAC 5/30/5; all others 5. On the pre-registered primary endpoint (mean over the four checkpoints) MAPS beats every baseline at every size (one-sided seed bootstrap, Holm-corrected $p<0.001$). Baselines with 5 seeds were tested at the first sequential look, $n=3$ (threshold 0.005); their two further seeds are descriptive.}
+  \label{fig:learning-curves}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{2026-12-22-fig-final-success.pdf}
+  \caption{Success rate of the final model (12k episodes). Dots are seeds, $n$ is the number of seeds. Held-out configurations (\texttt{eval\_id}, 160 episodes per seed). Intervals are 95\% bootstraps over seeds. This is a secondary endpoint. With 8 cars, the margins over QMIX and CommNet are not significant under the hierarchical bootstrap at the tested $n=3$ (Fig.~\ref{fig:effect-sizes}).}
+  \label{fig:final-success}
+\end{figure*}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{2026-12-22-fig-car-trend.pdf}
+  \caption{Success rate, averaged over the four training checkpoints (primary endpoint), as the number of cars grows. Held-out configurations (\texttt{eval\_id}, 160 episodes per seed). Intervals are 95\% bootstraps over seeds. Each size has its own scenarios and seeds, and no method was tuned on 8 or 12 cars, so the trend is descriptive. Points are offset sideways for legibility.}
+  \label{fig:car-trend}
+\end{figure}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{2026-12-22-fig-message-ablation.pdf}
+  \caption{Does the Master's message matter (10 cars)? (a) The same network retrained with the message removed, taken from another episode, or produced by a frozen random Master. On the primary endpoint the full message is better by 0.046, 0.083 and 0.177 (Holm $p<0.001$ each; controls stopped at the first look, $n=3$). At 12k episodes the no-message control almost catches up (0.921 against 0.937; difference 0.016, 95\% CI $[-0.001, 0.031]$), which is consistent with the message mainly speeding up learning. The vertical axis starts at 0.4. (b) Trained MAPS (30 seeds) with the message disturbed only at test time; every drop is significant (paired seed bootstrap, Holm $p<0.001$). Held-out configurations (\texttt{eval\_id}, 160 episodes per seed). Intervals are 95\% bootstraps over seeds.}
+  \label{fig:message-ablation}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{2026-12-22-fig-robustness.pdf}
+  \caption{Final models under test-time shifts not seen in training: sensing noise (standard deviation of position, speed) and arrival jitter widened to $[-60, 30]$\,m. Held-out configurations (\texttt{eval\_id}, 160 episodes per seed). Intervals are 95\% bootstraps over seeds. MAPS is ahead of QMIX under every shift at every size (one-sided seed bootstrap, Holm over three shifts, $p\le0.003$); 8-car QMIX has only 5 seeds. CommNet and TarMAC were run for 10 cars only. The vertical axis starts at 0.5.}
+  \label{fig:robustness}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{2026-12-22-fig-transfer.pdf}
+  \caption{The same weights tested with a different number of cars. (a) To fewer cars, MAPS beats every baseline (Holm $p<0.001$) and matches MAPS trained at the test size (dashed). (b) To more cars it fails: MAPS drops to 0.64 and 0.37, below QMIX (0.79 and 0.65) and CommNet, and no comparison favours MAPS significantly. Held-out configurations (\texttt{eval\_id}, 160 episodes per seed). Intervals are 95\% bootstraps over seeds. Seeds: MAPS 20 (from 12 cars), 30 (from 10) and 10 (from 8); baselines 3, except QMIX from 12 cars (20) and QMIX, CommNet and TarMAC from 10 cars (30). Central PPO has a fixed input size and cannot be transferred.}
+  \label{fig:transfer}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{2026-12-22-fig-double-intersection.pdf}
+  \caption{Double intersection, two junctions 102\,m apart. Held-out configurations (\texttt{eval\_id}, 160 episodes per seed). Intervals are 95\% bootstraps over seeds. MAPS has 10 seeds and baselines 5. \textbf{Interim:} with 10 and 12 cars MAPS beats every baseline on the primary endpoint at the first of two planned looks ($n=5$, Holm $p<0.001$, threshold 0.005). \textbf{Partial:} the 8-car round lacks one MAPS seed (9 of 10), so its pre-registered test has not been run. All methods keep the settings tuned on the single intersection.}
+  \label{fig:double-intersection}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{2026-12-22-fig-message-probes.pdf}
+  \caption{What the proto-plan encodes. Linear probes predict each quantity from a car's own observation, from $z_i$, or from both (out-of-fold; mean over 10 seeds per size). Adding $z_i$ helps in all nine cases (one-sided seed bootstrap, Holm $p<0.001$). These three quantities are also the training targets of the auxiliary heads, so the probes show that $z_i$ carries them, not that they emerged unsupervised.}
+  \label{fig:message-probes}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{2026-12-22-fig-effect-sizes.pdf}
+  \caption{MAPS minus each baseline, with the number of baseline seeds read by the pre-registered test in parentheses. Intervals are 95\% hierarchical bootstraps over seeds and scenarios. Filled markers: significant (Holm within family, one-sided 0.025). Hollow markers: not significant. All 21 primary contrasts are significant; on the final model, QMIX and CommNet with 8 cars are not.}
+  \label{fig:effect-sizes}
+\end{figure*}
+
+\begin{table*}[t]
+  \centering
+  \caption{Final models at 12k episodes on held-out configurations: mean over all seeds run (descriptive). Travel is in steps, with failed episodes censored. The last column is the primary endpoint (mean over four checkpoints) at the seed count the pre-registered test read (in parentheses), with hierarchical-bootstrap intervals; all are significant after Holm correction.}
+  \label{tab:main-results}
+  \input{2026-12-22-table-main-results.tex}
+\end{table*}
