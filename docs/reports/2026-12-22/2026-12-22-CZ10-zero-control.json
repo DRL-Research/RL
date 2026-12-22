@@ -1,0 +1,205 @@
+{
+ "round": "CZ10",
+ "layout": "SC10RW",
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id,val",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "seeds": [
+  300,
+  301,
+  302,
+  303,
+  304,
+  305,
+  306,
+  307,
+  308,
+  309,
+  310,
+  311,
+  312,
+  313,
+  314,
+  315,
+  316,
+  317,
+  318,
+  319
+ ],
+ "arms": {
+  "qb_zero": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --z-override zero"
+ },
+ "comparator": {
+  "round": "C7",
+  "arm": "q_both",
+  "seeds": [
+   70,
+   71,
+   72,
+   73,
+   74,
+   75,
+   76,
+   77,
+   78,
+   79,
+   80,
+   81,
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99
+  ]
+ },
+ "descriptive_qmix": {
+  "round": "C7",
+  "arm": "qmix"
+ },
+ "endpoints": [
+  "auc_id",
+  "id_12k"
+ ],
+ "looks": [
+  10,
+  20
+ ],
+ "alpha_one_sided": {
+  "10": 0.005,
+  "20": 0.025
+ },
+ "cpu_pin": "BGU cluster AMD cpu128 only (--constraint=cpu128), no time limit, no --nice, 2 CPUs per 2-job shard",
+ "batches": {
+  "10": [
+   0,
+   4
+  ],
+  "20": [
+   5,
+   9
+  ]
+ },
+ "shards": [
+  [
+   [
+    "qb_zero",
+    300
+   ],
+   [
+    "qb_zero",
+    301
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    302
+   ],
+   [
+    "qb_zero",
+    303
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    304
+   ],
+   [
+    "qb_zero",
+    305
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    306
+   ],
+   [
+    "qb_zero",
+    307
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    308
+   ],
+   [
+    "qb_zero",
+    309
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    310
+   ],
+   [
+    "qb_zero",
+    311
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    312
+   ],
+   [
+    "qb_zero",
+    313
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    314
+   ],
+   [
+    "qb_zero",
+    315
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    316
+   ],
+   [
+    "qb_zero",
+    317
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    318
+   ],
+   [
+    "qb_zero",
+    319
+   ]
+  ]
+ ]
+}

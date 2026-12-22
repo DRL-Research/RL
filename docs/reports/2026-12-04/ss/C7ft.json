@@ -1,0 +1,78 @@
+{
+ "round": "C7f",
+ "layout": "SC10RW",
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id,val",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "seeds": [
+  73,
+  74
+ ],
+ "arms": {
+  "vdn": "--method vdn --own-obs egof --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+  "mappo": "--method mappo --own-obs egof --lr 0.0003 --ent-coef 0.05",
+  "ippo": "--method ippo --own-obs egof --lr 0.0003 --ent-coef 0.05",
+  "central_ppo": "--method central_ppo --lr 0.003 --ent-coef 0.01"
+ },
+ "shift_evals": {},
+ "cpu_pin": "cluster AMD cpu128 only (--constraint=cpu128), no time limit, no --nice; 1 job per task, 2 CPUs per task",
+ "shards": [
+  [
+   [
+    "vdn",
+    73
+   ]
+  ],
+  [
+   [
+    "mappo",
+    73
+   ]
+  ],
+  [
+   [
+    "ippo",
+    73
+   ]
+  ],
+  [
+   [
+    "central_ppo",
+    73
+   ]
+  ],
+  [
+   [
+    "vdn",
+    74
+   ]
+  ],
+  [
+   [
+    "mappo",
+    74
+   ]
+  ],
+  [
+   [
+    "ippo",
+    74
+   ]
+  ],
+  [
+   [
+    "central_ppo",
+    74
+   ]
+  ]
+ ],
+ "note": "Pre-registered 2026-12-17: descriptive top-up of every C7f baseline to 5 seeds (plan seeds 4-5). C7f's sequential test stays as read at its stopping look (n = 3); these seeds only enter descriptive means and CIs. No test."
+}

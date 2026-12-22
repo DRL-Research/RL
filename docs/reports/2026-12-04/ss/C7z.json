@@ -1,0 +1,359 @@
+{
+ "round": "C7",
+ "layout": "SC10RW",
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id,val",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "seeds": [
+  70,
+  71,
+  72,
+  73,
+  74,
+  75,
+  76,
+  77,
+  78,
+  79,
+  80,
+  81,
+  82,
+  83,
+  84,
+  85,
+  86,
+  87,
+  88,
+  89,
+  90,
+  91,
+  92,
+  93,
+  94,
+  95,
+  96,
+  97,
+  98,
+  99
+ ],
+ "arms": {
+  "q_both": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4"
+ },
+ "shift_evals": {
+  "noise2": {
+   "manifest": "SC10RW/eval_id.csv",
+   "args": [
+    "--obs-noise-pos",
+    "2.0",
+    "--obs-noise-vel",
+    "1.0"
+   ]
+  },
+  "noise5": {
+   "manifest": "SC10RW/eval_id.csv",
+   "args": [
+    "--obs-noise-pos",
+    "5.0",
+    "--obs-noise-vel",
+    "2.0"
+   ]
+  },
+  "jit60": {
+   "manifest": "SC10RW/eval_id.csv",
+   "env": {
+    "MAPS_JITTER_LO": "-60"
+   }
+  },
+  "zzero": {
+   "manifest": "SC10RW/eval_id.csv",
+   "args": [
+    "--proto-plan",
+    "zero"
+   ]
+  },
+  "zrand": {
+   "manifest": "SC10RW/eval_id.csv",
+   "args": [
+    "--proto-plan",
+    "random"
+   ]
+  },
+  "lat1": {
+   "manifest": "SC10RW/eval_id.csv",
+   "args": [
+    "--z-latency",
+    "1"
+   ]
+  },
+  "lat2": {
+   "manifest": "SC10RW/eval_id.csv",
+   "args": [
+    "--z-latency",
+    "2"
+   ]
+  },
+  "lat4": {
+   "manifest": "SC10RW/eval_id.csv",
+   "args": [
+    "--z-latency",
+    "4"
+   ]
+  },
+  "loss25": {
+   "manifest": "SC10RW/eval_id.csv",
+   "args": [
+    "--z-loss-p",
+    "0.25"
+   ]
+  },
+  "loss50": {
+   "manifest": "SC10RW/eval_id.csv",
+   "args": [
+    "--z-loss-p",
+    "0.5"
+   ]
+  }
+ },
+ "cpu_pin": "cluster AMD cpu128 only (--constraint=cpu128), no time limit, no --nice; 1 job per task, 2 CPUs per task",
+ "shards": [
+  [
+   [
+    "q_both",
+    70
+   ]
+  ],
+  [
+   [
+    "q_both",
+    71
+   ]
+  ],
+  [
+   [
+    "q_both",
+    72
+   ]
+  ],
+  [
+   [
+    "q_both",
+    73
+   ]
+  ],
+  [
+   [
+    "q_both",
+    74
+   ]
+  ],
+  [
+   [
+    "q_both",
+    75
+   ]
+  ],
+  [
+   [
+    "q_both",
+    76
+   ]
+  ],
+  [
+   [
+    "q_both",
+    77
+   ]
+  ],
+  [
+   [
+    "q_both",
+    78
+   ]
+  ],
+  [
+   [
+    "q_both",
+    79
+   ]
+  ],
+  [
+   [
+    "q_both",
+    80
+   ]
+  ],
+  [
+   [
+    "q_both",
+    81
+   ]
+  ],
+  [
+   [
+    "q_both",
+    82
+   ]
+  ],
+  [
+   [
+    "q_both",
+    83
+   ]
+  ],
+  [
+   [
+    "q_both",
+    84
+   ]
+  ],
+  [
+   [
+    "q_both",
+    85
+   ]
+  ],
+  [
+   [
+    "q_both",
+    86
+   ]
+  ],
+  [
+   [
+    "q_both",
+    87
+   ]
+  ],
+  [
+   [
+    "q_both",
+    88
+   ]
+  ],
+  [
+   [
+    "q_both",
+    89
+   ]
+  ],
+  [
+   [
+    "q_both",
+    90
+   ]
+  ],
+  [
+   [
+    "q_both",
+    91
+   ]
+  ],
+  [
+   [
+    "q_both",
+    92
+   ]
+  ],
+  [
+   [
+    "q_both",
+    93
+   ]
+  ],
+  [
+   [
+    "q_both",
+    94
+   ]
+  ],
+  [
+   [
+    "q_both",
+    95
+   ]
+  ],
+  [
+   [
+    "q_both",
+    96
+   ]
+  ],
+  [
+   [
+    "q_both",
+    97
+   ]
+  ],
+  [
+   [
+    "q_both",
+    98
+   ]
+  ],
+  [
+   [
+    "q_both",
+    99
+   ]
+  ]
+ ],
+ "readout": {
+  "mode": "paired",
+  "arms": [
+   "q_both"
+  ],
+  "seeds": {
+   "q_both": [
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99
+   ]
+  },
+  "splits": [
+   "zzero",
+   "zrand",
+   "lat1",
+   "lat2",
+   "lat4",
+   "loss25",
+   "loss50"
+  ]
+ },
+ "endpoint": "per seed: eval_id SR of the trained 12k model minus its SR with the intervention (same model, same manifest rows); one-sided bootstrap of the mean vs 0, Holm over the 7, alpha 0.025. Analysis: scripts/analysis/robust_analyse.py --plan <this plan>",
+ "note": "Pre-registered 2026-12-17 before any job of this plan. Claim C2 (z is used causally) holds if zzero and zrand are both significant. Latency and loss are descriptive dose-response (tested, reported whatever the sign). Needs the eval-only z-channel code of this commit (eval_job --z-latency / --z-loss-p for maps_q). C7's own robustness shifts (noise2, noise5, jit60) are listed too so that sr.json keeps them; they already have DONE and are not re-run or re-read."
+}

@@ -1,0 +1,119 @@
+{
+ "round": "CZ8",
+ "layout": "SC8RW",
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id,val",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "seeds": [
+  340,
+  341,
+  342,
+  343,
+  344,
+  345,
+  346,
+  347,
+  348,
+  349
+ ],
+ "arms": {
+  "qb_zero": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --z-override zero"
+ },
+ "comparator": {
+  "round": "C9",
+  "arm": "q_both",
+  "seeds": [
+   120,
+   121,
+   122,
+   123,
+   124,
+   125,
+   126,
+   127,
+   128,
+   129
+  ]
+ },
+ "descriptive_qmix": {
+  "round": "C9",
+  "arm": "qmix"
+ },
+ "endpoints": [
+  "auc_id",
+  "id_12k"
+ ],
+ "looks": [
+  10
+ ],
+ "alpha_one_sided": {
+  "10": 0.025
+ },
+ "cpu_pin": "BGU cluster AMD cpu128 only (--constraint=cpu128), no time limit, no --nice, 2 CPUs per 2-job shard",
+ "batches": {
+  "10": [
+   0,
+   4
+  ]
+ },
+ "shards": [
+  [
+   [
+    "qb_zero",
+    340
+   ],
+   [
+    "qb_zero",
+    341
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    342
+   ],
+   [
+    "qb_zero",
+    343
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    344
+   ],
+   [
+    "qb_zero",
+    345
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    346
+   ],
+   [
+    "qb_zero",
+    347
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    348
+   ],
+   [
+    "qb_zero",
+    349
+   ]
+  ]
+ ]
+}

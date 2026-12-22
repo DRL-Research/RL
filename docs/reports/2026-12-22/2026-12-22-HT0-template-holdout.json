@@ -1,0 +1,111 @@
+{
+ "round": "HT0",
+ "layout": "SC10RW",
+ "episodes": 12000,
+ "train_split": "loto_f0",
+ "evals": "loto_f0,all",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "loto_f0"
+ ],
+ "seeds": [
+  400,
+  401,
+  402,
+  403,
+  404
+ ],
+ "arms": {
+  "q_both": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4",
+  "qmix": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100 --q-batch 256",
+  "qb_zero": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --z-override zero"
+ },
+ "endpoints": [
+  "auc_held",
+  "held_12k"
+ ],
+ "alpha_one_sided": 0.025,
+ "cpu_pin": "BGU cluster AMD cpu128 only (--constraint=cpu128), no time limit, no --nice, 2 CPUs per 2-job shard",
+ "shards": [
+  [
+   [
+    "q_both",
+    400
+   ],
+   [
+    "qmix",
+    400
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    400
+   ],
+   [
+    "q_both",
+    401
+   ]
+  ],
+  [
+   [
+    "qmix",
+    401
+   ],
+   [
+    "qb_zero",
+    401
+   ]
+  ],
+  [
+   [
+    "q_both",
+    402
+   ],
+   [
+    "qmix",
+    402
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    402
+   ],
+   [
+    "q_both",
+    403
+   ]
+  ],
+  [
+   [
+    "qmix",
+    403
+   ],
+   [
+    "qb_zero",
+    403
+   ]
+  ],
+  [
+   [
+    "q_both",
+    404
+   ],
+   [
+    "qmix",
+    404
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    404
+   ]
+  ]
+ ]
+}
