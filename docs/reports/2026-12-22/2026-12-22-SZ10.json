@@ -1,0 +1,228 @@
+{
+ "round": "SZ10",
+ "layout": "SC10RW",
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id,val",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "seeds": [
+  500,
+  501,
+  502,
+  503,
+  504,
+  505,
+  506,
+  507,
+  508,
+  509
+ ],
+ "arms": {
+  "shared8": "--method maps_q --own-obs egof --master-canon --master-arch attn --shared-aux --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4",
+  "shared8_id": "--method maps_q --own-obs egof --master-canon --master-arch attn --shared-aux --agent-id --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4",
+  "shared80_id": "--method maps_q --own-obs egof --master-canon --master-arch attn --shared-aux --agent-id --embedding-size 80 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4"
+ },
+ "alpha_one_sided": 0.025,
+ "cpu_pin": "BGU cluster AMD cpu128 only (--constraint=cpu128), no time limit, no --nice, 2 CPUs per 2-job shard",
+ "analyse": "scripts/analysis/2026-12-22-arms-analyse.py",
+ "noninferiority_margin": 0.03,
+ "comparator": {
+  "round": "C7",
+  "arm": "q_both",
+  "seeds": [
+   70,
+   71,
+   72,
+   73,
+   74,
+   75,
+   76,
+   77,
+   78,
+   79,
+   80,
+   81,
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99
+  ]
+ },
+ "endpoints": [
+  "auc_id",
+  "id_12k"
+ ],
+ "shards": [
+  [
+   [
+    "shared8",
+    500
+   ],
+   [
+    "shared8_id",
+    500
+   ]
+  ],
+  [
+   [
+    "shared80_id",
+    500
+   ],
+   [
+    "shared8",
+    501
+   ]
+  ],
+  [
+   [
+    "shared8_id",
+    501
+   ],
+   [
+    "shared80_id",
+    501
+   ]
+  ],
+  [
+   [
+    "shared8",
+    502
+   ],
+   [
+    "shared8_id",
+    502
+   ]
+  ],
+  [
+   [
+    "shared80_id",
+    502
+   ],
+   [
+    "shared8",
+    503
+   ]
+  ],
+  [
+   [
+    "shared8_id",
+    503
+   ],
+   [
+    "shared80_id",
+    503
+   ]
+  ],
+  [
+   [
+    "shared8",
+    504
+   ],
+   [
+    "shared8_id",
+    504
+   ]
+  ],
+  [
+   [
+    "shared80_id",
+    504
+   ],
+   [
+    "shared8",
+    505
+   ]
+  ],
+  [
+   [
+    "shared8_id",
+    505
+   ],
+   [
+    "shared80_id",
+    505
+   ]
+  ],
+  [
+   [
+    "shared8",
+    506
+   ],
+   [
+    "shared8_id",
+    506
+   ]
+  ],
+  [
+   [
+    "shared80_id",
+    506
+   ],
+   [
+    "shared8",
+    507
+   ]
+  ],
+  [
+   [
+    "shared8_id",
+    507
+   ],
+   [
+    "shared80_id",
+    507
+   ]
+  ],
+  [
+   [
+    "shared8",
+    508
+   ],
+   [
+    "shared8_id",
+    508
+   ]
+  ],
+  [
+   [
+    "shared80_id",
+    508
+   ],
+   [
+    "shared8",
+    509
+   ]
+  ],
+  [
+   [
+    "shared8_id",
+    509
+   ],
+   [
+    "shared80_id",
+    509
+   ]
+  ]
+ ]
+}

@@ -1,0 +1,227 @@
+{
+ "round": "AB10",
+ "layout": "SC10RW",
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id,val",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "seeds": [
+  520,
+  521,
+  522,
+  523,
+  524,
+  525,
+  526,
+  527,
+  528,
+  529
+ ],
+ "arms": {
+  "aux_none": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4",
+  "aux_order": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target order --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4",
+  "aux_sched": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target sched --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4"
+ },
+ "alpha_one_sided": 0.025,
+ "cpu_pin": "BGU cluster AMD cpu128 only (--constraint=cpu128), no time limit, no --nice, 2 CPUs per 2-job shard",
+ "analyse": "scripts/analysis/2026-12-22-arms-analyse.py",
+ "comparator": {
+  "round": "C7",
+  "arm": "q_both",
+  "seeds": [
+   70,
+   71,
+   72,
+   73,
+   74,
+   75,
+   76,
+   77,
+   78,
+   79,
+   80,
+   81,
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99
+  ]
+ },
+ "endpoints": [
+  "auc_id",
+  "id_12k"
+ ],
+ "shards": [
+  [
+   [
+    "aux_none",
+    520
+   ],
+   [
+    "aux_order",
+    520
+   ]
+  ],
+  [
+   [
+    "aux_sched",
+    520
+   ],
+   [
+    "aux_none",
+    521
+   ]
+  ],
+  [
+   [
+    "aux_order",
+    521
+   ],
+   [
+    "aux_sched",
+    521
+   ]
+  ],
+  [
+   [
+    "aux_none",
+    522
+   ],
+   [
+    "aux_order",
+    522
+   ]
+  ],
+  [
+   [
+    "aux_sched",
+    522
+   ],
+   [
+    "aux_none",
+    523
+   ]
+  ],
+  [
+   [
+    "aux_order",
+    523
+   ],
+   [
+    "aux_sched",
+    523
+   ]
+  ],
+  [
+   [
+    "aux_none",
+    524
+   ],
+   [
+    "aux_order",
+    524
+   ]
+  ],
+  [
+   [
+    "aux_sched",
+    524
+   ],
+   [
+    "aux_none",
+    525
+   ]
+  ],
+  [
+   [
+    "aux_order",
+    525
+   ],
+   [
+    "aux_sched",
+    525
+   ]
+  ],
+  [
+   [
+    "aux_none",
+    526
+   ],
+   [
+    "aux_order",
+    526
+   ]
+  ],
+  [
+   [
+    "aux_sched",
+    526
+   ],
+   [
+    "aux_none",
+    527
+   ]
+  ],
+  [
+   [
+    "aux_order",
+    527
+   ],
+   [
+    "aux_sched",
+    527
+   ]
+  ],
+  [
+   [
+    "aux_none",
+    528
+   ],
+   [
+    "aux_order",
+    528
+   ]
+  ],
+  [
+   [
+    "aux_sched",
+    528
+   ],
+   [
+    "aux_none",
+    529
+   ]
+  ],
+  [
+   [
+    "aux_order",
+    529
+   ],
+   [
+    "aux_sched",
+    529
+   ]
+  ]
+ ]
+}

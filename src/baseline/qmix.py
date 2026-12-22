@@ -285,8 +285,13 @@ class QMixLearner:
         # present) and the time gap to the car arriving just before it, both computed from the
         # current global state (no expert, no future). Needs --per-agent-z.
         self.master_aux = float(a.get("master_aux") or 0.0) if hm else 0.0
-        if self.master_aux > 0 and not self.per_agent_z:
-            raise ValueError("--master-aux needs --per-agent-z")
+        # --shared-aux (one proto-plan broadcast to every car): the same targets for ALL cars are read
+        # from the single z, by linear heads with one output block per car.
+        self.shared_aux = bool(a.get("shared_aux", False)) and hm
+        if self.shared_aux and self.per_agent_z:
+            raise ValueError("--shared-aux is for the broadcast z (no --per-agent-z)")
+        if self.master_aux > 0 and not (self.per_agent_z or self.shared_aux):
+            raise ValueError("--master-aux needs --per-agent-z or --shared-aux")
         # --aux-target: what the aux head on z_i reads. order (default) = the arrival-order targets
         # above; sched = BCE on the go(1)/yield(0) decision an AIM-style FCFS reservation scheduler
         # (src/baseline/fcfs.py) takes for car i on the same global state, computed while ACTING
@@ -344,8 +349,9 @@ class QMixLearner:
             if self.z_control == "randproj":   # frozen random Master: z = a fixed random function of s
                 for p_ in self.master.parameters():
                     p_.requires_grad_(False)
-        self.aux_head = nn.Linear(self.z_dim, 2) if self.aux_order else None
-        self.sched_head = nn.Linear(self.z_dim, 1) if self.aux_sched else None
+        k_aux = N_CTRL if self.shared_aux else 1
+        self.aux_head = nn.Linear(self.z_dim, 2 * k_aux) if self.aux_order else None
+        self.sched_head = nn.Linear(self.z_dim, k_aux) if self.aux_sched else None
         self._plan_step, self._plan_z = 0, None
         # Eval-time z-channel interventions (scripts/eval_job.py --z-latency / --z-loss-p; 0 = off,
         # never set during training): Workers act on the z computed k steps ago (the oldest one
@@ -599,16 +605,22 @@ class QMixLearner:
         gap = torch.where(prev > -1e5, (tc - prev).clamp(0, 5.0), torch.full_like(tc, 5.0)) / 5.0
         return torch.stack([rank, gap], -1), present[:, :N_CTRL]
 
+    def _per_car(self, head, z, k):
+        """(B, N_CTRL, k) aux predictions: from each car's own z_i, or all cars from the shared z."""
+        if self.shared_aux:
+            return head(z).view(z.shape[0], N_CTRL, k)
+        return head(z.view(z.shape[0], N_CTRL, self.z_dim))
+
     def _aux_loss(self, z, sp):
         tgt, mask = self._aux_targets(sp)
-        pred = self.aux_head(z.view(z.shape[0], N_CTRL, self.z_dim))
+        pred = self._per_car(self.aux_head, z, 2)
         err = ((pred - tgt) ** 2).sum(-1) * mask.float()
         return err.sum() / mask.float().sum().clamp_min(1.0)
 
     def _sched_loss(self, z):
         """BCE(logit_i, FCFS go_i) over valid cars (active and present) of the sampled batch."""
         go, valid = self.replay.sample_sched()
-        logit = self.sched_head(z.view(z.shape[0], N_CTRL, self.z_dim)).squeeze(-1)
+        logit = self._per_car(self.sched_head, z, 1).squeeze(-1)
         bce = F.binary_cross_entropy_with_logits(logit, go, reduction="none") * valid.float()
         return bce.sum() / valid.float().sum().clamp_min(1.0)
 

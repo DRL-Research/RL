@@ -1,0 +1,333 @@
+{
+ "round": "MX",
+ "layout": "SC12RW",
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id,val",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "seeds": [
+  510,
+  511,
+  512,
+  513,
+  514,
+  515,
+  516,
+  517,
+  518,
+  519
+ ],
+ "arms": {
+  "maps_all": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --mix-layouts SC8RW,SC10RW,SC12RW",
+  "qmix_all": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100 --q-batch 256 --mix-layouts SC8RW,SC10RW,SC12RW",
+  "maps_small": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --mix-layouts SC8RW,SC10RW",
+  "qmix_small": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100 --q-batch 256 --mix-layouts SC8RW,SC10RW"
+ },
+ "alpha_one_sided": 0.025,
+ "cpu_pin": "BGU cluster AMD cpu128 only (--constraint=cpu128), no time limit, no --nice, 2 CPUs per 2-job shard",
+ "analyse": "scripts/analysis/2026-12-22-mixed-analyse.py",
+ "shift_evals": {
+  "t8": {
+   "manifest": "SC8RW/eval_id.csv",
+   "env": {
+    "MAPS_TRANSFER": "1",
+    "MAPS_N_CTRL": "8",
+    "MAPS_N_SLOTS": "8"
+   }
+  },
+  "t10": {
+   "manifest": "SC10RW/eval_id.csv",
+   "env": {
+    "MAPS_TRANSFER": "1",
+    "MAPS_N_CTRL": "10",
+    "MAPS_N_SLOTS": "10"
+   }
+  }
+ },
+ "native": {
+  "8": [
+   "C9",
+   [
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129
+   ]
+  ],
+  "10": [
+   "C7",
+   [
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99
+   ]
+  ],
+  "12": [
+   "C8",
+   [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119
+   ]
+  ]
+ },
+ "shards": [
+  [
+   [
+    "maps_all",
+    510
+   ],
+   [
+    "qmix_all",
+    510
+   ]
+  ],
+  [
+   [
+    "maps_small",
+    510
+   ],
+   [
+    "qmix_small",
+    510
+   ]
+  ],
+  [
+   [
+    "maps_all",
+    511
+   ],
+   [
+    "qmix_all",
+    511
+   ]
+  ],
+  [
+   [
+    "maps_small",
+    511
+   ],
+   [
+    "qmix_small",
+    511
+   ]
+  ],
+  [
+   [
+    "maps_all",
+    512
+   ],
+   [
+    "qmix_all",
+    512
+   ]
+  ],
+  [
+   [
+    "maps_small",
+    512
+   ],
+   [
+    "qmix_small",
+    512
+   ]
+  ],
+  [
+   [
+    "maps_all",
+    513
+   ],
+   [
+    "qmix_all",
+    513
+   ]
+  ],
+  [
+   [
+    "maps_small",
+    513
+   ],
+   [
+    "qmix_small",
+    513
+   ]
+  ],
+  [
+   [
+    "maps_all",
+    514
+   ],
+   [
+    "qmix_all",
+    514
+   ]
+  ],
+  [
+   [
+    "maps_small",
+    514
+   ],
+   [
+    "qmix_small",
+    514
+   ]
+  ],
+  [
+   [
+    "maps_all",
+    515
+   ],
+   [
+    "qmix_all",
+    515
+   ]
+  ],
+  [
+   [
+    "maps_small",
+    515
+   ],
+   [
+    "qmix_small",
+    515
+   ]
+  ],
+  [
+   [
+    "maps_all",
+    516
+   ],
+   [
+    "qmix_all",
+    516
+   ]
+  ],
+  [
+   [
+    "maps_small",
+    516
+   ],
+   [
+    "qmix_small",
+    516
+   ]
+  ],
+  [
+   [
+    "maps_all",
+    517
+   ],
+   [
+    "qmix_all",
+    517
+   ]
+  ],
+  [
+   [
+    "maps_small",
+    517
+   ],
+   [
+    "qmix_small",
+    517
+   ]
+  ],
+  [
+   [
+    "maps_all",
+    518
+   ],
+   [
+    "qmix_all",
+    518
+   ]
+  ],
+  [
+   [
+    "maps_small",
+    518
+   ],
+   [
+    "qmix_small",
+    518
+   ]
+  ],
+  [
+   [
+    "maps_all",
+    519
+   ],
+   [
+    "qmix_all",
+    519
+   ]
+  ],
+  [
+   [
+    "maps_small",
+    519
+   ],
+   [
+    "qmix_small",
+    519
+   ]
+  ]
+ ]
+}

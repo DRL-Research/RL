@@ -295,7 +295,10 @@ def _to_own_frame(block: np.ndarray, ctrl: np.ndarray) -> np.ndarray:
 def canon_k(gs0: np.ndarray) -> int:
     """--master-canon: the quarter-turn k that brings controlled car 0's position at the episode's
     first step onto the +x axis (k = round(angle / 90 deg) mod 4). Fixed for the whole episode."""
-    x, y = np.asarray(gs0, dtype=np.float32).reshape(N_SLOTS, STATE_DIM + 1)[0, :2]
+    rows = np.asarray(gs0, dtype=np.float32).reshape(N_SLOTS, STATE_DIM + 1)
+    present = np.flatnonzero(np.any(rows[:, :STATE_DIM] != 0, axis=1))
+    # Row 0 unless it is empty (mixed-fleet training puts cars in random rows, src/baseline/mixed.py).
+    x, y = rows[present[0] if len(present) and not np.any(rows[0, :STATE_DIM] != 0) else 0, :2]
     return int(np.round(np.arctan2(y, x) / (np.pi / 2))) % 4
 
 

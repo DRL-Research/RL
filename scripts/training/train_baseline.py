@@ -31,6 +31,7 @@ import torch
 from src.baseline import METHODS
 from src.baseline.common import ENV_ID, BaselineEnv, build_learner, env_config_from_args, git_sha, run_episode, \
     seed_everything
+from src.baseline.mixed import MixedEnv
 
 # Per-method defaults (applied when the flag is not given on the command line).
 METHOD_DEFAULTS = {
@@ -143,6 +144,13 @@ def parse_args(argv=None):
     p.add_argument("--intent", action="store_true",
                    help="E6: announced turns in the Master slots' id field (global state), so the Master, "
                         "the mixer state and 'full'-observation methods see every car's intention")
+    p.add_argument("--shared-aux", action="store_true",
+                   help="maps_q with one broadcast z (no --per-agent-z): --master-aux heads read every "
+                        "car's targets from the single z")
+    p.add_argument("--mix-layouts", default="",
+                   help="train on several car counts: comma list of layouts (e.g. SC8RW,SC10RW); every episode "
+                        "draws one uniformly and plays its <split>_train.csv configs, with the cars in random "
+                        "rows of this process's N_CTRL rows (src/baseline/mixed.py)")
     p.add_argument("--master-canon", action="store_true",
                    help="maps_q: rotate the Master's global state so controlled car 0 starts on the +x axis")
     p.add_argument("--z-control", choices=("none", "randproj", "shuffled"), default="none",
@@ -242,7 +250,10 @@ def main(argv=None) -> None:
     t0 = time.time()
     rows, arr = [], []
     if args.method != "idm":
-        env = BaselineEnv(env_config, sees_background=not args.hide_background)
+        if args.mix_layouts:
+            env = MixedEnv(args.mix_layouts.split(","), a, args.train_manifest)
+        else:
+            env = BaselineEnv(env_config, sees_background=not args.hide_background)
         last, start = None, 1
         ck = load_ckpt(out) if ckpt_every else None
         if ck is not None and ck["episodes_total"] == args.episodes and ck["seed"] == args.seed:
@@ -255,7 +266,7 @@ def main(argv=None) -> None:
             with open(os.path.join(out, "resumed.json"), "a") as f:
                 f.write(json.dumps({"from_episode": ck["ep"], "time": time.time()}) + "\n")
         for ep in range(start, args.episodes + 1):
-            reward, _, steps, crashed, arrival, traj, info = run_episode(
+            reward, _, steps, crashed, arrival, traj, info = (MixedEnv.run_episode if args.mix_layouts else run_episode)(
                 env, learner.act, team_mode=args.team_reward, softmin_beta=args.softmin_beta,
                 cvar_alpha=args.cvar_alpha)
             stats = learner.observe(traj)
