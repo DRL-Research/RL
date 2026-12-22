@@ -84,6 +84,9 @@ def env_config_for_layout(layout: str, a: dict | None = None) -> dict:
             v = os.environ.get(f"MAPS_JITTER_{k.upper()}")
             if v:
                 cfg["arrival_jitter"][k] = float(v)
+    # Eval-time robustness shift: MAPS_DYN_SPREAD varies the cars' acceleration response. Unset = unchanged.
+    if os.environ.get("MAPS_DYN_SPREAD"):
+        cfg["dyn_spread"] = float(os.environ["MAPS_DYN_SPREAD"])
     return cfg
 
 

@@ -69,6 +69,7 @@ class EpisodeProbe:
         self.min_ttc = float("inf")
         self.collision_pair = "none"
         self.crash_step = None
+        self.crash_cars = []
         self.z_trace = []
 
     def __call__(self, inner, step, z, actions, info):
@@ -95,6 +96,11 @@ class EpisodeProbe:
                 self.crash_step = step
                 n_ctrl = sum(1 for v in crashed if id(v) in ctrl_ids)
                 self.collision_pair = "cc" if n_ctrl >= 2 else "cb"
+                # Failure taxonomy (MAPS_CRASH_DETAIL): the controlled cars involved and where they were.
+                self.crash_cars = [{"car": i, "turn": getattr(v, "intent_turn", None),
+                                    "x": round(float(v.position[0]), 1), "y": round(float(v.position[1]), 1),
+                                    "heading": round(float(v.heading), 2), "speed": round(float(v.speed), 1)}
+                                   for i, v in enumerate(ctrl) if getattr(v, "crashed", False)]
         self.z_trace.append(np.asarray(z, dtype=np.float32).tolist())
 
 
@@ -149,6 +155,7 @@ def episode_row(args, cfg, m, k, seed, method, arm, n, info, steps, reward, cras
         **({"bg_routes": str(info["bg_routes"])} if info.get("bg_routes") is not None else {}),
         # stochastic-arrival layouts only (SCR family): spread (max - min) of the applied shifts
         **({"jitter_spread": float(max(info["jitter"]) - min(info["jitter"]))} if info.get("jitter") else {}),
+        **({"crash_cars": json.dumps(probe.crash_cars)} if os.environ.get("MAPS_CRASH_DETAIL") else {}),
     }
 
 

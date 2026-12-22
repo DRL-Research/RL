@@ -179,7 +179,7 @@ def main():
         todo = [key for key in q if key not in procs and fails.get(key, 0) < 2 and not all(map(done, jobs(*key)))]
         if waiting == 0 and todo:
             name, k = todo[0]
-            out = open(os.path.join(STATE, f"{name}_shard{k:02d}.out"), "a")
+            out = open(os.path.join(STATE, f"{os.path.basename(name)}_shard{k:02d}.out"), "a")
             procs[(name, k)] = subprocess.Popen(
                 [PY, "scripts/nightly/ss_confirm.py", "--plan", plan_path(name), "--shard", str(k),
                  "--ncores", str(a.ncores)], cwd=R, env=env, stdout=out, stderr=subprocess.STDOUT)

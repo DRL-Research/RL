@@ -1,0 +1,191 @@
+{
+ "round": "MR10",
+ "layout": "SC10RW",
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id,val",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "seeds": [
+  540,
+  541,
+  542,
+  543,
+  544,
+  545,
+  546,
+  547,
+  548,
+  549
+ ],
+ "arms": {
+  "maps_ref": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4",
+  "reward_mean": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --team-reward mean",
+  "intent": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --intent"
+ },
+ "endpoints": [
+  "auc_id",
+  "id_12k"
+ ],
+ "alpha_one_sided": 0.025,
+ "contrasts": [
+  [
+   "maps_ref",
+   "reward_mean"
+  ],
+  [
+   "intent",
+   "maps_ref"
+  ]
+ ],
+ "cpu_pin": "Gil's Mac only (all arms); never pooled with cluster runs",
+ "analyse": "scripts/analysis/2026-12-22-mac-analyse.py",
+ "shards": [
+  [
+   [
+    "maps_ref",
+    540
+   ],
+   [
+    "reward_mean",
+    540
+   ],
+   [
+    "intent",
+    540
+   ]
+  ],
+  [
+   [
+    "maps_ref",
+    541
+   ],
+   [
+    "reward_mean",
+    541
+   ],
+   [
+    "intent",
+    541
+   ]
+  ],
+  [
+   [
+    "maps_ref",
+    542
+   ],
+   [
+    "reward_mean",
+    542
+   ],
+   [
+    "intent",
+    542
+   ]
+  ],
+  [
+   [
+    "maps_ref",
+    543
+   ],
+   [
+    "reward_mean",
+    543
+   ],
+   [
+    "intent",
+    543
+   ]
+  ],
+  [
+   [
+    "maps_ref",
+    544
+   ],
+   [
+    "reward_mean",
+    544
+   ],
+   [
+    "intent",
+    544
+   ]
+  ],
+  [
+   [
+    "maps_ref",
+    545
+   ],
+   [
+    "reward_mean",
+    545
+   ],
+   [
+    "intent",
+    545
+   ]
+  ],
+  [
+   [
+    "maps_ref",
+    546
+   ],
+   [
+    "reward_mean",
+    546
+   ],
+   [
+    "intent",
+    546
+   ]
+  ],
+  [
+   [
+    "maps_ref",
+    547
+   ],
+   [
+    "reward_mean",
+    547
+   ],
+   [
+    "intent",
+    547
+   ]
+  ],
+  [
+   [
+    "maps_ref",
+    548
+   ],
+   [
+    "reward_mean",
+    548
+   ],
+   [
+    "intent",
+    548
+   ]
+  ],
+  [
+   [
+    "maps_ref",
+    549
+   ],
+   [
+    "reward_mean",
+    549
+   ],
+   [
+    "intent",
+    549
+   ]
+  ]
+ ]
+}

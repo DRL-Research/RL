@@ -548,6 +548,15 @@ class IntersectionEnv(AbstractEnv):
                 applied.append(float(d))
             self.last_jitter = applied
 
+        # Mixed vehicle dynamics (eval-only robustness shift; off unless config["dyn_spread"] = s > 0):
+        # each controlled car's speed-controller gain is scaled by an independent U[1 - s, 1 + s], so cars
+        # answer the same command faster or slower. Own random stream, so arrivals are unchanged.
+        ds = float(self.config.get("dyn_spread") or 0.0)
+        if ds:
+            rng = np.random.default_rng([int(self.config.get("jitter_seed") or 0), 1])
+            for vehicle, k in zip(self.controlled_vehicles, rng.uniform(1 - ds, 1 + ds, len(self.controlled_vehicles))):
+                vehicle.KP_A = type(vehicle).KP_A * float(k)
+
     def step(self, action: int) -> tuple[np.ndarray, float, bool, bool, dict]:
         self._reward_printed_this_step = False
         obs, reward, terminated, truncated, info = super().step(action)
