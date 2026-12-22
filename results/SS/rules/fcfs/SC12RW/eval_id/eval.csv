@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/user/RL/results/SS/rules/fcfs/SC12RW/eval_id,/home/user/RL/eval_manifests/SC12RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.86875,0.13125,0.0,17.1609375,27.41007194244604,63d18af62c2700d293a246e0c66663b5a3e2eab674f5bdbeb2e66ae4dc010ca1

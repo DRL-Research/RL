@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/user/RL/results/SS/rules/idm/SC8RW/eval_id,/home/user/RL/eval_manifests/SC8RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.33125,0.66875,0.0,30.68125,11.679245283018869,3445313a2f5991fc9d7701300d9220e0900481bf5356451e288cc2b07b637b60
