@@ -101,21 +101,32 @@ class AttnMaster(Master):
     mean-pooled readout; --per-agent-z: z_i read out at controlled slot i (an addressed plan)."""
 
     def __init__(self, state_dim: int, d: int, hidden=(128, 128), discrete: int = 0, n_plans: int = 1,
-                 width: int = 32, layers: int = 2, heads: int = 4):
+                 width: int = 32, layers: int = 2, heads: int = 4, model_slots: int | None = None):
         self.width, self.layers, self.heads = width, layers, heads
+        # Rows of the Master (learned position embeddings). Default = N_SLOTS (the env's slots).
+        # MAPS_MODEL_SLOTS = M > N_SLOTS pads the env's N_SLOTS rows with M - N_SLOTS all-zero rows,
+        # i.e. rows that look exactly like cars that have already crossed and left. Used for
+        # car-count transfer (a model trained with M rows evaluated on fewer cars) and for the
+        # padded-row q_both variant (trained on few cars with spare rows, evaluated on more).
+        self.model_slots = int(model_slots or os.environ.get("MAPS_MODEL_SLOTS") or N_SLOTS)
+        if self.model_slots < N_SLOTS:
+            raise ValueError(f"MAPS_MODEL_SLOTS={self.model_slots} < N_SLOTS={N_SLOTS}")
         super().__init__(state_dim, d, hidden, discrete, n_plans)
 
     def _trunk(self, state_dim, hidden, out):
         self.slot_dim = state_dim // N_SLOTS
         self.embed = nn.Linear(self.slot_dim, self.width)
-        self.pos = nn.Parameter(torch.randn(N_SLOTS, self.width) * 0.1)
+        self.pos = nn.Parameter(torch.randn(self.model_slots, self.width) * 0.1)
         layer = nn.TransformerEncoderLayer(self.width, self.heads, 2 * self.width, dropout=0.0, batch_first=True)
         self.enc = nn.TransformerEncoder(layer, self.layers, enable_nested_tensor=False)
         per_plan = out // self.n_plans
         return nn.Linear(self.width, per_plan)
 
     def forward(self, s):
-        h = self.enc(self.embed(s.view(-1, N_SLOTS, self.slot_dim)) + self.pos)   # (B, N_SLOTS, w)
+        x = s.view(-1, N_SLOTS, self.slot_dim)
+        if self.model_slots > N_SLOTS:   # pad with empty rows (a departed car's row is all zeros)
+            x = F.pad(x, (0, 0, 0, self.model_slots - N_SLOTS))
+        h = self.enc(self.embed(x) + self.pos)   # (B, model_slots, w)
         if self.n_plans == 1:
             out = self.net(h.mean(1))
         else:

@@ -438,9 +438,51 @@ def build_learner(method: str, a: dict):
 def load_policy(run_dir: str, cfg: dict):
     """Deterministic policy for eval: returns act_fn(gs, ctrl, active) -> actions."""
     method = cfg["method"]
-    learner = build_learner(method, cfg.get("args", {}))
-    if method != "idm":
-        state = torch.load(os.path.join(run_dir, "model.pt"), map_location="cpu", weights_only=True)
+    if method == "idm":
+        learner = build_learner(method, cfg.get("args", {}))
+        learner.eval_mode()
+        return learner.greedy_act
+    state = torch.load(os.path.join(run_dir, "model.pt"), map_location="cpu", weights_only=True)
+    if os.environ.get("MAPS_TRANSFER") == "1":
+        learner = _build_transfer_learner(method, cfg.get("args", {}), state)
+    else:
+        learner = build_learner(method, cfg.get("args", {}))
         learner.load_state_dict(state)
     learner.eval_mode()
     return learner.greedy_act
+
+
+def _build_transfer_learner(method: str, a: dict, state: dict):
+    """Car-count transfer (eval only): a model trained with one number of controlled cars, run in
+    an env with another (this process's MAPS_N_CTRL / MAPS_N_SLOTS = the TARGET layout's).
+
+    Only the execution-time networks are loaded: the per-car Q-net (QMIX / VDN / MAPS-Q /
+    CommNet / TarMAC), the actor (IPPO / MAPPO) and, for MAPS-Q, the Master. The QMIX mixer and
+    the MAPPO critic depend on the training car count and are never used when acting, so they
+    are skipped. The attention Master keeps the number of rows it was trained with (read from
+    the checkpoint); the env's rows are padded with all-zero rows up to it, which is what a car
+    that has left looks like in training. Fewer env rows than model rows is required: a model
+    cannot address more cars than it has rows. Central PPO (global-state actor) cannot transfer.
+    """
+    if method == "central_ppo":
+        raise SystemExit("central_ppo has a fixed-size global actor and cannot transfer across car counts")
+    if a.get("agent_id"):
+        raise SystemExit(f"{method} was trained with --agent-id (one-hot of size N_CTRL); cannot transfer")
+    if "master" in state:
+        if a.get("master_arch") != "attn":
+            raise SystemExit("only the attention Master can transfer across car counts")
+        rows = int(state["master"]["pos"].shape[0])
+        if rows < N_SLOTS:
+            raise SystemExit(f"model has {rows} Master rows, the target layout has {N_SLOTS} slots: "
+                             "upward transfer needs a model trained with spare rows (MAPS_MODEL_SLOTS)")
+        os.environ["MAPS_MODEL_SLOTS"] = str(rows)
+    learner = build_learner(method, a)
+    if "actor" in state:                       # IPPO / MAPPO
+        learner.actor.load_state_dict(state["actor"])
+    else:                                      # value methods and CommNet / TarMAC
+        learner.q.load_state_dict(state["q"])
+        if "master" in state:
+            learner.master.load_state_dict(state["master"])
+    if hasattr(learner, "_sync"):
+        learner._sync()
+    return learner

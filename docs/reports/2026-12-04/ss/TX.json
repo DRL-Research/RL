@@ -1,0 +1,656 @@
+{
+ "round": "TX",
+ "question": "Zero-shot transfer across car counts: does a model trained at one car count still work at another, and does q_both keep its lead over the baselines there?",
+ "families": {
+  "down": [
+   {
+    "name": "12->10",
+    "target": "SC10RW",
+    "models": {
+     "q_both": [
+      "C8",
+      [
+       100,
+       101,
+       102,
+       103,
+       104,
+       105,
+       106,
+       107,
+       108,
+       109,
+       110,
+       111,
+       112,
+       113,
+       114,
+       115,
+       116,
+       117,
+       118,
+       119
+      ]
+     ],
+     "qmix": [
+      "C8",
+      [
+       100,
+       101,
+       102,
+       103,
+       104,
+       105,
+       106,
+       107,
+       108,
+       109,
+       110,
+       111,
+       112,
+       113,
+       114,
+       115,
+       116,
+       117,
+       118,
+       119
+      ]
+     ],
+     "commnet": [
+      "C8f",
+      [
+       100,
+       101,
+       102
+      ]
+     ],
+     "tarmac": [
+      "C8f",
+      [
+       100,
+       101,
+       102
+      ]
+     ],
+     "vdn": [
+      "C8f",
+      [
+       100,
+       101,
+       102
+      ]
+     ],
+     "mappo": [
+      "C8f",
+      [
+       100,
+       101,
+       102
+      ]
+     ],
+     "ippo": [
+      "C8f",
+      [
+       100,
+       101,
+       102
+      ]
+     ]
+    },
+    "native": {
+     "round": "C7",
+     "seeds": [
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99
+     ]
+    }
+   },
+   {
+    "name": "12->8",
+    "target": "SC8RW",
+    "models": {
+     "q_both": [
+      "C8",
+      [
+       100,
+       101,
+       102,
+       103,
+       104,
+       105,
+       106,
+       107,
+       108,
+       109,
+       110,
+       111,
+       112,
+       113,
+       114,
+       115,
+       116,
+       117,
+       118,
+       119
+      ]
+     ],
+     "qmix": [
+      "C8",
+      [
+       100,
+       101,
+       102,
+       103,
+       104,
+       105,
+       106,
+       107,
+       108,
+       109,
+       110,
+       111,
+       112,
+       113,
+       114,
+       115,
+       116,
+       117,
+       118,
+       119
+      ]
+     ],
+     "commnet": [
+      "C8f",
+      [
+       100,
+       101,
+       102
+      ]
+     ],
+     "tarmac": [
+      "C8f",
+      [
+       100,
+       101,
+       102
+      ]
+     ],
+     "vdn": [
+      "C8f",
+      [
+       100,
+       101,
+       102
+      ]
+     ],
+     "mappo": [
+      "C8f",
+      [
+       100,
+       101,
+       102
+      ]
+     ],
+     "ippo": [
+      "C8f",
+      [
+       100,
+       101,
+       102
+      ]
+     ]
+    },
+    "native": {
+     "round": "C9",
+     "seeds": [
+      120,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127,
+      128,
+      129
+     ]
+    }
+   },
+   {
+    "name": "10->8",
+    "target": "SC8RW",
+    "models": {
+     "q_both": [
+      "C7",
+      [
+       70,
+       71,
+       72,
+       73,
+       74,
+       75,
+       76,
+       77,
+       78,
+       79,
+       80,
+       81,
+       82,
+       83,
+       84,
+       85,
+       86,
+       87,
+       88,
+       89,
+       90,
+       91,
+       92,
+       93,
+       94,
+       95,
+       96,
+       97,
+       98,
+       99
+      ]
+     ],
+     "qmix": [
+      "C7",
+      [
+       70,
+       71,
+       72,
+       73,
+       74,
+       75,
+       76,
+       77,
+       78,
+       79,
+       80,
+       81,
+       82,
+       83,
+       84,
+       85,
+       86,
+       87,
+       88,
+       89,
+       90,
+       91,
+       92,
+       93,
+       94,
+       95,
+       96,
+       97,
+       98,
+       99
+      ]
+     ],
+     "commnet": [
+      "C7",
+      [
+       70,
+       71,
+       72,
+       73,
+       74,
+       75,
+       76,
+       77,
+       78,
+       79,
+       80,
+       81,
+       82,
+       83,
+       84,
+       85,
+       86,
+       87,
+       88,
+       89,
+       90,
+       91,
+       92,
+       93,
+       94,
+       95,
+       96,
+       97,
+       98,
+       99
+      ]
+     ],
+     "tarmac": [
+      "C7",
+      [
+       70,
+       71,
+       72,
+       73,
+       74,
+       75,
+       76,
+       77,
+       78,
+       79,
+       80,
+       81,
+       82,
+       83,
+       84,
+       85,
+       86,
+       87,
+       88,
+       89,
+       90,
+       91,
+       92,
+       93,
+       94,
+       95,
+       96,
+       97,
+       98,
+       99
+      ]
+     ],
+     "vdn": [
+      "C7f",
+      [
+       70,
+       71,
+       72
+      ]
+     ],
+     "mappo": [
+      "C7f",
+      [
+       70,
+       71,
+       72
+      ]
+     ],
+     "ippo": [
+      "C7f",
+      [
+       70,
+       71,
+       72
+      ]
+     ]
+    },
+    "native": {
+     "round": "C9",
+     "seeds": [
+      120,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127,
+      128,
+      129
+     ]
+    }
+   }
+  ],
+  "up": [
+   {
+    "name": "8->10",
+    "target": "SC10RW",
+    "models": {
+     "q_both": [
+      "TXp",
+      [
+       130,
+       131,
+       132,
+       133,
+       134,
+       135,
+       136,
+       137,
+       138,
+       139
+      ]
+     ],
+     "qmix": [
+      "C9",
+      [
+       120,
+       121,
+       122
+      ]
+     ],
+     "commnet": [
+      "C9",
+      [
+       120,
+       121,
+       122
+      ]
+     ],
+     "tarmac": [
+      "C9",
+      [
+       120,
+       121,
+       122
+      ]
+     ],
+     "vdn": [
+      "C9",
+      [
+       120,
+       121,
+       122
+      ]
+     ],
+     "mappo": [
+      "C9",
+      [
+       120,
+       121,
+       122
+      ]
+     ],
+     "ippo": [
+      "C9",
+      [
+       120,
+       121,
+       122
+      ]
+     ]
+    },
+    "native": {
+     "round": "C7",
+     "seeds": [
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99
+     ]
+    }
+   },
+   {
+    "name": "8->12",
+    "target": "SC12RW",
+    "models": {
+     "q_both": [
+      "TXp",
+      [
+       130,
+       131,
+       132,
+       133,
+       134,
+       135,
+       136,
+       137,
+       138,
+       139
+      ]
+     ],
+     "qmix": [
+      "C9",
+      [
+       120,
+       121,
+       122
+      ]
+     ],
+     "commnet": [
+      "C9",
+      [
+       120,
+       121,
+       122
+      ]
+     ],
+     "tarmac": [
+      "C9",
+      [
+       120,
+       121,
+       122
+      ]
+     ],
+     "vdn": [
+      "C9",
+      [
+       120,
+       121,
+       122
+      ]
+     ],
+     "mappo": [
+      "C9",
+      [
+       120,
+       121,
+       122
+      ]
+     ],
+     "ippo": [
+      "C9",
+      [
+       120,
+       121,
+       122
+      ]
+     ]
+    },
+    "native": {
+     "round": "C8",
+     "seeds": [
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119
+     ]
+    }
+   }
+  ]
+ },
+ "comparator_arm": "q_both",
+ "primary_split": "id",
+ "splits": [
+  "id",
+  "all"
+ ],
+ "primary": "eval_id success rate on the TARGET layout of each source run's final (12k) model; q_both - arm; one-sided seed bootstrap (ss_confirm.boot, B=20000); Holm within each family (down: 18 contrasts, up: 12); significant if p_Holm < 0.025. Single look at full n (all models exist before evaluation; no sequential looks). Family 'up' is read after TXp finishes.",
+ "alpha_one_sided": 0.025,
+ "secondary": "eval_all of the target layout (descriptive); transfer cost = transferred q_both - native q_both at the target size (C7 for 10 cars, C9 for 8, C8 for 12), 95% CI, no test; TXp native 8-car score vs C9 q_both (padding cost), descriptive.",
+ "excluded": "central_ppo (fixed-size global-state actor) cannot transfer; native C9 q_both (8 Master rows) cannot go upward.",
+ "caveats": "Light baselines (and CommNet/TarMAC at 12 cars, all of C9's baselines) have 3 seeds because their fill rounds stopped at n = 3; the bootstrap understates uncertainty at that size. Model seeds differ between arms where the source rounds differ (unpaired test).",
+ "src_roots": {
+  "C8": "~/projects/RL-c8/results/SS/C8",
+  "C7": "~/projects/RL-qx/results/SS/C7",
+  "C7f": "~/projects/RL-seq/results/SS/C7f",
+  "C8f": "~/projects/RL-seq/results/SS/C8f",
+  "C9": "~/projects/RL-seq/results/SS/C9"
+ },
+ "tasks_per_shard": 5,
+ "cpu_pin": "cluster AMD cpu128 only (--constraint=cpu128), no time limit, no --nice, 1 CPU per shard",
+ "analysis": "python scripts/analysis/transfer_eval.py --plan docs/reports/2026-12-04/ss/TX.json --analyse --family down|up"
+}
