@@ -1,0 +1,188 @@
+{
+ "round": "OL8",
+ "layout": "SC8RW",
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id,val",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "seeds": [
+  550,
+  551,
+  552,
+  553,
+  554,
+  555,
+  556,
+  557,
+  558,
+  559,
+  560,
+  561,
+  562,
+  563,
+  564,
+  565,
+  566,
+  567,
+  568,
+  569
+ ],
+ "arms": {
+  "maps_order": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target order --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4"
+ },
+ "alpha_one_sided": 0.025,
+ "analyse": "scripts/analysis/2026-12-23-order-labels-analyse.py",
+ "cpu_pin": "BGU cluster AMD cpu128 only (--constraint=cpu128), no time limit, no --nice, 2 CPUs per 2-job shard",
+ "qmix": [
+  "C9",
+  "qmix",
+  [
+   120,
+   121,
+   122,
+   123,
+   124
+  ]
+ ],
+ "zero": [
+  "CZ8",
+  "qb_zero",
+  [
+   340,
+   341,
+   342,
+   343,
+   344,
+   345,
+   346,
+   347,
+   348,
+   349
+  ]
+ ],
+ "full_maps": [
+  "C9",
+  "q_both",
+  [
+   120,
+   121,
+   122,
+   123,
+   124,
+   125,
+   126,
+   127,
+   128,
+   129
+  ]
+ ],
+ "shards": [
+  [
+   [
+    "maps_order",
+    550
+   ],
+   [
+    "maps_order",
+    551
+   ]
+  ],
+  [
+   [
+    "maps_order",
+    552
+   ],
+   [
+    "maps_order",
+    553
+   ]
+  ],
+  [
+   [
+    "maps_order",
+    554
+   ],
+   [
+    "maps_order",
+    555
+   ]
+  ],
+  [
+   [
+    "maps_order",
+    556
+   ],
+   [
+    "maps_order",
+    557
+   ]
+  ],
+  [
+   [
+    "maps_order",
+    558
+   ],
+   [
+    "maps_order",
+    559
+   ]
+  ],
+  [
+   [
+    "maps_order",
+    560
+   ],
+   [
+    "maps_order",
+    561
+   ]
+  ],
+  [
+   [
+    "maps_order",
+    562
+   ],
+   [
+    "maps_order",
+    563
+   ]
+  ],
+  [
+   [
+    "maps_order",
+    564
+   ],
+   [
+    "maps_order",
+    565
+   ]
+  ],
+  [
+   [
+    "maps_order",
+    566
+   ],
+   [
+    "maps_order",
+    567
+   ]
+  ],
+  [
+   [
+    "maps_order",
+    568
+   ],
+   [
+    "maps_order",
+    569
+   ]
+  ]
+ ]
+}
