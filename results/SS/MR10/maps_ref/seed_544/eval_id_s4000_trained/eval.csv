@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-mr10/results/SS/MR10/maps_ref/seed_544/snap_4000,/Users/gil/PycharmProjects/RL-mr10/eval_manifests/SC10RW/eval_id.csv,trained,10,False,0.0,0.0,0,0.0,160,0.95625,0.04375,0.0,13.385625,19.96078431372549,dfb3c3640258b2fb56fdb15a61edabb9840d7dcdb35c81480ec2b17ecbdadf20
