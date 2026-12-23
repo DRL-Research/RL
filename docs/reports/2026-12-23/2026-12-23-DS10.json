@@ -1,0 +1,217 @@
+{
+ "round": "DS10",
+ "layout": "SC10RW",
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "seeds": [
+  760,
+  761,
+  762,
+  763,
+  764,
+  765,
+  766,
+  767,
+  768
+ ],
+ "arms": {
+  "d8": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target order --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4",
+  "d2": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 2 --mixer qmix --master-aux 1.0 --aux-target order --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4",
+  "d4": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 4 --mixer qmix --master-aux 1.0 --aux-target order --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4",
+  "d16": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 16 --mixer qmix --master-aux 1.0 --aux-target order --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4"
+ },
+ "endpoints": [
+  "auc_id",
+  "id_12k"
+ ],
+ "alpha_one_sided": 0.025,
+ "contrasts": [
+  [
+   "d8",
+   "d2"
+  ],
+  [
+   "d8",
+   "d4"
+  ],
+  [
+   "d8",
+   "d16"
+  ]
+ ],
+ "cpu_pin": "Gil's Mac only (all arms); never pooled with cluster runs",
+ "analyse": "scripts/analysis/2026-12-22-mac-analyse.py",
+ "shards": [
+  [
+   [
+    "d8",
+    760
+   ],
+   [
+    "d2",
+    760
+   ],
+   [
+    "d4",
+    760
+   ],
+   [
+    "d16",
+    760
+   ]
+  ],
+  [
+   [
+    "d8",
+    761
+   ],
+   [
+    "d2",
+    761
+   ],
+   [
+    "d4",
+    761
+   ],
+   [
+    "d16",
+    761
+   ]
+  ],
+  [
+   [
+    "d8",
+    762
+   ],
+   [
+    "d2",
+    762
+   ],
+   [
+    "d4",
+    762
+   ],
+   [
+    "d16",
+    762
+   ]
+  ],
+  [
+   [
+    "d8",
+    763
+   ],
+   [
+    "d2",
+    763
+   ],
+   [
+    "d4",
+    763
+   ],
+   [
+    "d16",
+    763
+   ]
+  ],
+  [
+   [
+    "d8",
+    764
+   ],
+   [
+    "d2",
+    764
+   ],
+   [
+    "d4",
+    764
+   ],
+   [
+    "d16",
+    764
+   ]
+  ],
+  [
+   [
+    "d8",
+    765
+   ],
+   [
+    "d2",
+    765
+   ],
+   [
+    "d4",
+    765
+   ],
+   [
+    "d16",
+    765
+   ]
+  ],
+  [
+   [
+    "d8",
+    766
+   ],
+   [
+    "d2",
+    766
+   ],
+   [
+    "d4",
+    766
+   ],
+   [
+    "d16",
+    766
+   ]
+  ],
+  [
+   [
+    "d8",
+    767
+   ],
+   [
+    "d2",
+    767
+   ],
+   [
+    "d4",
+    767
+   ],
+   [
+    "d16",
+    767
+   ]
+  ],
+  [
+   [
+    "d8",
+    768
+   ],
+   [
+    "d2",
+    768
+   ],
+   [
+    "d4",
+    768
+   ],
+   [
+    "d16",
+    768
+   ]
+  ]
+ ]
+}
