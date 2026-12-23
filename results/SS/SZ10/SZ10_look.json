@@ -1,0 +1,107 @@
+{
+ "round": "SZ10",
+ "rows": [
+  {
+   "arm": "shared8",
+   "endpoint": "auc_id",
+   "maps": 0.9223958333333333,
+   "mean": 0.7568750000000001,
+   "n": [
+    30,
+    10
+   ],
+   "diff": 0.16552083333333323,
+   "lo": 0.15005078125,
+   "hi": 0.1813541666666666,
+   "p": 0.0,
+   "noninferior": false,
+   "p_holm": 0.0,
+   "significant": true
+  },
+  {
+   "arm": "shared8_id",
+   "endpoint": "auc_id",
+   "maps": 0.9223958333333333,
+   "mean": 0.5239062499999999,
+   "n": [
+    30,
+    10
+   ],
+   "diff": 0.3984895833333334,
+   "lo": 0.36614453124999996,
+   "hi": 0.43135416666666654,
+   "p": 0.0,
+   "noninferior": false,
+   "p_holm": 0.0,
+   "significant": true
+  },
+  {
+   "arm": "shared80_id",
+   "endpoint": "auc_id",
+   "maps": 0.9223958333333333,
+   "mean": 0.3684375,
+   "n": [
+    30,
+    10
+   ],
+   "diff": 0.5539583333333333,
+   "lo": 0.53,
+   "hi": 0.5770833333333334,
+   "p": 0.0,
+   "noninferior": false,
+   "p_holm": 0.0,
+   "significant": true
+  },
+  {
+   "arm": "shared8",
+   "endpoint": "id_12k",
+   "maps": 0.936875,
+   "mean": 0.776875,
+   "n": [
+    30,
+    10
+   ],
+   "diff": 0.16000000000000003,
+   "lo": 0.12291666666666667,
+   "hi": 0.19874999999999987,
+   "p": 0.0,
+   "noninferior": false,
+   "p_holm": 0.0,
+   "significant": true
+  },
+  {
+   "arm": "shared8_id",
+   "endpoint": "id_12k",
+   "maps": 0.936875,
+   "mean": 0.66875,
+   "n": [
+    30,
+    10
+   ],
+   "diff": 0.26812500000000006,
+   "lo": 0.23187499999999994,
+   "hi": 0.303125,
+   "p": 0.0,
+   "noninferior": false,
+   "p_holm": 0.0,
+   "significant": true
+  },
+  {
+   "arm": "shared80_id",
+   "endpoint": "id_12k",
+   "maps": 0.936875,
+   "mean": 0.425625,
+   "n": [
+    30,
+    10
+   ],
+   "diff": 0.51125,
+   "lo": 0.46749999999999986,
+   "hi": 0.5504166666666666,
+   "p": 0.0,
+   "noninferior": false,
+   "p_holm": 0.0,
+   "significant": true
+  }
+ ]
+}
