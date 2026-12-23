@@ -147,6 +147,8 @@ def parse_args(argv=None):
     p.add_argument("--shared-aux", action="store_true",
                    help="maps_q with one broadcast z (no --per-agent-z): --master-aux heads read every "
                         "car's targets from the single z")
+    p.add_argument("--agent-aux", type=float, default=0.0,
+                   help="qmix / vdn: weight of MAPS's arrival-order loss on the last hidden layer of the car's own Q-net")
     p.add_argument("--mix-layouts", default="",
                    help="train on several car counts: comma list of layouts (e.g. SC8RW,SC10RW); every episode "
                         "draws one uniformly and plays its <split>_train.csv configs, with the cars in random "

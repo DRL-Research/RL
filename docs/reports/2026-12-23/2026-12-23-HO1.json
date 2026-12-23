@@ -1,0 +1,65 @@
+{
+ "round": "HO1",
+ "layout": "SC10RW",
+ "episodes": 12000,
+ "train_split": "loto_f1",
+ "evals": "loto_f1,all",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "loto_f1"
+ ],
+ "arms": {
+  "maps_order": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target order --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4"
+ },
+ "arm_seeds": {
+  "maps_order": [
+   735,
+   736,
+   737,
+   738,
+   739
+  ]
+ },
+ "seeds": [
+  735,
+  736,
+  737,
+  738,
+  739
+ ],
+ "alpha_one_sided": 0.025,
+ "cpu_pin": "BGU cluster AMD cpu128 only (--constraint=cpu128), no time limit, no --nice, 2 CPUs per 2-job shard",
+ "analyse": "scripts/analysis/2026-12-23-round2-analyse.py",
+ "shards": [
+  [
+   [
+    "maps_order",
+    735
+   ],
+   [
+    "maps_order",
+    736
+   ]
+  ],
+  [
+   [
+    "maps_order",
+    737
+   ],
+   [
+    "maps_order",
+    738
+   ]
+  ],
+  [
+   [
+    "maps_order",
+    739
+   ]
+  ]
+ ]
+}

@@ -1,0 +1,120 @@
+{
+ "round": "TO",
+ "layout": "SC8RW",
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id,val",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "arms": {
+  "maps_order": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target order --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4"
+ },
+ "arm_seeds": {
+  "maps_order": [
+   745,
+   746,
+   747,
+   748,
+   749,
+   750,
+   751,
+   752,
+   753,
+   754
+  ]
+ },
+ "seeds": [
+  745,
+  746,
+  747,
+  748,
+  749,
+  750,
+  751,
+  752,
+  753,
+  754
+ ],
+ "alpha_one_sided": 0.025,
+ "cpu_pin": "BGU cluster AMD cpu128 only (--constraint=cpu128), no time limit, no --nice, 2 CPUs per 2-job shard",
+ "analyse": "scripts/analysis/2026-12-23-round2-analyse.py",
+ "env": {
+  "MAPS_MODEL_SLOTS": "12"
+ },
+ "shift_evals": {
+  "t10": {
+   "manifest": "SC10RW/eval_id.csv",
+   "env": {
+    "MAPS_TRANSFER": "1",
+    "MAPS_N_CTRL": "10",
+    "MAPS_N_SLOTS": "10"
+   }
+  },
+  "t12": {
+   "manifest": "SC12RW/eval_id.csv",
+   "env": {
+    "MAPS_TRANSFER": "1",
+    "MAPS_N_CTRL": "12",
+    "MAPS_N_SLOTS": "12"
+   }
+  }
+ },
+ "shards": [
+  [
+   [
+    "maps_order",
+    745
+   ],
+   [
+    "maps_order",
+    746
+   ]
+  ],
+  [
+   [
+    "maps_order",
+    747
+   ],
+   [
+    "maps_order",
+    748
+   ]
+  ],
+  [
+   [
+    "maps_order",
+    749
+   ],
+   [
+    "maps_order",
+    750
+   ]
+  ],
+  [
+   [
+    "maps_order",
+    751
+   ],
+   [
+    "maps_order",
+    752
+   ]
+  ],
+  [
+   [
+    "maps_order",
+    753
+   ],
+   [
+    "maps_order",
+    754
+   ]
+  ]
+ ]
+}

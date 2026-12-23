@@ -377,6 +377,14 @@ class QMixLearner:
             params = params + m_params
         else:
             self.opt = torch.optim.Adam(params, lr=lr)
+        # --agent-aux (qmix / vdn, no Master): MAPS's arrival-order targets, read by a linear head from the last hidden
+        # layer of the car's own Q-net. Training only; a car still sees nothing but its own state.
+        self.agent_aux = 0.0 if self.has_master else float(a.get("agent_aux") or 0.0)
+        if self.agent_aux > 0:
+            if not isinstance(self.q, nn.Sequential):
+                raise ValueError("--agent-aux needs --worker-arch mlp")
+            self.aux_head = nn.Linear(hid[-1], 2)
+            self.opt.add_param_group({"params": list(self.aux_head.parameters()), "lr": lr})
         self._params = params
         self.replay = Replay(int(a.get("buffer_transitions", 100_000)), d)
         self.last_z = None
@@ -565,7 +573,12 @@ class QMixLearner:
             return self._train_step_maps_q()
         o, s, a, m, r, no, ns, nm, d = self.replay.sample(self.batch)
         B = o.shape[0]
-        q = self.q(o.view(B * N_CTRL, -1)).view(B, N_CTRL, 2)
+        agent_aux = getattr(self, "agent_aux", 0.0)     # getattr: checkpoints written before the option existed
+        if agent_aux > 0:
+            h = self.q[:-1](o.view(B * N_CTRL, -1))
+            q = self.q[-1](h).view(B, N_CTRL, 2)
+        else:
+            q = self.q(o.view(B * N_CTRL, -1)).view(B, N_CTRL, 2)
         q_a = q.gather(-1, a.unsqueeze(-1)).squeeze(-1) * m.float()
         q_tot = self.mixer(q_a, s)
         with torch.no_grad():
@@ -577,9 +590,15 @@ class QMixLearner:
             q_next = q_next_t.gather(-1, a_star).squeeze(-1) * nm.float()
             y = r + self.gamma * (1.0 - d) * self.mixer_t(q_next, ns)
         loss = F.mse_loss(q_tot, y)
+        clip = list(self.q.parameters()) + list(self.mixer.parameters())
+        if agent_aux > 0:
+            tgt, mask = self._aux_targets(s)
+            err = ((self.aux_head(h).view(B, N_CTRL, 2) - tgt) ** 2).sum(-1) * mask.float()
+            loss = loss + agent_aux * err.sum() / mask.float().sum().clamp_min(1.0)
+            clip += list(self.aux_head.parameters())
         self.opt.zero_grad()
         loss.backward()
-        nn.utils.clip_grad_norm_(list(self.q.parameters()) + list(self.mixer.parameters()), self.grad_clip)
+        nn.utils.clip_grad_norm_(clip, self.grad_clip)
         self.opt.step()
         return float(loss.item())
 

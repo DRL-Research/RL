@@ -1,0 +1,190 @@
+{
+ "round": "MO",
+ "layout": "SC12RW",
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id,val",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "arms": {
+  "maps_all": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target order --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --mix-layouts SC8RW,SC10RW,SC12RW",
+  "maps_small": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target order --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --mix-layouts SC8RW,SC10RW"
+ },
+ "arm_seeds": {
+  "maps_all": [
+   720,
+   721,
+   722,
+   723,
+   724,
+   725,
+   726,
+   727,
+   728,
+   729
+  ],
+  "maps_small": [
+   720,
+   721,
+   722,
+   723,
+   724,
+   725,
+   726,
+   727,
+   728,
+   729
+  ]
+ },
+ "seeds": [
+  720,
+  720,
+  721,
+  721,
+  722,
+  722,
+  723,
+  723,
+  724,
+  724,
+  725,
+  725,
+  726,
+  726,
+  727,
+  727,
+  728,
+  728,
+  729,
+  729
+ ],
+ "alpha_one_sided": 0.025,
+ "cpu_pin": "BGU cluster AMD cpu128 only (--constraint=cpu128), no time limit, no --nice, 2 CPUs per 2-job shard",
+ "analyse": "scripts/analysis/2026-12-23-round2-analyse.py",
+ "shift_evals": {
+  "t8": {
+   "manifest": "SC8RW/eval_id.csv",
+   "env": {
+    "MAPS_TRANSFER": "1",
+    "MAPS_N_CTRL": "8",
+    "MAPS_N_SLOTS": "8"
+   }
+  },
+  "t10": {
+   "manifest": "SC10RW/eval_id.csv",
+   "env": {
+    "MAPS_TRANSFER": "1",
+    "MAPS_N_CTRL": "10",
+    "MAPS_N_SLOTS": "10"
+   }
+  }
+ },
+ "shards": [
+  [
+   [
+    "maps_all",
+    720
+   ],
+   [
+    "maps_small",
+    720
+   ]
+  ],
+  [
+   [
+    "maps_all",
+    721
+   ],
+   [
+    "maps_small",
+    721
+   ]
+  ],
+  [
+   [
+    "maps_all",
+    722
+   ],
+   [
+    "maps_small",
+    722
+   ]
+  ],
+  [
+   [
+    "maps_all",
+    723
+   ],
+   [
+    "maps_small",
+    723
+   ]
+  ],
+  [
+   [
+    "maps_all",
+    724
+   ],
+   [
+    "maps_small",
+    724
+   ]
+  ],
+  [
+   [
+    "maps_all",
+    725
+   ],
+   [
+    "maps_small",
+    725
+   ]
+  ],
+  [
+   [
+    "maps_all",
+    726
+   ],
+   [
+    "maps_small",
+    726
+   ]
+  ],
+  [
+   [
+    "maps_all",
+    727
+   ],
+   [
+    "maps_small",
+    727
+   ]
+  ],
+  [
+   [
+    "maps_all",
+    728
+   ],
+   [
+    "maps_small",
+    728
+   ]
+  ],
+  [
+   [
+    "maps_all",
+    729
+   ],
+   [
+    "maps_small",
+    729
+   ]
+  ]
+ ]
+}
