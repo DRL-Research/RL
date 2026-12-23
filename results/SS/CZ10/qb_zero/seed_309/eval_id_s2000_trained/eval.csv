@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-cz/results/SS/CZ10/qb_zero/seed_309/snap_2000,/home/gillif/projects/RL-cz/eval_manifests/SC10RW/eval_id.csv,zero,10,False,0.0,0.0,0,0.0,160,0.725,0.275,0.0,16.828125,12.827586206896552,363d9288c2a3e7ac7f59240e69f8bcdf6c82efe44cb7a9600af91b5c8900d1d1
