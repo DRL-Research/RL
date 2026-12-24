@@ -23,12 +23,13 @@ def main():
     ap.add_argument("--plan", required=True)
     plan = json.load(open(ap.parse_args().plan))
     rnd, rows = plan["round"], []
+    ext = plan.get("external", {})      # arms taken from another round: name -> [round, arm, seeds]
     for e in plan["endpoints"]:
         for a, b in plan["contrasts"]:
-            va, vb = (zc.values(rnd, x, plan["seeds"], e) for x in (a, b))
+            va, vb = (zc.values(*ext.get(x, (rnd, x, plan["seeds"])), e) for x in (a, b))
             d, lo, hi, p = zc.boot(va, vb)
             rows.append({"a": a, "b": b, "endpoint": e, "mean_a": float(np.mean(va)), "mean_b": float(np.mean(vb)),
-                         "n": len(va), "diff": d, "lo": lo, "hi": hi, "p": p})
+                         "n": len(va), "n_b": len(vb), "diff": d, "lo": lo, "hi": hi, "p": p})
     for r, ph in zip(rows, zc.holm([r["p"] for r in rows])):
         r["p_holm"], r["significant"] = ph, ph < plan["alpha_one_sided"]
     L = [f"# {rnd} ({plan['layout']}), Mac, one-sided alpha {plan['alpha_one_sided']}, Holm over {len(rows)}", "",

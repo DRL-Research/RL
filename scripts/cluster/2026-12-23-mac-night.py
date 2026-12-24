@@ -1,7 +1,7 @@
 """Mac night of 2026-12-23: DS10 (docs/reports/2026-12-23/2026-12-23-preregistration-mac.md), with a fixed stop time.
 
   <venv python> scripts/cluster/2026-12-23-mac-night.py --check
-  <venv python> scripts/cluster/2026-12-23-mac-night.py --until 2026-12-24T06:50
+  <venv python> scripts/cluster/2026-12-23-mac-night.py --until 2026-12-24T06:50 [--specs <plan>:<first shard>-<last shard>]
 
 Starts a detached process that keeps the Mac awake. At the stop time (Israel time) it ends the queue and every run of this
 round; nothing else is touched. Unfinished runs continue from their last checkpoint (every 500 episodes) when it is started
@@ -9,6 +9,7 @@ again with a later --until.
 """
 import argparse
 import datetime as dt
+import json
 import os
 import signal
 import subprocess
@@ -40,7 +41,9 @@ def night(until, specs):
                 os.killpg(q.pid, s)
             except ProcessLookupError:
                 pass
-            subprocess.run(["pkill", f"-{int(s)}", "-f", os.path.join(R, "results/SS/DS10/")])
+            for spec in specs:
+                rnd = json.load(open(os.path.join(R, spec.split(":")[0])))["round"]
+                subprocess.run(["pkill", f"-{int(s)}", "-f", os.path.join(R, "results/SS", rnd) + "/"])
             time.sleep(10)
     print(f"{now():%H:%M} finished", flush=True)
 
