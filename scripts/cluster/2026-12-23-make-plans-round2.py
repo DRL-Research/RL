@@ -8,7 +8,7 @@ import json
 import os
 
 R = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir, os.pardir))
-OUT = os.path.join(R, "docs/reports/2026-12-23")
+OUT, DATE = os.path.join(R, "docs/reports/2026-12-23"), "2026-12-23"
 C7 = json.load(open(os.path.join(R, "docs/reports/2026-12-04/ss/C7.json")))["arms"]
 CPU = "BGU cluster AMD cpu128 only (--constraint=cpu128), no time limit, no --nice, 2 CPUs per 2-job shard"
 
@@ -28,9 +28,9 @@ def write(rnd, layout, arms, split="id", evals="id,val", analyse="round2", **kw)
     p = {"round": rnd, "layout": layout, "episodes": 12000, "train_split": split, "evals": evals,
          "snapshot_at": [2000, 4000, 8000], "snapshot_evals": [split], "arms": {a: f for a, (f, _) in arms.items()},
          "arm_seeds": {a: list(s) for a, (_, s) in arms.items()}, "seeds": sorted(x for _, s in arms.values() for x in s),
-         "alpha_one_sided": 0.025, "cpu_pin": CPU, "analyse": f"scripts/analysis/2026-12-23-{analyse}-analyse.py", **kw,
+         "alpha_one_sided": 0.025, "cpu_pin": CPU, "analyse": f"scripts/analysis/{DATE}-{analyse}-analyse.py", **kw,
          "shards": [jobs[i:i + 2] for i in range(0, len(jobs), 2)]}
-    json.dump(p, open(os.path.join(OUT, f"2026-12-23-{rnd}.json"), "w"), indent=1)
+    json.dump(p, open(os.path.join(OUT, f"{DATE}-{rnd}.json"), "w"), indent=1)
     print(rnd, len(jobs), "jobs", len(p["shards"]), "shards")
 
 

@@ -309,6 +309,11 @@ class QMixLearner:
         self.aux_warmup = int(a.get("aux_warmup_episodes") or 0) if hm else 0
         if (self.aux_pretrain > 0 or self.aux_warmup > 0) and self.master_aux <= 0:
             raise ValueError("--aux-pretrain-episodes / --aux-warmup-episodes need --master-aux > 0")
+        # --agent-aux (qmix / vdn, no Master): the same targets, chosen by the same --aux-target, for the car's own Q-net
+        self.agent_aux = 0.0 if hm else float(a.get("agent_aux") or 0.0)
+        agent_target = str(a.get("aux_target") or "order") if self.agent_aux > 0 else None
+        if agent_target in ("sched", "both"):
+            self.aux_sched = True
         self._fcfs, self._sched_buf, self._aux_log = None, [], []
         if self.aux_sched:
             from src.baseline.fcfs import FCFSReservationPolicy
@@ -351,7 +356,7 @@ class QMixLearner:
                     p_.requires_grad_(False)
         k_aux = N_CTRL if self.shared_aux else 1
         self.aux_head = nn.Linear(self.z_dim, 2 * k_aux) if self.aux_order else None
-        self.sched_head = nn.Linear(self.z_dim, k_aux) if self.aux_sched else None
+        self.sched_head = nn.Linear(self.z_dim, k_aux) if self.aux_sched and hm else None
         self._plan_step, self._plan_z = 0, None
         # Eval-time z-channel interventions (scripts/eval_job.py --z-latency / --z-loss-p; 0 = off,
         # never set during training): Workers act on the z computed k steps ago (the oldest one
@@ -377,14 +382,15 @@ class QMixLearner:
             params = params + m_params
         else:
             self.opt = torch.optim.Adam(params, lr=lr)
-        # --agent-aux (qmix / vdn, no Master): MAPS's arrival-order targets, read by a linear head from the last hidden
-        # layer of the car's own Q-net. Training only; a car still sees nothing but its own state.
-        self.agent_aux = 0.0 if self.has_master else float(a.get("agent_aux") or 0.0)
+        # --agent-aux: linear heads on the last hidden layer of the car's own Q-net. Training only; a car still sees
+        # nothing but its own state.
         if self.agent_aux > 0:
             if not isinstance(self.q, nn.Sequential):
                 raise ValueError("--agent-aux needs --worker-arch mlp")
-            self.aux_head = nn.Linear(hid[-1], 2)
-            self.opt.add_param_group({"params": list(self.aux_head.parameters()), "lr": lr})
+            self.aux_head = nn.Linear(hid[-1], 2) if agent_target in ("order", "both") else None
+            self.sched_head = nn.Linear(hid[-1], 1) if self.aux_sched else None
+            self._agent_heads = [p_ for h_ in (self.aux_head, self.sched_head) if h_ is not None for p_ in h_.parameters()]
+            self.opt.add_param_group({"params": self._agent_heads, "lr": lr})
         self._params = params
         self.replay = Replay(int(a.get("buffer_transitions", 100_000)), d)
         self.last_z = None
@@ -538,17 +544,19 @@ class QMixLearner:
             nsp = np.stack([(gs[p(t + 1)] if t + 1 < T else (ngs[t] if (t + 1) % k == 0 else gs[p(t)]))
                             for t in range(T)]) if T else ngs
             self.replay.add_plan(sp, nsp)
-            if self.aux_sched:
-                buf = self._sched_buf
-                if len(buf) == T:     # target at the plan step p(t) (aligned with sp)
-                    go = np.stack([buf[p(t)][0] for t in range(T)])
-                    valid = np.stack([buf[p(t)][1] for t in range(T)])
-                else:                 # caller acted without learner.act / episode_reset: no target
-                    go, valid = np.zeros((T, N_CTRL), np.float32), np.zeros((T, N_CTRL), bool)
-                self.replay.add_sched(go, valid)
-                self._sched_buf = []
-                if self._fcfs is not None:
-                    self._fcfs.episode_reset()
+        if self.aux_sched:
+            k = self.z_period
+            p = lambda t: (t // k) * k
+            buf = self._sched_buf
+            if len(buf) == T:     # target at the plan step p(t) (aligned with sp)
+                go = np.stack([buf[p(t)][0] for t in range(T)])
+                valid = np.stack([buf[p(t)][1] for t in range(T)])
+            else:                 # caller acted without learner.act / episode_reset: no target
+                go, valid = np.zeros((T, N_CTRL), np.float32), np.zeros((T, N_CTRL), bool)
+            self.replay.add_sched(go, valid)
+            self._sched_buf = []
+            if self._fcfs is not None:
+                self._fcfs.episode_reset()
         self._plan_step, self._plan_z = 0, None   # also reset if the caller has no episode_reset hook
         self._z_hist, self._z_rx = [], None
         self.episodes += 1
@@ -592,10 +600,15 @@ class QMixLearner:
         loss = F.mse_loss(q_tot, y)
         clip = list(self.q.parameters()) + list(self.mixer.parameters())
         if agent_aux > 0:
-            tgt, mask = self._aux_targets(s)
-            err = ((self.aux_head(h).view(B, N_CTRL, 2) - tgt) ** 2).sum(-1) * mask.float()
-            loss = loss + agent_aux * err.sum() / mask.float().sum().clamp_min(1.0)
-            clip += list(self.aux_head.parameters())
+            if self.aux_head is not None:
+                tgt, mask = self._aux_targets(s)
+                err = ((self.aux_head(h).view(B, N_CTRL, 2) - tgt) ** 2).sum(-1) * mask.float()
+                loss = loss + agent_aux * err.sum() / mask.float().sum().clamp_min(1.0)
+            if self.sched_head is not None:      # same loss as _sched_loss
+                go, valid = self.replay.sample_sched()
+                bce = F.binary_cross_entropy_with_logits(self.sched_head(h).view(B, N_CTRL), go, reduction="none") * valid.float()
+                loss = loss + agent_aux * bce.sum() / valid.float().sum().clamp_min(1.0)
+            clip += self._agent_heads
         self.opt.zero_grad()
         loss.backward()
         nn.utils.clip_grad_norm_(clip, self.grad_clip)

@@ -1,8 +1,9 @@
-"""--agent-aux: QMIX with MAPS's arrival-order targets on the last hidden layer of the car's own Q-net."""
+"""--agent-aux: QMIX with MAPS's label targets on the last hidden layer of the car's own Q-net."""
 
 import pytest
 import torch
 
+from test_aux_sched import _L as _maps
 from test_aux_sched import _episode
 from test_maps_q import _args
 
@@ -53,3 +54,20 @@ def test_saved_model_loads_for_acting(tmp_path):
     M = _L(agent_aux=1.0)
     M.load_state_dict(L.state_dict())
     assert all(torch.equal(x, y) for x, y in zip(L.q.parameters(), M.q.parameters()))
+
+
+def test_scheduler_labels_match_the_ones_maps_gets():
+    L, M = _L(agent_aux=1.0, aux_target="both"), _maps(aux_target="both")
+    assert L.sched_head is not None and L.aux_head is not None
+    T = len(_episode(L)["team_r"])
+    _episode(M)
+    assert (L.replay.fgo[:T] == M.replay.fgo[:T]).all() and (L.replay.fvalid[:T] == M.replay.fvalid[:T]).all()
+    assert L.replay.fvalid[:T].any()
+    w = L.sched_head.weight.clone()
+    L._train_step()
+    assert not torch.equal(w, L.sched_head.weight)
+
+
+def test_order_only_keeps_no_scheduler():
+    L = _L(agent_aux=1.0)
+    assert L.sched_head is None and L._fcfs is None
