@@ -1,0 +1,37 @@
+{
+ "round": "RP12",
+ "layout": "SC12RW",
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id,val",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "arms": {
+  "q_both": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4",
+  "qmix": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100 --q-batch 256"
+ },
+ "seeds": [
+  100
+ ],
+ "original": "C8",
+ "cpu_pin": "BGU cluster AMD cpu128 only, as the original runs",
+ "shards": [
+  [
+   [
+    "q_both",
+    100
+   ],
+   [
+    "qmix",
+    100
+   ]
+  ]
+ ],
+ "analyse": "scripts/analysis/2026-12-24-repro-analyse.py"
+}
