@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-r2/results/SS/HO1/maps_order/seed_738/snap_8000,/home/gillif/projects/RL-r2/eval_manifests/SC10RW/eval_loto_f1.csv,trained,10,False,0.0,0.0,0,0.0,160,0.95625,0.04375,0.0,13.217500000000001,21.052287581699346,925ab87ccba3e7f50e056cad26668f06b291adc5e2252a8a07b1c6141e806009
