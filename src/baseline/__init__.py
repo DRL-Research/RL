@@ -18,5 +18,6 @@ See docs/obs_spec.md for the observation / reward / parameter-count table.
 
 PPO_METHODS = ("central_ppo", "mappo", "ippo", "uncompressed")
 VALUE_METHODS = ("qmix", "vdn", "qmix_full", "vdn_full", "maps_q", "commnet", "tarmac")
-LEARNED_METHODS = PPO_METHODS + VALUE_METHODS
+CLASSIC_METHODS = ("coma", "vn_maddpg", "ma_ga_ddpg", "social_attention")   # src/baseline/classic.py
+LEARNED_METHODS = PPO_METHODS + VALUE_METHODS + CLASSIC_METHODS
 METHODS = ("idm",) + LEARNED_METHODS

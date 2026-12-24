@@ -15,3 +15,5 @@ Written and pushed before any run named here was started. The runs start only if
 - **Limit.** 10 seeds find only large differences; "not significant" is not evidence that the sizes are equal.
 
 Start: `<venv python> scripts/cluster/2026-12-23-mac-night.py --until 2026-12-25T06:50 --specs docs/reports/2026-12-24/2026-12-24-DS10B.json:0-9`
+
+**Replaced, 2026-12-24:** never started. DS10C and DS12C (`2026-12-24-preregistration-sizes-old-baselines.md`) take its place, on the cluster.

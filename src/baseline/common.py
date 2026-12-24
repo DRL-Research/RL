@@ -437,6 +437,9 @@ def build_learner(method: str, a: dict):
     if method in ("qmix", "vdn", "qmix_full", "vdn_full", "maps_q"):
         from src.baseline.qmix import QMixLearner
         return QMixLearner(method, a)
+    if method in ("coma", "vn_maddpg", "ma_ga_ddpg", "social_attention"):
+        from src.baseline.classic import ClassicLearner
+        return ClassicLearner(method, a)
     from src.baseline.ppo import PPOLearner
     return PPOLearner(method, a)
 

@@ -46,6 +46,10 @@ METHOD_DEFAULTS = {
     "maps_q": {"lr": 5e-4, "hidden": "128,128"},
     "commnet": {"lr": 5e-4, "hidden": "128,128"},
     "tarmac": {"lr": 5e-4, "hidden": "128,128"},
+    "coma": {"lr": 5e-4, "hidden": "128,128", "ent_coef": 0.0},
+    "vn_maddpg": {"lr": 5e-4, "hidden": "128,128"},
+    "ma_ga_ddpg": {"lr": 5e-4, "hidden": "64"},
+    "social_attention": {"lr": 5e-4, "hidden": "64"},
     "idm": {},
 }
 COMMON_DEFAULTS = {"lr": 3e-4, "ent_coef": 0.05, "hidden": "256,256"}
@@ -124,6 +128,12 @@ def parse_args(argv=None):
     p.add_argument("--z-override", choices=("none", "zero", "random"), default="none",
                    help="maps_q: zero -> z ≡ 0 (no channel), random -> z ~ U(-1,1) iid per step "
                         "(train and, via eval_job --proto-plan auto, eval).")
+    # COMA / MADDPG family (src/baseline/classic.py)
+    p.add_argument("--critic-lr", type=float, default=None, help="coma / *_maddpg / *_ddpg: critic lr (default: --lr).")
+    p.add_argument("--critic-hidden", default="128,128", help="coma / *_maddpg / *_ddpg: critic MLP sizes")
+    p.add_argument("--noise-init", type=float, default=1.0, help="*_maddpg / *_ddpg: Gumbel exploration scale at the start")
+    p.add_argument("--noise-final", type=float, default=1.0, help="*_maddpg / *_ddpg: scale at the end of training (linear)")
+    p.add_argument("--tau", type=float, default=0.01, help="*_maddpg / *_ddpg: soft target update rate")
     # IDM
     # ── P0 (z-coordination plan): sensing, MAPS variants and controls, communication ──
     p.add_argument("--own-obs", choices=("abs", "ego", "egof"), default="abs",

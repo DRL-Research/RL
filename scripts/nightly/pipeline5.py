@@ -180,7 +180,7 @@ def man(layout, name):
 
 def sr(d):
     p = os.path.join(d, "eval.csv")
-    return float(pd.read_csv(p)["success_rate"].iloc[0]) if os.path.exists(p) else None
+    return float(pd.read_csv(p, usecols=["success_rate"])["success_rate"].iloc[0]) if os.path.exists(p) else None
 
 
 # ---------------------------------------------------------------- C1

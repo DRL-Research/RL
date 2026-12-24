@@ -1,0 +1,388 @@
+{
+ "round": "OBT",
+ "layout": "SC10RW",
+ "episodes": 12000,
+ "train_split": "tune",
+ "evals": "val",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "val"
+ ],
+ "arms": {
+  "coma_0": "--method coma --own-obs egof --eps-decay-episodes 450 --gae-lambda 0.8 --critic-lr 0.001 --lr 0.0003 --n-epochs 1 --batch-episodes 3",
+  "coma_1": "--method coma --own-obs egof --eps-decay-episodes 450 --gae-lambda 0.8 --critic-lr 0.001 --lr 0.001 --n-epochs 1 --batch-episodes 3",
+  "coma_2": "--method coma --own-obs egof --eps-decay-episodes 450 --gae-lambda 0.8 --critic-lr 0.001 --lr 0.0003 --n-epochs 5 --batch-episodes 8",
+  "coma_3": "--method coma --own-obs egof --eps-decay-episodes 450 --gae-lambda 0.8 --critic-lr 0.001 --lr 0.001 --n-epochs 5 --batch-episodes 8",
+  "coma_4": "--method coma --own-obs egof --eps-decay-episodes 450 --gae-lambda 0.8 --critic-lr 0.001 --lr 0.0003 --n-epochs 5 --batch-episodes 3",
+  "coma_5": "--method coma --own-obs egof --eps-decay-episodes 450 --gae-lambda 0.8 --critic-lr 0.001 --lr 0.0003 --n-epochs 10 --batch-episodes 8",
+  "vn_maddpg_0": "--method vn_maddpg --own-obs egof --eps-decay-episodes 450 --updates-per-episode 4 --q-batch 256 --lr 0.0005 --noise-init 1 --noise-final 0.1 --tau 0.01",
+  "vn_maddpg_1": "--method vn_maddpg --own-obs egof --eps-decay-episodes 450 --updates-per-episode 4 --q-batch 256 --lr 0.0005 --noise-init 3 --noise-final 0.1 --tau 0.01",
+  "vn_maddpg_2": "--method vn_maddpg --own-obs egof --eps-decay-episodes 450 --updates-per-episode 4 --q-batch 256 --lr 0.001 --noise-init 1 --noise-final 0.1 --tau 0.01",
+  "vn_maddpg_3": "--method vn_maddpg --own-obs egof --eps-decay-episodes 450 --updates-per-episode 4 --q-batch 256 --lr 0.001 --noise-init 3 --noise-final 0.1 --tau 0.01",
+  "vn_maddpg_4": "--method vn_maddpg --own-obs egof --eps-decay-episodes 450 --updates-per-episode 4 --q-batch 256 --lr 0.0003 --noise-init 1 --noise-final 0.1 --tau 0.01",
+  "vn_maddpg_5": "--method vn_maddpg --own-obs egof --eps-decay-episodes 450 --updates-per-episode 4 --q-batch 256 --lr 0.0005 --noise-init 1 --noise-final 0.1 --tau 0.002",
+  "ma_ga_ddpg_0": "--method ma_ga_ddpg --own-obs egof --eps-decay-episodes 450 --updates-per-episode 4 --q-batch 128 --lr 0.0005 --hidden 64 --noise-final 1.0 --tau 0.01",
+  "ma_ga_ddpg_1": "--method ma_ga_ddpg --own-obs egof --eps-decay-episodes 450 --updates-per-episode 4 --q-batch 128 --lr 0.001 --hidden 64 --noise-final 1.0 --tau 0.01",
+  "ma_ga_ddpg_2": "--method ma_ga_ddpg --own-obs egof --eps-decay-episodes 450 --updates-per-episode 4 --q-batch 128 --lr 0.0003 --hidden 64 --noise-final 1.0 --tau 0.01",
+  "ma_ga_ddpg_3": "--method ma_ga_ddpg --own-obs egof --eps-decay-episodes 450 --updates-per-episode 4 --q-batch 128 --lr 0.0005 --hidden 128 --noise-final 1.0 --tau 0.01",
+  "ma_ga_ddpg_4": "--method ma_ga_ddpg --own-obs egof --eps-decay-episodes 450 --updates-per-episode 4 --q-batch 128 --lr 0.001 --hidden 128 --noise-final 1.0 --tau 0.01",
+  "ma_ga_ddpg_5": "--method ma_ga_ddpg --own-obs egof --eps-decay-episodes 450 --updates-per-episode 4 --q-batch 128 --lr 0.0005 --hidden 64 --noise-final 1.0 --tau 0.002",
+  "social_attention_0": "--method social_attention --own-obs egof --eps-decay-episodes 450 --updates-per-episode 4 --q-batch 256 --lr 0.0005 --hidden 64 --target-update-episodes 100",
+  "social_attention_1": "--method social_attention --own-obs egof --eps-decay-episodes 450 --updates-per-episode 4 --q-batch 256 --lr 0.001 --hidden 64 --target-update-episodes 100",
+  "social_attention_2": "--method social_attention --own-obs egof --eps-decay-episodes 450 --updates-per-episode 4 --q-batch 256 --lr 0.0005 --hidden 128 --target-update-episodes 100",
+  "social_attention_3": "--method social_attention --own-obs egof --eps-decay-episodes 450 --updates-per-episode 4 --q-batch 256 --lr 0.001 --hidden 128 --target-update-episodes 100",
+  "social_attention_4": "--method social_attention --own-obs egof --eps-decay-episodes 450 --updates-per-episode 4 --q-batch 128 --lr 0.0005 --hidden 64 --target-update-episodes 50",
+  "social_attention_5": "--method social_attention --own-obs egof --eps-decay-episodes 450 --updates-per-episode 4 --q-batch 128 --lr 0.001 --hidden 64 --target-update-episodes 50"
+ },
+ "arm_seeds": {
+  "coma_0": [
+   1100,
+   1101
+  ],
+  "coma_1": [
+   1100,
+   1101
+  ],
+  "coma_2": [
+   1100,
+   1101
+  ],
+  "coma_3": [
+   1100,
+   1101
+  ],
+  "coma_4": [
+   1100,
+   1101
+  ],
+  "coma_5": [
+   1100,
+   1101
+  ],
+  "vn_maddpg_0": [
+   1100,
+   1101
+  ],
+  "vn_maddpg_1": [
+   1100,
+   1101
+  ],
+  "vn_maddpg_2": [
+   1100,
+   1101
+  ],
+  "vn_maddpg_3": [
+   1100,
+   1101
+  ],
+  "vn_maddpg_4": [
+   1100,
+   1101
+  ],
+  "vn_maddpg_5": [
+   1100,
+   1101
+  ],
+  "ma_ga_ddpg_0": [
+   1100,
+   1101
+  ],
+  "ma_ga_ddpg_1": [
+   1100,
+   1101
+  ],
+  "ma_ga_ddpg_2": [
+   1100,
+   1101
+  ],
+  "ma_ga_ddpg_3": [
+   1100,
+   1101
+  ],
+  "ma_ga_ddpg_4": [
+   1100,
+   1101
+  ],
+  "ma_ga_ddpg_5": [
+   1100,
+   1101
+  ],
+  "social_attention_0": [
+   1100,
+   1101
+  ],
+  "social_attention_1": [
+   1100,
+   1101
+  ],
+  "social_attention_2": [
+   1100,
+   1101
+  ],
+  "social_attention_3": [
+   1100,
+   1101
+  ],
+  "social_attention_4": [
+   1100,
+   1101
+  ],
+  "social_attention_5": [
+   1100,
+   1101
+  ]
+ },
+ "seeds": [
+  1100,
+  1101
+ ],
+ "alpha_one_sided": 0.025,
+ "cpu_pin": "BGU cluster AMD cpu128 only (--constraint=cpu128), no time limit, no --nice, 2 CPUs per 2-job shard",
+ "analyse": "scripts/analysis/2026-12-24-sizes-old-baselines-analyse.py",
+ "shards": [
+  [
+   [
+    "coma_0",
+    1100
+   ],
+   [
+    "coma_1",
+    1100
+   ]
+  ],
+  [
+   [
+    "coma_2",
+    1100
+   ],
+   [
+    "coma_3",
+    1100
+   ]
+  ],
+  [
+   [
+    "coma_4",
+    1100
+   ],
+   [
+    "coma_5",
+    1100
+   ]
+  ],
+  [
+   [
+    "vn_maddpg_0",
+    1100
+   ],
+   [
+    "vn_maddpg_1",
+    1100
+   ]
+  ],
+  [
+   [
+    "vn_maddpg_2",
+    1100
+   ],
+   [
+    "vn_maddpg_3",
+    1100
+   ]
+  ],
+  [
+   [
+    "vn_maddpg_4",
+    1100
+   ],
+   [
+    "vn_maddpg_5",
+    1100
+   ]
+  ],
+  [
+   [
+    "ma_ga_ddpg_0",
+    1100
+   ],
+   [
+    "ma_ga_ddpg_1",
+    1100
+   ]
+  ],
+  [
+   [
+    "ma_ga_ddpg_2",
+    1100
+   ],
+   [
+    "ma_ga_ddpg_3",
+    1100
+   ]
+  ],
+  [
+   [
+    "ma_ga_ddpg_4",
+    1100
+   ],
+   [
+    "ma_ga_ddpg_5",
+    1100
+   ]
+  ],
+  [
+   [
+    "social_attention_0",
+    1100
+   ],
+   [
+    "social_attention_1",
+    1100
+   ]
+  ],
+  [
+   [
+    "social_attention_2",
+    1100
+   ],
+   [
+    "social_attention_3",
+    1100
+   ]
+  ],
+  [
+   [
+    "social_attention_4",
+    1100
+   ],
+   [
+    "social_attention_5",
+    1100
+   ]
+  ],
+  [
+   [
+    "coma_0",
+    1101
+   ],
+   [
+    "coma_1",
+    1101
+   ]
+  ],
+  [
+   [
+    "coma_2",
+    1101
+   ],
+   [
+    "coma_3",
+    1101
+   ]
+  ],
+  [
+   [
+    "coma_4",
+    1101
+   ],
+   [
+    "coma_5",
+    1101
+   ]
+  ],
+  [
+   [
+    "vn_maddpg_0",
+    1101
+   ],
+   [
+    "vn_maddpg_1",
+    1101
+   ]
+  ],
+  [
+   [
+    "vn_maddpg_2",
+    1101
+   ],
+   [
+    "vn_maddpg_3",
+    1101
+   ]
+  ],
+  [
+   [
+    "vn_maddpg_4",
+    1101
+   ],
+   [
+    "vn_maddpg_5",
+    1101
+   ]
+  ],
+  [
+   [
+    "ma_ga_ddpg_0",
+    1101
+   ],
+   [
+    "ma_ga_ddpg_1",
+    1101
+   ]
+  ],
+  [
+   [
+    "ma_ga_ddpg_2",
+    1101
+   ],
+   [
+    "ma_ga_ddpg_3",
+    1101
+   ]
+  ],
+  [
+   [
+    "ma_ga_ddpg_4",
+    1101
+   ],
+   [
+    "ma_ga_ddpg_5",
+    1101
+   ]
+  ],
+  [
+   [
+    "social_attention_0",
+    1101
+   ],
+   [
+    "social_attention_1",
+    1101
+   ]
+  ],
+  [
+   [
+    "social_attention_2",
+    1101
+   ],
+   [
+    "social_attention_3",
+    1101
+   ]
+  ],
+  [
+   [
+    "social_attention_4",
+    1101
+   ],
+   [
+    "social_attention_5",
+    1101
+   ]
+  ]
+ ]
+}
