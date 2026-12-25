@@ -2221,6 +2221,166 @@ conflict_scenarios_di8 = [
 ]
 
 conflict_scenarios_di10 = [
+    # DI10:00  LLLRLSLLLR (LLLLLLLRRS)  cc_conflict=True  delay plans solving it (r0/r1): 44/100 best (1, 0, 2, 2, 0, 4, 1, 0, 3, 2) T=13 / 45/100 best (1, 0, 2, 2, 0, 4, 1, 0, 3, 2) T=13
+    {
+        "agents": [(('A_o2', 'A_ir2', 0), 'A_o1', -50), (('B_o2', 'B_ir2', 0), 'A_o0', -45), (('A_o1', 'A_ir1', 0), 'A_o0', -35), (('B_o0', 'B_ir0', 0), 'A_o0', -40), (('A_o1', 'A_ir1', 0), 'A_o0', -15), (('A_o2', 'A_ir2', 0), 'A_o0', -30), (('A_o2', 'A_ir2', 0), 'A_o1', -15), (('A_o0', 'A_ir0', 0), 'B_o3', -25), (('B_o0', 'B_ir0', 0), 'B_o3', -25), (('A_o0', 'A_ir0', 0), 'A_o1', -10)],
+        "static": [],
+    },
+    # DI10:01  LSLRLLSLLL (LLLLLLLRSS)  cc_conflict=True  delay plans solving it (r0/r1): 65/100 best (1, 3, 0, 0, 1, 6, 0, 0, 2, 0) T=13 / 65/100 best (1, 3, 0, 0, 1, 6, 0, 0, 2, 0) T=13
+    {
+        "agents": [(('A_o1', 'A_ir1', 0), 'A_o0', -50), (('B_o3', 'B_ir3', 0), 'A_o1', -35), (('B_o3', 'B_ir3', 0), 'B_o2', 0), (('B_o3', 'B_ir3', 0), 'B_o0', -20), (('A_o1', 'A_ir1', 0), 'A_o0', -25), (('B_o3', 'B_ir3', 0), 'B_o2', -50), (('A_o1', 'A_ir1', 0), 'B_o3', -10), (('A_o0', 'A_ir0', 0), 'B_o0', -20), (('A_o2', 'A_ir2', 0), 'A_o1', -20), (('B_o2', 'B_ir2', 0), 'A_o1', -40)],
+        "static": [],
+    },
+    # DI10:02  SLSLLSLLLL (LLLLLLLSSS)  cc_conflict=True  delay plans solving it (r0/r1): 33/100 best (3, 1, 0, 4, 3, 2, 1, 2, 3, 1) T=14 / 34/100 best (3, 1, 0, 4, 3, 2, 1, 2, 3, 1) T=14
+    {
+        "agents": [(('A_o1', 'A_ir1', 0), 'B_o2', -35), (('A_o2', 'A_ir2', 0), 'A_o1', -15), (('A_o1', 'A_ir1', 0), 'B_o3', -10), (('B_o2', 'B_ir2', 0), 'A_o0', -40), (('A_o2', 'A_ir2', 0), 'A_o1', 0), (('A_o0', 'A_ir0', 0), 'A_o2', -5), (('A_o0', 'A_ir0', 0), 'B_o2', -50), (('A_o0', 'A_ir0', 0), 'B_o0', -35), (('A_o2', 'A_ir2', 0), 'A_o1', -35), (('B_o2', 'B_ir2', 0), 'A_o2', -20)],
+        "static": [],
+    },
+    # DI10:03  LLRLLLLRRR (LLLLLLRRRR)  cc_conflict=True  delay plans solving it (r0/r1): 64/100 best (3, 1, 0, 4, 3, 2, 1, 2, 3, 1) T=13 / 62/100 best (3, 1, 0, 4, 3, 2, 1, 2, 3, 1) T=13
+    {
+        "agents": [(('A_o2', 'A_ir2', 0), 'A_o1', 0), (('A_o0', 'A_ir0', 0), 'B_o2', -20), (('A_o2', 'A_ir2', 0), 'B_o2', -20), (('B_o0', 'B_ir0', 0), 'B_o3', -40), (('A_o1', 'A_ir1', 0), 'A_o0', -35), (('B_o2', 'B_ir2', 0), 'A_o0', -15), (('B_o0', 'B_ir0', 0), 'B_o3', -5), (('B_o3', 'B_ir3', 0), 'B_o0', -50), (('A_o2', 'A_ir2', 0), 'B_o2', -40), (('A_o1', 'A_ir1', 0), 'A_o2', -10)],
+        "static": [],
+    },
+    # DI10:04  LLLLLSRRRL (LLLLLLRRRS)  cc_conflict=True  delay plans solving it (r0/r1): 19/100 best (1, 0, 2, 2, 0, 4, 1, 0, 3, 2) T=14 / 19/100 best (1, 0, 2, 2, 0, 4, 1, 0, 3, 2) T=14
+    {
+        "agents": [(('B_o3', 'B_ir3', 0), 'B_o2', -45), (('A_o2', 'A_ir2', 0), 'A_o1', -35), (('B_o2', 'B_ir2', 0), 'A_o2', -45), (('B_o2', 'B_ir2', 0), 'A_o1', -5), (('A_o0', 'A_ir0', 0), 'B_o0', -50), (('A_o1', 'A_ir1', 0), 'B_o3', -35), (('A_o2', 'A_ir2', 0), 'B_o0', -50), (('B_o0', 'B_ir0', 0), 'A_o2', -35), (('A_o0', 'A_ir0', 0), 'A_o1', -25), (('B_o3', 'B_ir3', 0), 'B_o2', -25)],
+        "static": [],
+    },
+    # DI10:05  SRRLSLLLLL (LLLLLLRRSS)  cc_conflict=True  delay plans solving it (r0/r1): 21/100 best (1, 2, 1, 2, 3, 1, 3, 0, 2, 1) T=13 / 22/100 best (1, 2, 1, 2, 3, 1, 3, 0, 2, 1) T=13
+    {
+        "agents": [(('A_o1', 'A_ir1', 0), 'B_o0', -30), (('A_o2', 'A_ir2', 0), 'B_o2', -50), (('A_o0', 'A_ir0', 0), 'A_o1', -5), (('A_o1', 'A_ir1', 0), 'A_o0', -50), (('B_o3', 'B_ir3', 0), 'A_o0', -25), (('A_o2', 'A_ir2', 0), 'A_o1', -35), (('B_o0', 'B_ir0', 0), 'B_o3', -15), (('A_o0', 'A_ir0', 0), 'B_o0', -40), (('B_o0', 'B_ir0', 0), 'B_o3', -50), (('B_o2', 'B_ir2', 0), 'A_o2', -10)],
+        "static": [],
+    },
+    # DI10:06  LLRSLLSSLL (LLLLLLRSSS)  cc_conflict=True  delay plans solving it (r0/r1): 29/100 best (2, 2, 0, 6, 2, 0, 2, 3, 3, 2) T=14 / 29/100 best (2, 2, 0, 6, 2, 0, 2, 3, 3, 2) T=14
+    {
+        "agents": [(('A_o0', 'A_ir0', 0), 'B_o3', -45), (('B_o2', 'B_ir2', 0), 'A_o2', -25), (('B_o0', 'B_ir0', 0), 'A_o0', -25), (('A_o1', 'A_ir1', 0), 'B_o0', -5), (('B_o2', 'B_ir2', 0), 'A_o2', -40), (('A_o1', 'A_ir1', 0), 'A_o0', -20), (('B_o0', 'B_ir0', 0), 'B_o2', -45), (('B_o3', 'B_ir3', 0), 'A_o2', -50), (('A_o2', 'A_ir2', 0), 'A_o1', -10), (('B_o2', 'B_ir2', 0), 'A_o2', 0)],
+        "static": [],
+    },
+    # DI10:07  RRLLLRRRLL (LLLLLRRRRR)  cc_conflict=True  delay plans solving it (r0/r1): 48/100 best (2, 3, 3, 2, 1, 3, 0, 2, 1, 4) T=13 / 47/100 best (2, 3, 3, 2, 1, 3, 0, 2, 1, 4) T=13
+    {
+        "agents": [(('B_o2', 'B_ir2', 0), 'B_o3', -35), (('A_o2', 'A_ir2', 0), 'B_o2', 0), (('B_o2', 'B_ir2', 0), 'A_o0', -20), (('A_o0', 'A_ir0', 0), 'B_o2', -35), (('B_o0', 'B_ir0', 0), 'B_o3', -15), (('B_o0', 'B_ir0', 0), 'A_o2', -50), (('A_o0', 'A_ir0', 0), 'A_o1', 0), (('A_o1', 'A_ir1', 0), 'A_o2', -10), (('A_o2', 'A_ir2', 0), 'A_o1', -35), (('A_o1', 'A_ir1', 0), 'A_o0', -35)],
+        "static": [],
+    },
+    # DI10:08  SRLLLLRRLR (LLLLLRRRRS)  cc_conflict=True  delay plans solving it (r0/r1): 33/100 best (2, 2, 0, 2, 4, 1, 4, 1, 1, 3) T=14 / 37/100 best (2, 2, 0, 2, 4, 1, 4, 1, 1, 3) T=14
+    {
+        "agents": [(('B_o3', 'B_ir3', 0), 'A_o1', -45), (('B_o3', 'B_ir3', 0), 'B_o0', -30), (('B_o0', 'B_ir0', 0), 'B_o3', -40), (('A_o2', 'A_ir2', 0), 'A_o1', -45), (('B_o2', 'B_ir2', 0), 'A_o0', -35), (('A_o0', 'A_ir0', 0), 'B_o3', -5), (('A_o2', 'A_ir2', 0), 'B_o2', -20), (('B_o2', 'B_ir2', 0), 'B_o3', -50), (('A_o0', 'A_ir0', 0), 'B_o3', -45), (('A_o2', 'A_ir2', 0), 'B_o3', -5)],
+        "static": [],
+    },
+    # DI10:09  LRLLSRSLLR (LLLLLRRRSS)  cc_conflict=True  delay plans solving it (r0/r1): 31/100 best (0, 4, 2, 3, 2, 0, 4, 0, 3, 0) T=15 / 28/100 best (0, 4, 2, 3, 2, 0, 4, 0, 3, 0) T=15
+    {
+        "agents": [(('A_o0', 'A_ir0', 0), 'B_o3', -10), (('B_o0', 'B_ir0', 0), 'A_o0', -5), (('A_o2', 'A_ir2', 0), 'A_o1', -20), (('A_o0', 'A_ir0', 0), 'B_o2', -50), (('B_o3', 'B_ir3', 0), 'A_o2', -15), (('B_o0', 'B_ir0', 0), 'A_o0', -40), (('A_o2', 'A_ir2', 0), 'A_o0', -50), (('B_o2', 'B_ir2', 0), 'A_o0', -10), (('B_o2', 'B_ir2', 0), 'A_o0', -50), (('B_o3', 'B_ir3', 0), 'B_o0', -45)],
+        "static": [],
+    },
+    # DI10:10  SLRRSLLLLS (LLLLLRRSSS)  cc_conflict=True  delay plans solving it (r0/r1): 22/100 best (0, 4, 2, 3, 2, 0, 4, 0, 3, 0) T=13 / 23/100 best (0, 4, 2, 3, 2, 0, 4, 0, 3, 0) T=13
+    {
+        "agents": [(('B_o0', 'B_ir0', 0), 'B_o2', 0), (('A_o1', 'A_ir1', 0), 'A_o0', -30), (('A_o0', 'A_ir0', 0), 'A_o1', -40), (('A_o2', 'A_ir2', 0), 'B_o2', -45), (('A_o1', 'A_ir1', 0), 'B_o3', -10), (('B_o2', 'B_ir2', 0), 'A_o2', -15), (('B_o3', 'B_ir3', 0), 'B_o2', -35), (('A_o2', 'A_ir2', 0), 'A_o1', -5), (('A_o0', 'A_ir0', 0), 'B_o3', -20), (('B_o2', 'B_ir2', 0), 'B_o0', -50)],
+        "static": [],
+    },
+    # DI10:11  LSLLLRSSSL (LLLLLRSSSS)  cc_conflict=True  delay plans solving it (r0/r1): 25/100 best (3, 1, 0, 4, 3, 2, 1, 2, 3, 1) T=13 / 25/100 best (3, 1, 0, 4, 3, 2, 1, 2, 3, 1) T=13
+    {
+        "agents": [(('B_o3', 'B_ir3', 0), 'B_o2', -5), (('B_o0', 'B_ir0', 0), 'B_o2', -5), (('B_o3', 'B_ir3', 0), 'B_o2', -45), (('A_o2', 'A_ir2', 0), 'A_o1', -50), (('B_o0', 'B_ir0', 0), 'B_o3', -30), (('B_o2', 'B_ir2', 0), 'B_o3', -20), (('A_o1', 'A_ir1', 0), 'B_o2', -45), (('B_o2', 'B_ir2', 0), 'B_o0', -50), (('A_o1', 'A_ir1', 0), 'B_o3', 0), (('A_o0', 'A_ir0', 0), 'B_o3', -20)],
+        "static": [],
+    },
+    # DI10:12  SLLSLSLSSL (LLLLLSSSSS)  cc_conflict=True  delay plans solving it (r0/r1): 37/100 best (0, 3, 0, 2, 0, 2, 2, 1, 2, 1) T=14 / 37/100 best (0, 3, 0, 2, 0, 2, 2, 1, 2, 1) T=14
+    {
+        "agents": [(('B_o3', 'B_ir3', 0), 'A_o2', -45), (('A_o2', 'A_ir2', 0), 'A_o1', -30), (('A_o0', 'A_ir0', 0), 'B_o0', -20), (('A_o1', 'A_ir1', 0), 'B_o2', -10), (('B_o2', 'B_ir2', 0), 'A_o1', 0), (('B_o3', 'B_ir3', 0), 'A_o0', -25), (('B_o2', 'B_ir2', 0), 'A_o2', -25), (('A_o1', 'A_ir1', 0), 'B_o2', -40), (('B_o0', 'B_ir0', 0), 'B_o2', -45), (('A_o0', 'A_ir0', 0), 'B_o0', -40)],
+        "static": [],
+    },
+    # DI10:13  LRLRLRRRLR (LLLLRRRRRR)  cc_conflict=True  delay plans solving it (r0/r1): 41/100 best (0, 6, 3, 6, 3, 4, 3, 2, 0, 2) T=14 / 40/100 best (0, 6, 3, 6, 3, 4, 3, 2, 0, 2) T=14
+    {
+        "agents": [(('A_o0', 'A_ir0', 0), 'B_o2', -45), (('B_o3', 'B_ir3', 0), 'B_o0', 0), (('B_o2', 'B_ir2', 0), 'A_o0', -50), (('A_o1', 'A_ir1', 0), 'A_o2', -20), (('A_o0', 'A_ir0', 0), 'B_o0', -30), (('A_o1', 'A_ir1', 0), 'A_o2', -45), (('A_o2', 'A_ir2', 0), 'B_o3', -25), (('A_o0', 'A_ir0', 0), 'A_o1', -10), (('B_o2', 'B_ir2', 0), 'A_o1', -5), (('B_o0', 'B_ir0', 0), 'A_o0', -50)],
+        "static": [],
+    },
+    # DI10:14  RLSLLLRRRR (LLLLRRRRRS)  cc_conflict=True  delay plans solving it (r0/r1): 22/100 best (4, 1, 2, 0, 6, 0, 1, 3, 2, 1) T=14 / 20/100 best (4, 1, 2, 0, 6, 0, 1, 3, 2, 1) T=14
+    {
+        "agents": [(('B_o0', 'B_ir0', 0), 'A_o0', 0), (('B_o2', 'B_ir2', 0), 'A_o1', -30), (('B_o3', 'B_ir3', 0), 'A_o2', 0), (('A_o0', 'A_ir0', 0), 'B_o2', -15), (('B_o3', 'B_ir3', 0), 'B_o2', -25), (('A_o0', 'A_ir0', 0), 'B_o3', -30), (('A_o2', 'A_ir2', 0), 'B_o3', -5), (('A_o2', 'A_ir2', 0), 'B_o0', -50), (('A_o1', 'A_ir1', 0), 'A_o2', -40), (('B_o3', 'B_ir3', 0), 'B_o0', -50)],
+        "static": [],
+    },
+    # DI10:15  LLRRLSRRSL (LLLLRRRRSS)  cc_conflict=True  delay plans solving it (r0/r1): 32/100 best (1, 3, 0, 0, 1, 6, 0, 0, 2, 0) T=13 / 32/100 best (1, 3, 0, 0, 1, 6, 0, 0, 2, 0) T=13
+    {
+        "agents": [(('B_o2', 'B_ir2', 0), 'A_o1', 0), (('A_o0', 'A_ir0', 0), 'B_o2', -10), (('B_o3', 'B_ir3', 0), 'B_o0', 0), (('A_o2', 'A_ir2', 0), 'B_o2', 0), (('B_o2', 'B_ir2', 0), 'A_o0', -25), (('B_o0', 'B_ir0', 0), 'B_o2', -45), (('A_o2', 'A_ir2', 0), 'B_o2', -20), (('B_o0', 'B_ir0', 0), 'A_o1', 0), (('B_o2', 'B_ir2', 0), 'B_o0', -50), (('A_o1', 'A_ir1', 0), 'A_o0', -35)],
+        "static": [],
+    },
+    # DI10:16  LLRLLSRSRS (LLLLRRRSSS)  cc_conflict=True  delay plans solving it (r0/r1): 38/100 best (0, 3, 0, 2, 0, 2, 2, 1, 2, 1) T=14 / 38/100 best (0, 3, 0, 2, 0, 2, 2, 1, 2, 1) T=14
+    {
+        "agents": [(('B_o0', 'B_ir0', 0), 'B_o3', -25), (('B_o3', 'B_ir3', 0), 'B_o2', -10), (('A_o0', 'A_ir0', 0), 'A_o1', -50), (('B_o2', 'B_ir2', 0), 'A_o0', -20), (('B_o2', 'B_ir2', 0), 'A_o0', -50), (('B_o3', 'B_ir3', 0), 'A_o1', -35), (('B_o0', 'B_ir0', 0), 'A_o2', 0), (('A_o2', 'A_ir2', 0), 'A_o0', -20), (('B_o2', 'B_ir2', 0), 'B_o3', 0), (('A_o1', 'A_ir1', 0), 'B_o2', -20)],
+        "static": [],
+    },
+    # DI10:17  RSLSLSLRLS (LLLLRRSSSS)  cc_conflict=True  delay plans solving it (r0/r1): 19/100 best (0, 3, 0, 2, 0, 2, 2, 1, 2, 1) T=13 / 19/100 best (0, 3, 0, 2, 0, 2, 2, 1, 2, 1) T=13
+    {
+        "agents": [(('A_o2', 'A_ir2', 0), 'B_o3', -35), (('B_o3', 'B_ir3', 0), 'A_o2', -30), (('B_o2', 'B_ir2', 0), 'A_o0', -40), (('B_o0', 'B_ir0', 0), 'B_o2', 0), (('B_o2', 'B_ir2', 0), 'A_o2', -25), (('A_o1', 'A_ir1', 0), 'B_o2', -15), (('B_o2', 'B_ir2', 0), 'A_o1', -10), (('A_o2', 'A_ir2', 0), 'B_o0', -15), (('A_o0', 'A_ir0', 0), 'B_o2', -25), (('B_o0', 'B_ir0', 0), 'B_o2', -20)],
+        "static": [],
+    },
+    # DI10:18  LLSSSLRSLS (LLLLRSSSSS)  cc_conflict=True  delay plans solving it (r0/r1): 23/100 best (1, 3, 0, 0, 1, 6, 0, 0, 2, 0) T=15 / 23/100 best (1, 3, 0, 0, 1, 6, 0, 0, 2, 0) T=15
+    {
+        "agents": [(('B_o2', 'B_ir2', 0), 'A_o2', -45), (('B_o2', 'B_ir2', 0), 'A_o1', -10), (('B_o3', 'B_ir3', 0), 'A_o0', -10), (('A_o0', 'A_ir0', 0), 'A_o2', -50), (('B_o3', 'B_ir3', 0), 'A_o1', -35), (('A_o0', 'A_ir0', 0), 'B_o3', -25), (('A_o2', 'A_ir2', 0), 'B_o2', 0), (('A_o1', 'A_ir1', 0), 'B_o3', -30), (('B_o0', 'B_ir0', 0), 'B_o3', -10), (('A_o1', 'A_ir1', 0), 'B_o2', -5)],
+        "static": [],
+    },
+    # DI10:19  SSLSLSLSLS (LLLLSSSSSS)  cc_conflict=True  delay plans solving it (r0/r1): 46/100 best (0, 3, 0, 2, 0, 2, 2, 1, 2, 1) T=13 / 46/100 best (0, 3, 0, 2, 0, 2, 2, 1, 2, 1) T=13
+    {
+        "agents": [(('B_o0', 'B_ir0', 0), 'B_o2', -50), (('B_o3', 'B_ir3', 0), 'A_o2', -35), (('B_o3', 'B_ir3', 0), 'B_o2', -20), (('B_o2', 'B_ir2', 0), 'B_o0', -20), (('A_o0', 'A_ir0', 0), 'B_o2', -45), (('B_o3', 'B_ir3', 0), 'A_o1', -5), (('B_o0', 'B_ir0', 0), 'B_o3', -10), (('A_o1', 'A_ir1', 0), 'B_o0', -50), (('B_o2', 'B_ir2', 0), 'A_o2', -40), (('A_o0', 'A_ir0', 0), 'A_o2', -5)],
+        "static": [],
+    },
+    # DI10:20  RSLRLLRRRR (LLLRRRRRRS)  cc_conflict=True  delay plans solving it (r0/r1): 12/100 best (1, 3, 2, 4, 3, 1, 6, 0, 1, 4) T=16 / 13/100 best (1, 3, 2, 4, 3, 1, 6, 0, 1, 4) T=16
+    {
+        "agents": [(('A_o2', 'A_ir2', 0), 'B_o2', -15), (('B_o3', 'B_ir3', 0), 'A_o0', -35), (('A_o0', 'A_ir0', 0), 'B_o0', -35), (('B_o0', 'B_ir0', 0), 'A_o2', 0), (('A_o0', 'A_ir0', 0), 'B_o0', -15), (('B_o3', 'B_ir3', 0), 'B_o2', -10), (('A_o1', 'A_ir1', 0), 'A_o2', -10), (('A_o2', 'A_ir2', 0), 'B_o3', -40), (('A_o2', 'A_ir2', 0), 'B_o2', 0), (('B_o0', 'B_ir0', 0), 'A_o1', -35)],
+        "static": [],
+    },
+    # DI10:21  LRSLRRRSRL (LLLRRRRRSS)  cc_conflict=True  delay plans solving it (r0/r1): 10/100 best (1, 1, 6, 3, 3, 2, 3, 0, 3, 4) T=15 / 11/100 best (2, 0, 2, 1, 4, 0, 0, 2, 2, 6) T=15
+    {
+        "agents": [(('B_o2', 'B_ir2', 0), 'A_o0', -30), (('B_o2', 'B_ir2', 0), 'B_o3', -10), (('B_o3', 'B_ir3', 0), 'A_o0', -15), (('A_o2', 'A_ir2', 0), 'A_o1', -50), (('B_o0', 'B_ir0', 0), 'A_o0', -35), (('B_o0', 'B_ir0', 0), 'A_o2', -10), (('A_o2', 'A_ir2', 0), 'B_o3', -5), (('A_o1', 'A_ir1', 0), 'B_o0', -50), (('A_o2', 'A_ir2', 0), 'B_o0', -35), (('A_o0', 'A_ir0', 0), 'B_o0', -40)],
+        "static": [],
+    },
+    # DI10:22  LRRSRSRSLL (LLLRRRRSSS)  cc_conflict=True  delay plans solving it (r0/r1): 28/100 best (3, 4, 1, 4, 2, 1, 1, 0, 4, 0) T=12 / 25/100 best (3, 4, 1, 4, 2, 1, 1, 0, 4, 0) T=12
+    {
+        "agents": [(('B_o2', 'B_ir2', 0), 'A_o2', 0), (('B_o3', 'B_ir3', 0), 'B_o0', -5), (('A_o2', 'A_ir2', 0), 'B_o3', -35), (('A_o0', 'A_ir0', 0), 'A_o2', -30), (('B_o0', 'B_ir0', 0), 'A_o0', -35), (('A_o1', 'A_ir1', 0), 'B_o2', -40), (('A_o2', 'A_ir2', 0), 'B_o2', -20), (('B_o0', 'B_ir0', 0), 'B_o2', -15), (('B_o3', 'B_ir3', 0), 'B_o2', -30), (('A_o2', 'A_ir2', 0), 'A_o1', -5)],
+        "static": [],
+    },
+    # DI10:23  LRSLRSSLSR (LLLRRRSSSS)  cc_conflict=True  delay plans solving it (r0/r1): 16/100 best (0, 4, 2, 3, 2, 0, 4, 0, 3, 0) T=14 / 16/100 best (0, 4, 2, 3, 2, 0, 4, 0, 3, 0) T=14
+    {
+        "agents": [(('A_o1', 'A_ir1', 0), 'A_o0', -40), (('A_o2', 'A_ir2', 0), 'B_o0', -40), (('B_o2', 'B_ir2', 0), 'B_o0', -15), (('A_o0', 'A_ir0', 0), 'B_o0', -5), (('A_o2', 'A_ir2', 0), 'B_o3', -15), (('B_o3', 'B_ir3', 0), 'A_o1', -50), (('B_o3', 'B_ir3', 0), 'A_o2', -5), (('B_o0', 'B_ir0', 0), 'B_o3', -40), (('A_o0', 'A_ir0', 0), 'A_o2', -50), (('B_o0', 'B_ir0', 0), 'A_o0', -10)],
+        "static": [],
+    },
+    # DI10:24  LRLLSSSRSS (LLLRRSSSSS)  cc_conflict=True  delay plans solving it (r0/r1): 30/100 best (3, 1, 4, 3, 2, 0, 3, 2, 2, 4) T=15 / 30/100 best (3, 1, 4, 3, 2, 0, 3, 2, 2, 4) T=15
+    {
+        "agents": [(('B_o2', 'B_ir2', 0), 'A_o0', -40), (('B_o0', 'B_ir0', 0), 'A_o1', -5), (('A_o0', 'A_ir0', 0), 'B_o3', -50), (('A_o0', 'A_ir0', 0), 'B_o3', -15), (('B_o3', 'B_ir3', 0), 'A_o1', -45), (('A_o1', 'A_ir1', 0), 'B_o3', -30), (('B_o3', 'B_ir3', 0), 'A_o1', -15), (('A_o2', 'A_ir2', 0), 'B_o0', -35), (('B_o0', 'B_ir0', 0), 'B_o2', -50), (('B_o2', 'B_ir2', 0), 'B_o0', -25)],
+        "static": [],
+    },
+    # DI10:25  RSLSSLSLSS (LLLRSSSSSS)  cc_conflict=True  delay plans solving it (r0/r1): 25/100 best (6, 6, 0, 0, 0, 3, 4, 2, 2, 1) T=14 / 28/100 best (6, 6, 0, 0, 0, 3, 4, 2, 2, 1) T=14
+    {
+        "agents": [(('A_o2', 'A_ir2', 0), 'B_o0', 0), (('B_o0', 'B_ir0', 0), 'B_o2', -25), (('A_o0', 'A_ir0', 0), 'B_o0', -35), (('A_o1', 'A_ir1', 0), 'B_o2', 0), (('B_o2', 'B_ir2', 0), 'B_o0', -25), (('B_o2', 'B_ir2', 0), 'A_o1', -50), (('B_o3', 'B_ir3', 0), 'A_o1', -35), (('A_o0', 'A_ir0', 0), 'B_o3', -50), (('A_o1', 'A_ir1', 0), 'B_o3', -50), (('A_o2', 'A_ir2', 0), 'A_o0', -40)],
+        "static": [],
+    },
+    # DI10:26  RRRLRRRLSR (LLRRRRRRRS)  cc_conflict=True  delay plans solving it (r0/r1): 29/100 best (1, 0, 2, 2, 0, 4, 1, 0, 3, 2) T=14 / 29/100 best (1, 0, 2, 2, 0, 4, 1, 0, 3, 2) T=14
+    {
+        "agents": [(('A_o2', 'A_ir2', 0), 'B_o2', -5), (('A_o2', 'A_ir2', 0), 'B_o0', -50), (('B_o3', 'B_ir3', 0), 'B_o0', -10), (('A_o0', 'A_ir0', 0), 'B_o3', -45), (('B_o0', 'B_ir0', 0), 'A_o2', -15), (('A_o1', 'A_ir1', 0), 'A_o2', -35), (('A_o0', 'A_ir0', 0), 'A_o1', -15), (('A_o1', 'A_ir1', 0), 'A_o0', -5), (('B_o3', 'B_ir3', 0), 'A_o0', -25), (('B_o0', 'B_ir0', 0), 'A_o1', -30)],
+        "static": [],
+    },
+    # DI10:27  RRSRRLLRSR (LLRRRRRRSS)  cc_conflict=True  delay plans solving it (r0/r1): 20/100 best (1, 0, 2, 2, 0, 4, 1, 0, 3, 2) T=13 / 20/100 best (1, 0, 2, 2, 0, 4, 1, 0, 3, 2) T=13
+    {
+        "agents": [(('B_o0', 'B_ir0', 0), 'A_o2', -5), (('A_o2', 'A_ir2', 0), 'B_o2', -35), (('B_o3', 'B_ir3', 0), 'A_o0', -10), (('A_o2', 'A_ir2', 0), 'B_o0', -20), (('A_o0', 'A_ir0', 0), 'A_o1', -35), (('A_o1', 'A_ir1', 0), 'A_o0', -10), (('B_o2', 'B_ir2', 0), 'A_o0', -30), (('A_o0', 'A_ir0', 0), 'A_o1', 0), (('B_o3', 'B_ir3', 0), 'A_o2', -35), (('A_o2', 'A_ir2', 0), 'B_o3', -5)],
+        "static": [],
+    },
+    # DI10:28  SLSLRRRRRS (LLRRRRRSSS)  cc_conflict=True  delay plans solving it (r0/r1): 23/100 best (2, 3, 3, 2, 1, 3, 0, 2, 1, 4) T=16 / 23/100 best (2, 3, 3, 2, 1, 3, 0, 2, 1, 4) T=16
+    {
+        "agents": [(('B_o3', 'B_ir3', 0), 'A_o0', -45), (('B_o0', 'B_ir0', 0), 'B_o3', -15), (('B_o3', 'B_ir3', 0), 'A_o0', 0), (('B_o2', 'B_ir2', 0), 'A_o0', -30), (('A_o2', 'A_ir2', 0), 'B_o3', -50), (('A_o2', 'A_ir2', 0), 'B_o0', -10), (('B_o0', 'B_ir0', 0), 'A_o2', -50), (('B_o3', 'B_ir3', 0), 'B_o0', -15), (('A_o2', 'A_ir2', 0), 'B_o0', -30), (('A_o1', 'A_ir1', 0), 'B_o2', -15)],
+        "static": [],
+    },
+    # DI10:29  LRSSSSRLRR (LLRRRRSSSS)  cc_conflict=True  delay plans solving it (r0/r1): 29/100 best (3, 1, 0, 4, 3, 2, 1, 2, 3, 1) T=15 / 28/100 best (3, 1, 0, 4, 3, 2, 1, 2, 3, 1) T=15
+    {
+        "agents": [(('B_o2', 'B_ir2', 0), 'A_o0', -25), (('B_o0', 'B_ir0', 0), 'A_o2', -30), (('A_o1', 'A_ir1', 0), 'B_o2', -25), (('A_o1', 'A_ir1', 0), 'B_o3', -45), (('B_o3', 'B_ir3', 0), 'A_o2', -5), (('B_o3', 'B_ir3', 0), 'A_o1', -45), (('B_o0', 'B_ir0', 0), 'A_o1', 0), (('A_o0', 'A_ir0', 0), 'B_o0', -15), (('A_o0', 'A_ir0', 0), 'A_o1', -30), (('A_o1', 'A_ir1', 0), 'A_o2', -10)],
+        "static": [],
+    },
+    # DI10:30  SRRLSSSSRL (LLRRRSSSSS)  cc_conflict=True  delay plans solving it (r0/r1): 39/100 best (1, 2, 1, 2, 3, 1, 3, 0, 2, 1) T=14 / 37/100 best (1, 2, 1, 2, 3, 1, 3, 0, 2, 1) T=14
+    {
+        "agents": [(('B_o3', 'B_ir3', 0), 'A_o0', -50), (('A_o1', 'A_ir1', 0), 'A_o2', -45), (('A_o2', 'A_ir2', 0), 'B_o3', -45), (('A_o0', 'A_ir0', 0), 'B_o3', -40), (('B_o3', 'B_ir3', 0), 'A_o0', -30), (('B_o0', 'B_ir0', 0), 'B_o2', -50), (('A_o1', 'A_ir1', 0), 'B_o0', -10), (('A_o0', 'A_ir0', 0), 'A_o2', -25), (('B_o0', 'B_ir0', 0), 'A_o1', -10), (('A_o2', 'A_ir2', 0), 'A_o1', -15)],
+        "static": [],
+    },
+    # DI10:31  RSLSSSLSSR (LLRRSSSSSS)  cc_conflict=True  delay plans solving it (r0/r1): 22/100 best (1, 4, 2, 4, 4, 6, 0, 1, 1, 0) T=14 / 23/100 best (1, 4, 2, 4, 4, 6, 0, 1, 1, 0) T=14
+    {
+        "agents": [(('B_o0', 'B_ir0', 0), 'A_o0', -40), (('B_o2', 'B_ir2', 0), 'B_o0', 0), (('A_o0', 'A_ir0', 0), 'B_o2', -15), (('A_o1', 'A_ir1', 0), 'B_o2', -40), (('A_o1', 'A_ir1', 0), 'B_o3', -15), (('A_o2', 'A_ir2', 0), 'A_o0', -45), (('A_o2', 'A_ir2', 0), 'A_o1', -20), (('A_o0', 'A_ir0', 0), 'A_o2', -35), (('B_o3', 'B_ir3', 0), 'A_o2', 0), (('B_o0', 'B_ir0', 0), 'A_o2', -25)],
+        "static": [],
+    },
 ]
 
 conflict_scenarios_di12 = [
