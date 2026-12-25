@@ -40,7 +40,12 @@ E5_ROOT = os.path.join(_REPO, "results", "E5")
 def make_policy(rule: str, params: dict):
     if rule == "fcfs":   # on the roundabout (MAPS_ROAD) the roundabout scheduler (src/baseline/rb_sched.py)
         from src.baseline.rb_sched import make_scheduler
-        return make_scheduler(**params)
+        weak = {k[len("corrupt_"):]: params[k] for k in params if k.startswith("corrupt_")}
+        base = make_scheduler(**{k: v for k, v in params.items() if not k.startswith("corrupt")})
+        if params.get("corrupt"):   # the scheduler that makes the labels of --aux-corrupt, driving the cars itself
+            from src.baseline.weak_sched import WeakScheduler
+            return WeakScheduler(base, params["corrupt"], **weak)
+        return base
     if rule == "traffic_light":
         from src.baseline.traffic_light import FixedTimeLightPolicy
         return FixedTimeLightPolicy(**params)

@@ -245,6 +245,7 @@ class Replay:
 
 class QMixLearner:
     z_train_channel = False      # for learners pickled before the option existed
+    aux_corrupt = 0.0
 
     def __init__(self, method: str, a: dict):
         self.method, self.a = method, a
@@ -321,6 +322,15 @@ class QMixLearner:
             from src.baseline.rb_sched import make_scheduler   # intersection: fcfs.FCFSReservationPolicy
             self._fcfs = make_scheduler(margin=float(a.get("aux_fcfs_margin") or 0.25),
                                         box=float(a.get("aux_fcfs_box") or 11.0))
+        # --aux-corrupt P: the labels come from a scheduler that makes mistakes (src/baseline/weak_sched.py)
+        self.aux_corrupt = float(a.get("aux_corrupt") or 0.0)
+        if self.aux_corrupt > 0:
+            if self._fcfs is None:
+                raise ValueError("--aux-corrupt needs the scheduler's labels (--aux-target sched / both)")
+            from src.baseline.weak_sched import WeakScheduler
+            self._fcfs = WeakScheduler(self._fcfs, self.aux_corrupt, seed=int(a.get("seed") or 0),
+                                       hold=int(a.get("aux_corrupt_hold") or 4),
+                                       mode=str(a.get("aux_corrupt_mode") or "random"))
         # ── P0 (z-coordination plan) ──
         self.master_arch = str(a.get("master_arch") or "mlp") if hm else "mlp"      # M3
         self.z_discrete = int(a.get("z_discrete") or 0) if hm else 0                # M4
