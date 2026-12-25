@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-ds/results/SS/DS10C/d16/seed_1050/snap_8000,/home/gillif/projects/RL-ds/eval_manifests/SC10RW/eval_id.csv,trained,10,False,0.0,0.0,0,0.0,160,0.63125,0.36875,0.0,18.776249999999997,13.485148514851485,38d5635a014b04d6b4c222057cfb2cd47ab9c0c90b2b7d796f4831769cd903b2
