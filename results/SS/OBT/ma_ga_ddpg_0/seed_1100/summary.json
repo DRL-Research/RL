@@ -1,0 +1,8 @@
+{
+  "method": "ma_ga_ddpg",
+  "episodes": 12000,
+  "training_collisions": 4833,
+  "arrival_rate_avg_pct": 72.31333333333333,
+  "arrival_rate_last50_pct": 77.2,
+  "wallclock_min": 600.12
+}

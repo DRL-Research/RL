@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-ds/results/SS/OBT/social_attention_4/seed_1101/snap_8000,/home/gillif/projects/RL-ds/eval_manifests/SC10RW/eval_val.csv,na,10,False,0.0,0.0,0,0.0,160,0.8375,0.1625,0.0,14.852500000000001,16.432835820895523,404f40605f0a4859d877c7e2d1d630ee5b50896ee5689b1cb566f9eb8ef0aa82

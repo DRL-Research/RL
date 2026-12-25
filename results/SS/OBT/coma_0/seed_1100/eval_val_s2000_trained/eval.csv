@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-ds/results/SS/OBT/coma_0/seed_1100/snap_2000,/home/gillif/projects/RL-ds/eval_manifests/SC10RW/eval_val.csv,na,10,False,0.0,0.0,0,0.0,160,0.05,0.95,0.0,41.739374999999995,9.5,158c5d420f02ff3e2a5a8a6a1bfe373a2d3962b6abca03f2af46bdf14aff1772
