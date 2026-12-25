@@ -244,6 +244,8 @@ class Replay:
 
 
 class QMixLearner:
+    z_train_channel = False      # for learners pickled before the option existed
+
     def __init__(self, method: str, a: dict):
         self.method, self.a = method, a
         self.gamma = float(a.get("gamma", 0.99))
@@ -364,6 +366,14 @@ class QMixLearner:
         # delivered z; the first z of an episode is always delivered).
         self.eval_z_latency, self.eval_z_loss_p = 0, 0.0
         self._z_hist, self._z_rx, self.z_packets_lost = [], None, 0
+        # --z-train-latency K / --z-train-loss P: the same channel while TRAINING. Every episode draws a delay from
+        # 0..K steps and a loss rate from [0, P]. Replay stores, for every step, the state whose message the Workers
+        # held, so the TD and auxiliary losses see the message as it was received. Off by default.
+        self.z_train_latency, self.z_train_loss = int(a.get("z_train_latency") or 0), float(a.get("z_train_loss") or 0.0)
+        self.z_train_channel = self.has_master and (self.z_train_latency > 0 or self.z_train_loss > 0)
+        if self.z_train_channel and (self.z_period != 1 or self.z_control != "none"):
+            raise ValueError("--z-train-latency / --z-train-loss need --z-period 1 and --z-control none")
+        self._ep_latency, self._ep_loss, self._z_src = 0, 0.0, []
         self._training = True
         self._sync()
         lr = float(a.get("lr", 5e-4))
@@ -438,6 +448,9 @@ class QMixLearner:
         --z-control shuffled, move the finished episode's states into the bank)."""
         self._plan_step, self._plan_z = 0, None
         self._z_hist, self._z_rx = [], None
+        if self.z_train_channel:
+            self._ep_latency, self._ep_loss = random.randint(0, self.z_train_latency), random.uniform(0.0, self.z_train_loss)
+            self._z_src = []
         if self._fcfs is not None:
             self._fcfs.episode_reset()
             self._sched_buf = []
@@ -474,6 +487,12 @@ class QMixLearner:
         z = self._plan_z
         if not train and (self.eval_z_latency > 0 or self.eval_z_loss_p > 0):
             z = self._z_channel(z)
+        elif train and self.z_train_channel:
+            self._z_hist.append(z)
+            t = len(self._z_hist) - 1
+            lost = bool(self._z_src) and random.random() < self._ep_loss
+            self._z_src.append(self._z_src[-1] if lost else max(0, t - self._ep_latency))
+            z = self._z_hist[self._z_src[-1]]
         self.last_z = z[0].numpy().copy()
         return self.q(self._with_z(o.unsqueeze(0), z))
 
@@ -540,13 +559,22 @@ class QMixLearner:
                 ck = canon_k(gs[0])
                 gs, ngs = canon_gs(gs, ck), canon_gs(ngs, ck)
             p = lambda t: (t // k) * k
-            sp = np.stack([gs[p(t)] for t in range(T)]) if T else gs
-            nsp = np.stack([(gs[p(t + 1)] if t + 1 < T else (ngs[t] if (t + 1) % k == 0 else gs[p(t)]))
-                            for t in range(T)]) if T else ngs
+            if self.z_train_channel:
+                src = self._z_src if len(self._z_src) == T else list(range(T))
+                if T:      # message held at the bootstrap state of the last step: delayed as usual, not lost
+                    last = max(0, T - self._ep_latency)
+                    sp = gs[np.array(src)]
+                    nsp = np.concatenate([sp[1:], (ngs[-1:] if last == T else gs[last:last + 1])])
+                else:
+                    sp, nsp = gs, ngs
+            else:
+                sp = np.stack([gs[p(t)] for t in range(T)]) if T else gs
+                nsp = np.stack([(gs[p(t + 1)] if t + 1 < T else (ngs[t] if (t + 1) % k == 0 else gs[p(t)]))
+                                for t in range(T)]) if T else ngs
             self.replay.add_plan(sp, nsp)
         if self.aux_sched:
             k = self.z_period
-            p = lambda t: (t // k) * k
+            p = (lambda t: self._z_src[t]) if self.z_train_channel and len(self._z_src) == T else (lambda t: (t // k) * k)
             buf = self._sched_buf
             if len(buf) == T:     # target at the plan step p(t) (aligned with sp)
                 go = np.stack([buf[p(t)][0] for t in range(T)])
@@ -558,7 +586,7 @@ class QMixLearner:
             if self._fcfs is not None:
                 self._fcfs.episode_reset()
         self._plan_step, self._plan_z = 0, None   # also reset if the caller has no episode_reset hook
-        self._z_hist, self._z_rx = [], None
+        self._z_hist, self._z_rx, self._z_src = [], None, []
         self.episodes += 1
         self.eps = max(self.eps_final, 1.0 - (1.0 - self.eps_final) * self.episodes / self.eps_decay)
         if self.episodes % self.target_every == 0:

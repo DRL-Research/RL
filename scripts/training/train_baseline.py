@@ -105,6 +105,8 @@ def parse_args(argv=None):
     # MAPS-Q v3 (all off by default)
     p.add_argument("--z-residual", action="store_true", help="maps_q: Q = base(o) + delta(o,z), delta zero-init.")
     p.add_argument("--z-dropout", type=float, default=0.0, help="maps_q: P(z zeroed per sample) in training.")
+    p.add_argument("--z-train-latency", type=int, default=0, help="maps_q: per-episode message delay drawn from 0..K steps in training.")
+    p.add_argument("--z-train-loss", type=float, default=0.0, help="maps_q: per-episode message loss rate drawn from [0, P] in training.")
     p.add_argument("--z-warmup-frac", type=float, default=0.0, help="maps_q: z = 0 for this fraction of episodes.")
     p.add_argument("--per-agent-z", action="store_true", help="maps_q: Master outputs one z_i per controlled car.")
     p.add_argument("--mixer-z", action="store_true", help="maps_q + qmix mixer: hyper-net conditioned on z, not s.")

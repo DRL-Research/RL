@@ -1,0 +1,285 @@
+{
+ "round": "LC10",
+ "layout": "SC10RW",
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "arms": {
+  "maps_channel": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --z-train-latency 2 --z-train-loss 0.5"
+ },
+ "arm_seeds": {
+  "maps_channel": [
+   2600,
+   2601,
+   2602,
+   2603,
+   2604,
+   2605,
+   2606,
+   2607,
+   2608,
+   2609,
+   2610,
+   2611,
+   2612,
+   2613,
+   2614,
+   2615,
+   2616,
+   2617,
+   2618,
+   2619
+  ]
+ },
+ "seeds": [
+  2600,
+  2601,
+  2602,
+  2603,
+  2604,
+  2605,
+  2606,
+  2607,
+  2608,
+  2609,
+  2610,
+  2611,
+  2612,
+  2613,
+  2614,
+  2615,
+  2616,
+  2617,
+  2618,
+  2619
+ ],
+ "alpha_one_sided": 0.0125,
+ "analyse": "scripts/analysis/2026-12-25-equal-seeds-analyse.py",
+ "families": [
+  [
+   [
+    "maps_channel",
+    "q_both"
+   ]
+  ]
+ ],
+ "sources": {
+  "maps_channel": [
+   [
+    "LC10",
+    "maps_channel",
+    [
+     2600,
+     2601,
+     2602,
+     2603,
+     2604,
+     2605,
+     2606,
+     2607,
+     2608,
+     2609,
+     2610,
+     2611,
+     2612,
+     2613,
+     2614,
+     2615,
+     2616,
+     2617,
+     2618,
+     2619
+    ]
+   ]
+  ],
+  "q_both": [
+   [
+    "C7",
+    "q_both",
+    [
+     70,
+     71,
+     72,
+     73,
+     74,
+     75,
+     76,
+     77,
+     78,
+     79,
+     80,
+     81,
+     82,
+     83,
+     84,
+     85,
+     86,
+     87,
+     88,
+     89,
+     90,
+     91,
+     92,
+     93,
+     94,
+     95,
+     96,
+     97,
+     98,
+     99
+    ]
+   ]
+  ]
+ },
+ "cpu_pin": "BGU cluster AMD cpu128 only (--constraint=cpu128), no time limit, no --nice, 2 CPUs per 2-job shard",
+ "endpoints": [
+  "lat2",
+  "loss50"
+ ],
+ "described": [
+  "id",
+  "auc_id",
+  "lat1",
+  "loss25"
+ ],
+ "shift_evals": {
+  "lat1": {
+   "manifest": "SC10RW/eval_id.csv",
+   "args": [
+    "--z-latency",
+    "1"
+   ]
+  },
+  "lat2": {
+   "manifest": "SC10RW/eval_id.csv",
+   "args": [
+    "--z-latency",
+    "2"
+   ]
+  },
+  "loss25": {
+   "manifest": "SC10RW/eval_id.csv",
+   "args": [
+    "--z-loss-p",
+    "0.25"
+   ]
+  },
+  "loss50": {
+   "manifest": "SC10RW/eval_id.csv",
+   "args": [
+    "--z-loss-p",
+    "0.5"
+   ]
+  }
+ },
+ "shards": [
+  [
+   [
+    "maps_channel",
+    2600
+   ],
+   [
+    "maps_channel",
+    2601
+   ]
+  ],
+  [
+   [
+    "maps_channel",
+    2602
+   ],
+   [
+    "maps_channel",
+    2603
+   ]
+  ],
+  [
+   [
+    "maps_channel",
+    2604
+   ],
+   [
+    "maps_channel",
+    2605
+   ]
+  ],
+  [
+   [
+    "maps_channel",
+    2606
+   ],
+   [
+    "maps_channel",
+    2607
+   ]
+  ],
+  [
+   [
+    "maps_channel",
+    2608
+   ],
+   [
+    "maps_channel",
+    2609
+   ]
+  ],
+  [
+   [
+    "maps_channel",
+    2610
+   ],
+   [
+    "maps_channel",
+    2611
+   ]
+  ],
+  [
+   [
+    "maps_channel",
+    2612
+   ],
+   [
+    "maps_channel",
+    2613
+   ]
+  ],
+  [
+   [
+    "maps_channel",
+    2614
+   ],
+   [
+    "maps_channel",
+    2615
+   ]
+  ],
+  [
+   [
+    "maps_channel",
+    2616
+   ],
+   [
+    "maps_channel",
+    2617
+   ]
+  ],
+  [
+   [
+    "maps_channel",
+    2618
+   ],
+   [
+    "maps_channel",
+    2619
+   ]
+  ]
+ ]
+}
