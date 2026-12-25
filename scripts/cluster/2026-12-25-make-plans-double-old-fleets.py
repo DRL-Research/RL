@@ -1,6 +1,6 @@
 """Plans of docs/reports/2026-12-25/2026-12-25-preregistration-double-old-fleets.md.
 
-  python scripts/cluster/2026-12-25-make-plans-double-old-fleets.py now    DD8/10/12, LC10, FL14/16 and the Mac round MZ8
+  python scripts/cluster/2026-12-25-make-plans-double-old-fleets.py now    DD8/10/12, LC10, QL10/12, FL14/16 and the Mac round MZ8
   python scripts/cluster/2026-12-25-make-plans-double-old-fleets.py old    OB8/10/12 and OD8/10/12, from results/SS/OBT/OBT_look.json
 """
 import importlib.util
@@ -46,6 +46,11 @@ def now():
           [[["maps_channel", "q_both"]]], {"q_both": [["C7", "q_both", r(70, 30)]]}, alpha_one_sided=0.0125,
           endpoints=["lat2", "loss50"], described=["id", "auc_id", "lat1", "loss25"],
           shift_evals={k: {"manifest": "SC10RW/eval_id.csv", "args": a} for k, a in checks.items()})
+    labels = ("--method qmix --own-obs egof --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 "
+              "--updates-per-episode 4 --agent-aux 1.0 --aux-target both")     # MAPS's training settings and labels, no message
+    for n, first in ((10, 2640), (12, 2660)):
+        write(f"QL{n}", f"SC{n}RW", {"qmix_maps_settings": labels}, {"qmix_maps_settings": 20}, first, [[["q_both", "qmix_maps_settings"]]],
+              {"q_both": MAPS_SINGLE[n]})
     pair = {a: eq.MAIN[a] for a in ("q_both", "qmix")}
     write("FL14", "SC14RW", pair, {a: 20 for a in pair}, 2700, [[["q_both", "qmix"]]], {})
     mix = " --mix-layouts SC8RW,SC10RW,SC12RW,SC14RW"

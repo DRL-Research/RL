@@ -20,6 +20,12 @@ round is read once, when complete, and reported whatever the outcome. Final succ
 - Tests: better than the main MAPS (C7, 30 seeds) with messages 2 steps late, and with 50% lost. One-sided, alpha 0.0125 each.
 - Described, not tested: normal conditions, 1 step late, 25% lost. A loss under normal conditions is reported next to any gain.
 
+## QL10, QL12: do the labels and MAPS's training settings explain the lead? (40 runs, added before submission)
+- LB10 and LB12 gave QMIX the labels but kept QMIX's own training settings. Here QMIX gets the labels and MAPS's settings (learning rate,
+  target update, batch size, four updates per episode), so only the Master and its message are missing. 20 seeds at 10 and at 12 cars.
+- Test: MAPS (all its seeds with the main settings) better. If it is not significant at a car count, the paper does not claim that the
+  message, rather than labels and settings, explains the lead there.
+
 ## FL14, FL16: larger fleets (120 runs)
 - MAPS and QMIX trained at 14 and at 16 cars, and both trained on 8, 10, 12 and 14 cars together and tested on 16, which they never saw. 20 seeds each.
 - Tests: MAPS better than QMIX at 14; at 16, separately for training at 16 and for mixed training (Holm over 2).

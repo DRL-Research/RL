@@ -1,0 +1,235 @@
+{
+ "round": "QL12",
+ "layout": "SC12RW",
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "arms": {
+  "qmix_maps_settings": "--method qmix --own-obs egof --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --agent-aux 1.0 --aux-target both"
+ },
+ "arm_seeds": {
+  "qmix_maps_settings": [
+   2660,
+   2661,
+   2662,
+   2663,
+   2664,
+   2665,
+   2666,
+   2667,
+   2668,
+   2669,
+   2670,
+   2671,
+   2672,
+   2673,
+   2674,
+   2675,
+   2676,
+   2677,
+   2678,
+   2679
+  ]
+ },
+ "seeds": [
+  2660,
+  2661,
+  2662,
+  2663,
+  2664,
+  2665,
+  2666,
+  2667,
+  2668,
+  2669,
+  2670,
+  2671,
+  2672,
+  2673,
+  2674,
+  2675,
+  2676,
+  2677,
+  2678,
+  2679
+ ],
+ "alpha_one_sided": 0.025,
+ "analyse": "scripts/analysis/2026-12-25-equal-seeds-analyse.py",
+ "families": [
+  [
+   [
+    "q_both",
+    "qmix_maps_settings"
+   ]
+  ]
+ ],
+ "sources": {
+  "q_both": [
+   [
+    "C8",
+    "q_both",
+    [
+     100,
+     101,
+     102,
+     103,
+     104,
+     105,
+     106,
+     107,
+     108,
+     109,
+     110,
+     111,
+     112,
+     113,
+     114,
+     115,
+     116,
+     117,
+     118,
+     119
+    ]
+   ]
+  ],
+  "qmix_maps_settings": [
+   [
+    "QL12",
+    "qmix_maps_settings",
+    [
+     2660,
+     2661,
+     2662,
+     2663,
+     2664,
+     2665,
+     2666,
+     2667,
+     2668,
+     2669,
+     2670,
+     2671,
+     2672,
+     2673,
+     2674,
+     2675,
+     2676,
+     2677,
+     2678,
+     2679
+    ]
+   ]
+  ]
+ },
+ "cpu_pin": "BGU cluster AMD cpu128 only (--constraint=cpu128), no time limit, no --nice, 2 CPUs per 2-job shard",
+ "shards": [
+  [
+   [
+    "qmix_maps_settings",
+    2660
+   ],
+   [
+    "qmix_maps_settings",
+    2661
+   ]
+  ],
+  [
+   [
+    "qmix_maps_settings",
+    2662
+   ],
+   [
+    "qmix_maps_settings",
+    2663
+   ]
+  ],
+  [
+   [
+    "qmix_maps_settings",
+    2664
+   ],
+   [
+    "qmix_maps_settings",
+    2665
+   ]
+  ],
+  [
+   [
+    "qmix_maps_settings",
+    2666
+   ],
+   [
+    "qmix_maps_settings",
+    2667
+   ]
+  ],
+  [
+   [
+    "qmix_maps_settings",
+    2668
+   ],
+   [
+    "qmix_maps_settings",
+    2669
+   ]
+  ],
+  [
+   [
+    "qmix_maps_settings",
+    2670
+   ],
+   [
+    "qmix_maps_settings",
+    2671
+   ]
+  ],
+  [
+   [
+    "qmix_maps_settings",
+    2672
+   ],
+   [
+    "qmix_maps_settings",
+    2673
+   ]
+  ],
+  [
+   [
+    "qmix_maps_settings",
+    2674
+   ],
+   [
+    "qmix_maps_settings",
+    2675
+   ]
+  ],
+  [
+   [
+    "qmix_maps_settings",
+    2676
+   ],
+   [
+    "qmix_maps_settings",
+    2677
+   ]
+  ],
+  [
+   [
+    "qmix_maps_settings",
+    2678
+   ],
+   [
+    "qmix_maps_settings",
+    2679
+   ]
+  ]
+ ]
+}
