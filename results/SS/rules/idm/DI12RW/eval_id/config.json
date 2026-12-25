@@ -1,0 +1,14 @@
+{
+  "method": "idm",
+  "args": {
+    "seed": 0,
+    "method": "idm",
+    "headway": 1.5,
+    "radius": 50.0,
+    "box": 10.0
+  },
+  "hierarchy_mode": "baseline",
+  "env_id": "RELintersection-v0",
+  "git_sha": "12b5f81789d67987f4a153f06a02bd9d934df3e7",
+  "experiment": "E5"
+}

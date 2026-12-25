@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/tmp/mg/results/E5/idm/DI8RW/eval_id,/tmp/mg/eval_manifests/DI8RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.3125,0.6875,0.0,39.7921875,12.2,97074a3e61df287dc24dd5044774a95019cd9c5e548e712aedb15376201d69eb
