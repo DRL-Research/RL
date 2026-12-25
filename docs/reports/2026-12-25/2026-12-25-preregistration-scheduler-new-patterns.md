@@ -36,3 +36,8 @@ leaving them out would favour MAPS. MAPS now has 10 / 45 / 30 seeds at 8 / 10 / 
 
 The cluster queue has not started this round. If the scenarios are ready first, it runs on one Mac instead, all methods on the same machine,
 on copies of the same trained models. Tests and the rule of a single read-out are unchanged.
+
+## One scenario at 12 cars (26 December, 00:45 Israel time, before any model ran on the 12-car patterns)
+
+Replayed on the Mac, one of the 96 scenarios (SC12N:16, rotation 3) is solved when every car keeps driving, so it does not test coordination on
+that machine. All 96 stay in the tests, as planned. The 12-car numbers without that scenario are reported beside them, without tests.
