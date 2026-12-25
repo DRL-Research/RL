@@ -191,6 +191,8 @@ def lane_overrides(i: int, p, v, present, follow_gap: float, rear_gap: float) ->
 # ── policy ────────────────────────────────────────────────────────────────────
 
 class FCFSReservationPolicy:
+    uncontrolled = frozenset()   # cars known not to obey (evaluation only, src/baseline/disturb.py); empty = the original rule
+
     def __init__(self, margin: float = 0.5, box: float = 11.0, follow_gap: float = 15.0, rear_gap: float = 25.0,
                  inside_v_floor: float = V_MIN, v_max: float = V_MAX):
         self.margin, self.box, self.follow_gap, self.rear_gap = float(margin), float(box), follow_gap, rear_gap
@@ -228,6 +230,10 @@ class FCFSReservationPolicy:
                 state[i] = "past"
             else:
                 self.arm[i] = arm_of(p[i])
+                if i in self.uncontrolled:   # like a background car: its predicted crossing cannot be moved
+                    state[i] = "uncontrolled"
+                    table.append((plan_interval(p[i], v[i], B, "go", self.v_max), self.arm[i], f"u{i}"))
+                    continue
                 pending.append(i)
         bg_table = list(table)
         go_iv = {i: plan_interval(p[i], v[i], B, "go", self.v_max) for i in pending}

@@ -245,6 +245,7 @@ class Replay:
 
 class QMixLearner:
     z_train_channel = False      # for learners pickled before the option existed
+    eval_z_out_from, eval_z_out_zero = None, False   # eval only (src/baseline/disturb.py): no message from this step on
 
     def __init__(self, method: str, a: dict):
         self.method, self.a = method, a
@@ -485,7 +486,7 @@ class QMixLearner:
             self._plan_z = z
         self._plan_step += 1
         z = self._plan_z
-        if not train and (self.eval_z_latency > 0 or self.eval_z_loss_p > 0):
+        if not train and (self.eval_z_latency > 0 or self.eval_z_loss_p > 0 or self.eval_z_out_from is not None):
             z = self._z_channel(z)
         elif train and self.z_train_channel:
             self._z_hist.append(z)
@@ -499,6 +500,9 @@ class QMixLearner:
     def _z_channel(self, z):
         """Eval-only latency / loss on the per-step z (see eval_z_latency in __init__)."""
         self._z_hist.append(z)
+        if self.eval_z_out_from is not None and len(self._z_hist) > self.eval_z_out_from:   # roadside failure
+            self.z_packets_lost += 1
+            return torch.zeros_like(z) if self.eval_z_out_zero else self._z_rx
         k = int(self.eval_z_latency)
         sent = self._z_hist[max(0, len(self._z_hist) - 1 - k)]
         if self._z_rx is not None and self.eval_z_loss_p > 0 and random.random() < self.eval_z_loss_p:
