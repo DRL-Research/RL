@@ -48,6 +48,18 @@ Everything below is descriptive: numbers and intervals, no significance claims.
    share one network without an index, so their order cannot matter.
 5. **Computation time** of the Master per step, one CPU thread, mean and 95th percentile, 8 / 10 / 12 cars. Without simulator or radio delay.
 
+## Change of machine (25 December, 22:10 Israel time, before any evaluation ran)
+
+After five hours in the queue no DT task had started on the cluster. The cluster tasks are cancelled and the whole round runs on one Mac
+instead, on copies of the same trained models. Every condition, the undisturbed one included, comes from that machine, so all comparisons stay
+within one machine. The undisturbed scores are compared with the ones measured on the cluster, and any difference is reported. Questions,
+conditions, tests and the rule of a single read-out are unchanged. The computation-time measurement stays on the cluster.
+
+## MAPS seeds (25 December, 22:15 Israel time, before any evaluation of this round ran)
+
+The later MAPS seeds with the main settings are added: 15 at 10 cars (DS10C) and 10 at 12 cars (DS12C). They ended lower than the first ones, so
+leaving them out would favour MAPS. MAPS now has 10 / 45 / 30 seeds at 8 / 10 / 12 cars.
+
 ## Files
 
 `src/baseline/disturb.py`, `scripts/cluster/2026-12-25-disturbances.{py,sh}`, `scripts/evaluation/2026-12-25-master-timing.py`,

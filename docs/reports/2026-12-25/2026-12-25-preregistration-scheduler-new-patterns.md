@@ -28,3 +28,11 @@ Written and pushed before any number of either round was computed. Everything is
   at alpha 0.025. The interval that resamples seeds and templates together is reported beside it.
 - Fixed size, read once. If a primary difference fails, the paper says so, next to HT.
 - `scripts/cluster/2026-12-25-new-patterns.py`
+
+## MAPS seeds (25 December, 22:15 Israel time, before any evaluation of this round ran)
+
+The later MAPS seeds with the main settings are added: 15 at 10 cars (DS10C) and 10 at 12 cars (DS12C). They ended lower than the first ones, so
+leaving them out would favour MAPS. MAPS now has 10 / 45 / 30 seeds at 8 / 10 / 12 cars.
+
+The cluster queue has not started this round. If the scenarios are ready first, it runs on one Mac instead, all methods on the same machine,
+on copies of the same trained models. Tests and the rule of a single read-out are unchanged.

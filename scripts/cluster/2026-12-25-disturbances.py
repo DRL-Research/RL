@@ -3,6 +3,7 @@ and safety measures (evaluation only).
 
   python scripts/cluster/2026-12-25-disturbances.py --list        number of tasks, and any missing model
   python scripts/cluster/2026-12-25-disturbances.py --task K      one task (skips finished evaluations)
+  python scripts/cluster/2026-12-25-disturbances.py --all --workers W      every evaluation on one machine, primary question first
   python scripts/cluster/2026-12-25-disturbances.py --missing     evaluations without a DONE file
   python scripts/cluster/2026-12-25-disturbances.py --train-rows N OUT.csv    training scenarios of N cars as a manifest, for debugging
   python scripts/cluster/2026-12-25-disturbances.py --typical     episode length of the scheduler on training scenarios (sets TYPICAL)
@@ -74,6 +75,13 @@ def evaluations():
     return [(*t, c) for task in tasks() for t in task for c in conditions(t[0], t[1])]
 
 
+def in_order():
+    """The primary question first (2 uncontrolled cars, and undisturbed), then the rest; within a condition by seed, so all car counts advance."""
+    first = ["k2", "none", "k4", "k1", "outrand_zero", "outrand_hold", "outrand_idm"]
+    rank = lambda c: first.index(c) if c in first else len(first)  # noqa: E731
+    return sorted(evaluations(), key=lambda t: (rank(t[4]), t[1] == "qmix", t[4], t[1] != "scheduler", t[2], t[0]))
+
+
 def car_env(n):
     return {**os.environ, "MAPS_N_CTRL": str(n), "MAPS_N_SLOTS": str(n), "MAPS_POS_RANGE": "200", "MAPS_VEL_RANGE": "30",
             "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"}
@@ -141,6 +149,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--task", type=int)
     ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--all", action="store_true")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--missing", action="store_true")
     ap.add_argument("--typical", action="store_true")
@@ -162,6 +171,9 @@ def main():
             if not os.path.exists(os.path.join(t[3], "model.pt")):
                 print("missing", t[3], file=sys.stderr)
         print(len(tasks()))
+    elif a.all:
+        with ThreadPoolExecutor(a.workers) as ex:
+            sys.exit(max(ex.map(lambda j: evaluate(*j), in_order())))
     elif a.missing:
         miss = [folder(n, m, s, c) for n, m, s, _, c in evaluations() if not os.path.exists(os.path.join(folder(n, m, s, c), "DONE"))]
         print("\n".join(miss))

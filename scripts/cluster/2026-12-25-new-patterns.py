@@ -22,14 +22,18 @@ OUT = os.path.join(R, "results/SS/NP")
 P = os.path.expanduser(os.environ.get("MAPS_CLONES", "~/projects"))
 PER_TASK = 6
 LIGHT = ("vdn", "mappo", "ippo", "central_ppo")
+# later MAPS seeds with the main settings (arm d8 of the rounds on message size)
+DS = {n: json.load(open(os.path.join(R, f"docs/reports/2026-12-24/2026-12-24-DS{n}C.json")))["arm_seeds"]["d8"] for n in ("10", "12")}
 # cars -> [(method, folder of the round, seeds)]: every final model that exists for the main comparison
 MODELS = {
     8: [("q_both", "RL-seq/results/SS/C9", range(120, 130)), ("zero", "RL-cz/results/SS/CZ8/qb_zero", range(340, 350))]
        + [(m, "RL-r1/results/SS/BL8", range(610, 625)) for m in ("qmix", "commnet")]
        + [(m, "RL-seq/results/SS/C9", range(120, 125)) for m in ("qmix", "commnet", "tarmac", *LIGHT)],
     10: [(m, "RL-qx/results/SS/C7", range(70, 100)) for m in ("q_both", "qmix", "commnet", "tarmac")]
+        + [("q_both", "RL-ds/results/SS/DS10C/d8", DS["10"])]
         + [("zero", "RL-cz/results/SS/CZ10/qb_zero", range(300, 320))] + [(m, "RL-seq/results/SS/C7f", range(70, 75)) for m in LIGHT],
     12: [(m, "RL-c8/results/SS/C8", range(100, 120)) for m in ("q_both", "qmix")]
+        + [("q_both", "RL-ds/results/SS/DS12C/d8", DS["12"])]
         + [("zero", "RL-cz/results/SS/CZ12/qb_zero", range(320, 330))]
         + [(m, "RL-seq/results/SS/C8f", range(100, 105)) for m in ("commnet", "tarmac", *LIGHT)],
 }
@@ -39,7 +43,7 @@ def models():
     out = []
     for n, groups in MODELS.items():
         for m, folder, seeds in groups:
-            d = os.path.join(P, folder) if m == "zero" else os.path.join(P, folder, m)
+            d = os.path.join(P, folder) if m == "zero" or folder.endswith("/d8") else os.path.join(P, folder, m)
             out += [(n, m, s, os.path.join(d, f"seed_{s}")) for s in seeds]
     return out
 
