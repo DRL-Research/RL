@@ -31,6 +31,8 @@ from typing import List
 from src.experiment.scenarios import (
     base_complete_scenarios_3_cars, conflict_scenarios_3_cars, conflict_scenarios_4_cars, conflict_scenarios_6_cars,
     conflict_scenarios_8_cars, conflict_scenarios_10_cars, conflict_scenarios_12_cars,
+    conflict_scenarios_8_cars_new, conflict_scenarios_10_cars_new, conflict_scenarios_12_cars_new,
+    conflict_scenarios_14_cars, conflict_scenarios_16_cars,
 )
 
 ROTATIONS = 4
@@ -68,6 +70,15 @@ MANY_CAR_N = (8, 10, 12)
 for _n, _pool in zip(MANY_CAR_N, (conflict_scenarios_8_cars, conflict_scenarios_10_cars, conflict_scenarios_12_cars)):
     LAYOUTS[f"SC{_n}"] = (f"{_n}_cars_conflict", _pool)
     LAYOUTS[f"SC{_n}R"] = (f"{_n}_cars_conflict", _pool)
+# Added 2026-12-25, same families: "SC<N>N" = test-only templates with turn combinations that no
+# training template has; "SC14" / "SC16" = larger fleets.
+EXTRA_MANY = {"SC8N": (8, "8_cars_conflict_new", conflict_scenarios_8_cars_new),
+              "SC10N": (10, "10_cars_conflict_new", conflict_scenarios_10_cars_new),
+              "SC12N": (12, "12_cars_conflict_new", conflict_scenarios_12_cars_new),
+              "SC14": (14, "14_cars_conflict", conflict_scenarios_14_cars),
+              "SC16": (16, "16_cars_conflict", conflict_scenarios_16_cars)}
+for _b, (_n, _set, _pool) in EXTRA_MANY.items():
+    LAYOUTS[_b] = LAYOUTS[_b + "R"] = (_set, _pool)
 
 # layout -> env config["hidden_bg"] (absent = no hidden context)
 # Values chosen by the pre-run oracle (docs/reports/2026-12-01/HIDDEN_ORACLE.md): background cars
@@ -90,6 +101,7 @@ ARRIVAL_JITTER = {
     "SCR_J20": {"lo": -20.0, "hi": 20.0},
     "SC6R": {"lo": -40.0, "hi": 30.0},
     **{f"SC{_n}R": {"lo": -40.0, "hi": 30.0} for _n in MANY_CAR_N},
+    **{f"{_b}R": {"lo": -40.0, "hi": 30.0} for _b in EXTRA_MANY},
 }
 # Hidden-intention layouts (E6): every placed background car follows a route whose turn is drawn
 # uniformly from "turns" per episode (background cars are route-following, constant speed, never
@@ -123,6 +135,7 @@ LAYOUT_CARS = {
     "SCHI": (3, 2, 5),
     "SC6R": (6, 0, 6),
     **{f"SC{_n}{_s}": (_n, 0, _n) for _n in MANY_CAR_N for _s in ("", "R")},
+    **{f"{_b}{_s}": (_v[0], 0, _v[0]) for _b, _v in EXTRA_MANY.items() for _s in ("", "R")},
 }
 
 # Wide-clip family (scenario search, 2026-12-04): "<base>W" = the base layout's configs, hidden
@@ -131,6 +144,7 @@ LAYOUT_CARS = {
 # SC / SCH / SCR / SC4R / SC6 have one) and every speed above 20 m/s (cars cruise at up to 30), so
 # own-state and global-state inputs were both partly blind. Base layouts are unchanged.
 WIDE_BASES = ["SC", "SCH", "SCR", "SC4", "SC4H", "SC4R", "SC6", "SC6R"] + [f"SC{_n}{_s}" for _n in MANY_CAR_N for _s in ("R", "")]
+WIDE_BASES += [f"{_b}{_s}" for _b in EXTRA_MANY for _s in ("R", "")]
 BASE_OF = {}
 for _b in WIDE_BASES:
     _w = _b + "W"

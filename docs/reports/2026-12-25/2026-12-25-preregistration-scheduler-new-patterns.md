@@ -1,0 +1,30 @@
+# Analysis plan, 2026-12-25: rounds SD and NP (evaluation only, no training)
+
+Written and pushed before any number of either round was computed. Everything is reported whatever the outcome.
+
+## SD: does the hand-built scheduler survive disturbances?
+
+- The scheduler that makes MAPS's training labels (margin 0.25 s, box 11 m) drives all cars itself on the test episodes of the main
+  comparison (SC8RW, SC10RW, SC12RW, 160 episodes). Undisturbed it reaches 97.5 / 99.4 / 86.9%; MAPS 93.9 / 93.7 / 89.0%.
+- Conditions, as already used for MAPS: sensor noise (2 m, 1 m/s and 5 m, 2 m/s), commands 1 or 2 steps late, 25% or 50% of the
+  commands lost, wider arrival shifts, mixed vehicle dynamics. Noise and loss are repeated with 10 draws.
+- MAPS's numbers under these conditions are known already (C7, C7z, C8R, C9R, ER). The scheduler's are not.
+- Tested: MAPS minus scheduler for the noise, delay and loss rows, one-sided seed bootstrap over MAPS's seeds, Holm over the six rows
+  per car count, alpha 0.025. The other rows are descriptive. Reading: rows where MAPS is not better are stated as such.
+- `scripts/evaluation/2026-12-25-scheduler-under-disturbance.py`
+
+## NP: finished models on unseen traffic patterns
+
+- Question left open by round HT: MAPS's final lead over QMIX on unseen patterns was 7.5 points, 95% interval [-1.4, 14.6], with 15
+  seeds. We do not add seeds to that test. NP is a new, independent test on scenarios made for it.
+- Scenarios: up to 24 new templates per car count (layouts SC8N, SC10N, SC12N), made with the builder, filters and settings of the
+  training pools and a new seed (20261225). A template is admitted only if its combination of turns occurs in no template of the
+  training pool. 4 rotations x 10 arrival draws per template. No model was trained, tuned or selected on them. The pools are frozen when
+  committed, before any trained model runs on them.
+- Models: every final model (12,000 episodes) of the main comparison and of the zero-message control, 325 in total. No exclusions.
+- Endpoint: success rate per seed. Primary family: MAPS minus QMIX at 8, 10 and 12 cars. Second family: MAPS minus the zero-message control
+  at 8, 10 and 12. Third: the other baselines, one family per car count.
+- A difference counts as significant only if the one-sided seed bootstrap and the one-sided Welch test both pass after Holm within the family
+  at alpha 0.025. The interval that resamples seeds and templates together is reported beside it.
+- Fixed size, read once. If a primary difference fails, the paper says so, next to HT.
+- `scripts/cluster/2026-12-25-new-patterns.py`

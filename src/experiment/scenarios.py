@@ -2042,3 +2042,22 @@ conflict_scenarios_12_cars = [
         "static": [],
     },
 ]
+
+
+# ── New-pattern pools (2026-12-25): test-only templates whose turn combinations occur in no template
+# of the training pools above; built by scripts/build_conflict_pool_n.py --exclude-layout. ──
+conflict_scenarios_8_cars_new = [
+]
+
+conflict_scenarios_10_cars_new = [
+]
+
+conflict_scenarios_12_cars_new = [
+]
+
+# ── Larger fleets (2026-12-25), same builder and filters as the 8 / 10 / 12-car pools. ──
+conflict_scenarios_14_cars = [
+]
+
+conflict_scenarios_16_cars = [
+]

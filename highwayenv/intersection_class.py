@@ -21,6 +21,11 @@ from src.experiment.scenarios import (
     conflict_scenarios_8_cars,
     conflict_scenarios_10_cars,
     conflict_scenarios_12_cars,
+    conflict_scenarios_8_cars_new,
+    conflict_scenarios_10_cars_new,
+    conflict_scenarios_12_cars_new,
+    conflict_scenarios_14_cars,
+    conflict_scenarios_16_cars,
     conflict_base_scenarios,
     EXCLUDED_SCENARIO_INDICES,
     HELD_OUT_SCENARIO_INDICES,
@@ -31,13 +36,18 @@ from highwayenv.route_vehicle import RouteVehicle
 from highwayenv.custom_action import action_factory
 from src import project_globals
 
+# Many-car conflict pools (layouts SC8 / SC10 / SC12 families, scenario_registry); "_new" = test-only
+# templates with turn combinations that the training pools do not contain (SC<N>N layouts).
+_MANY_CAR_POOLS = {"8_cars_conflict": conflict_scenarios_8_cars, "10_cars_conflict": conflict_scenarios_10_cars,
+                   "12_cars_conflict": conflict_scenarios_12_cars,
+                   "8_cars_conflict_new": conflict_scenarios_8_cars_new,
+                   "10_cars_conflict_new": conflict_scenarios_10_cars_new,
+                   "12_cars_conflict_new": conflict_scenarios_12_cars_new,
+                   "14_cars_conflict": conflict_scenarios_14_cars, "16_cars_conflict": conflict_scenarios_16_cars}
 # Scenario sets of the resubmission protocol (scenario_registry layouts): every config
 # is usable, no 6-car EXCLUDED / HELD_OUT index sets and no conflict pool.
 _PROTOCOL_SCENARIO_SETS = ("3_cars", "3_cars_conflict", "4_cars_conflict", "6_cars_conflict",
-                           "8_cars_conflict", "10_cars_conflict", "12_cars_conflict")
-# Many-car conflict pools (layouts SC8 / SC10 / SC12 families, scenario_registry).
-_MANY_CAR_POOLS = {"8_cars_conflict": conflict_scenarios_8_cars, "10_cars_conflict": conflict_scenarios_10_cars,
-                   "12_cars_conflict": conflict_scenarios_12_cars}
+                           *_MANY_CAR_POOLS)
 
 
 def rotate_lane_id(lane_id, rotation):

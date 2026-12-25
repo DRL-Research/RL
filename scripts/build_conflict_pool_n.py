@@ -75,6 +75,12 @@ SPECS = {
     "SC8": (8, 0, "8_cars_conflict", "conflict_scenarios_8_cars"),
     "SC10": (10, 0, "10_cars_conflict", "conflict_scenarios_10_cars"),
     "SC12": (12, 0, "12_cars_conflict", "conflict_scenarios_12_cars"),
+    # 2026-12-25: test-only templates with unseen turn combinations (--exclude-layout), larger fleets
+    "SC8N": (8, 0, "8_cars_conflict_new", "conflict_scenarios_8_cars_new"),
+    "SC10N": (10, 0, "10_cars_conflict_new", "conflict_scenarios_10_cars_new"),
+    "SC12N": (12, 0, "12_cars_conflict_new", "conflict_scenarios_12_cars_new"),
+    "SC14": (14, 0, "14_cars_conflict", "conflict_scenarios_14_cars"),
+    "SC16": (16, 0, "16_cars_conflict", "conflict_scenarios_16_cars"),
 }
 # Controlled-car offset grid per layout (default CTRL_OFFSETS = [-40, 0] on a 5 m grid). With the
 # 15 m same-lane gap [-40, 0] holds at most 3 cars per approach (12 on the junction), so the
@@ -82,6 +88,10 @@ SPECS = {
 CTRL_OFFSETS_BY_LAYOUT = {
     "SC10": list(range(-50, 1, 5)),
     "SC12": list(range(-55, 1, 5)),
+    "SC10N": list(range(-50, 1, 5)),
+    "SC12N": list(range(-55, 1, 5)),
+    "SC14": list(range(-65, 1, 5)),
+    "SC16": list(range(-75, 1, 5)),
 }
 # Above this many plans the full grid is not enumerated (6^8 = 1.7 M); a seeded random sample of
 # distinct non-zero plans is drawn instead (N <= 6 keep the original enumerate-and-sample path).
@@ -318,9 +328,14 @@ def build(a):
     plans = plan_subset(n_ctrl, a.n_plans)
     max_succ = int(a.max_success_frac * len(plans))
     rng = random.Random(a.seed)
-    cands, seen = [], set()
+    cands, seen, taken = [], set(), set()
+    if a.exclude_layout:
+        from src.experiment.scenario_registry import list_configs
+        taken = {c.turn_combo for c in list_configs(a.exclude_layout)}
     while len(cands) < a.n_candidates:
         t = sample_candidate(rng, n_ctrl, n_bg)
+        if "".join(sorted(turns_of(t))) in taken:
+            continue
         k = canonical_key(t)
         if k in seen:
             continue
@@ -513,6 +528,7 @@ def main():
     p.add_argument("--hard-screen", action="store_true",
                    help="also reject templates solved by delaying a single car k in {1,2,3} steps (used for SC6)")
     p.add_argument("--from-json", action="store_true", help="only write --out's templates into scenarios.py")
+    p.add_argument("--exclude-layout", default="", help="skip candidates whose turn combination this layout contains")
     p.add_argument("--reference", action="store_true", help="write reference_policies.txt (needs manifests)")
     a = p.parse_args()
     a.out = a.out or os.path.join(_REPO, "eval_manifests", a.layout, "pool_build.json")
