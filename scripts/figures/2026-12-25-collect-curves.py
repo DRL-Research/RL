@@ -3,7 +3,8 @@
   python scripts/figures/2026-12-25-collect-curves.py      on the BGU login node (reads the round folders of the earlier clones)
 
 Writes results/SS/CURVES/checkpoints.csv: one row per run and checkpoint (2k, 4k, 8k, 12k episodes; same 160 test episodes for everyone):
-         success, collision, mean episode reward, and mean travel time per vehicle over the run's successful episodes, as in the tables
+         success, collision, mean episode reward, and mean travel time per vehicle, over the run's successful episodes
+         (travel_time) and over all episodes with vehicles that never arrive counted at the time limit (travel_time_all, as in the tables)
        results/SS/CURVES/training.csv: one row per run and block of 250 training episodes (includes exploration)
 """
 import json
@@ -16,7 +17,8 @@ OUT = os.path.join(R, "results/SS/CURVES")
 P = os.path.expanduser(os.environ.get("MAPS_CLONES", "~/projects"))
 ROUNDS = [("single", 8, "RL-seq", "C9"), ("single", 8, "RL-r1", "BL8"), ("single", 8, "RL-cz", "CZ8"), ("single", 10, "RL-qx", "C7"),
           ("single", 10, "RL-seq", "C7f"), ("single", 10, "RL-cz", "CZ10"), ("single", 12, "RL-c8", "C8"), ("single", 12, "RL-seq", "C8f"),
-          ("single", 12, "RL-cz", "CZ12"), ("double", 8, "RL-dr", "D8"), ("double", 10, "RL-dr", "D10"), ("double", 12, "RL-dr", "D12")]
+          ("single", 12, "RL-cz", "CZ12"), ("single", 10, "RL-ds", "DS10C"),
+          ("double", 8, "RL-dr", "D8"), ("double", 10, "RL-dr", "D10"), ("double", 12, "RL-dr", "D12")]
 CHECKPOINTS = {2000: "eval_id_s2000_trained", 4000: "eval_id_s4000_trained", 8000: "eval_id_s8000_trained", 12000: "eval_id_trained"}
 
 
@@ -42,7 +44,8 @@ def main():
                         continue
                     e = pd.read_csv(p)
                     ck.append(dict(key, episode=k, success=e.success.mean(), collision=e.collision.mean(),
-                                   reward=e.episode_reward.mean(), travel_time=travel_time(e)))
+                                   reward=e.episode_reward.mean(), travel_time=travel_time(e),
+                                   travel_time_all=e.censored_travel_time.mean()))
                 p = os.path.join(d, "episode_metrics.csv")
                 if not os.path.exists(p):
                     missing.append(p)
