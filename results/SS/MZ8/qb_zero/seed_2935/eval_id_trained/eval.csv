@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-mz8/results/SS/MZ8/qb_zero/seed_2935,/Users/gil/PycharmProjects/RL-mz8/eval_manifests/DI8RW/eval_id.csv,zero,10,False,0.0,0.0,0,0.0,160,0.8625,0.1375,0.0,19.45703125,22.731884057971016,e7ee709b2cd7c23492f62caa3c1a223775cedfa966bf912cacb7433db6c05737
