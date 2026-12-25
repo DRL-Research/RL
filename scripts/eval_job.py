@@ -300,7 +300,7 @@ def run_baseline(args, cfg: dict, run_dir: str, out: str) -> dict:
             inner.config["route_seed"] = int(m.env_seed)
         probe = EpisodeProbe(N_CTRL)
         on_step = probe
-        if has_z:   # feed the broadcast z of this step to the probe (z_mean_abs)
+        if has_z or method == "copa":   # feed the broadcast z of this step to the probe (z_mean_abs)
             on_step = lambda inner_, st, _z, acts, si: probe(inner_, st, learner.last_z, acts, si)
         t0 = time.time()
         reward, _, steps, crashed, _, _, info = run_episode(

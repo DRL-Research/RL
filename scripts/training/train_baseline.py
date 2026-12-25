@@ -44,6 +44,8 @@ METHOD_DEFAULTS = {
     "qmix_full": {"lr": 5e-4, "hidden": "128,128"},
     "vdn_full": {"lr": 5e-4, "hidden": "128,128"},
     "maps_q": {"lr": 5e-4, "hidden": "128,128"},
+    "central_q": {"lr": 5e-4, "hidden": "128,128"},
+    "copa": {"lr": 3e-4},
     "commnet": {"lr": 5e-4, "hidden": "128,128"},
     "tarmac": {"lr": 5e-4, "hidden": "128,128"},
     "hammer": {"lr": 3e-4, "ent_coef": 0.05},
@@ -98,9 +100,9 @@ def parse_args(argv=None):
     p.add_argument("--q-grad-clip", type=float, default=10.0)
     p.add_argument("--no-double-q", action="store_true")
     # MAPS-Q (maps_q): Master M(s) -> z, trained end-to-end by the TD loss
-    p.add_argument("--mixer", choices=("vdn", "qmix"), default="vdn", help="maps_q mixer.")
+    p.add_argument("--mixer", choices=("vdn", "qmix"), default="vdn", help="maps_q / central_q mixer.")
     p.add_argument("--embedding-size", type=int, default=4, help="maps_q: dimension d of z.")
-    p.add_argument("--master-lr", type=float, default=None, help="maps_q: Master lr (default: --lr).")
+    p.add_argument("--master-lr", type=float, default=None, help="maps_q: Master lr; copa: coach + posterior lr (default: --lr).")
     p.add_argument("--z-noise", type=float, default=0.0,
                    help="maps_q: Gaussian σ added to z when acting and in the online TD forward.")
     # MAPS-Q v3 (all off by default)
@@ -111,7 +113,7 @@ def parse_args(argv=None):
     p.add_argument("--z-warmup-frac", type=float, default=0.0, help="maps_q: z = 0 for this fraction of episodes.")
     p.add_argument("--per-agent-z", action="store_true", help="maps_q: Master outputs one z_i per controlled car.")
     p.add_argument("--mixer-z", action="store_true", help="maps_q + qmix mixer: hyper-net conditioned on z, not s.")
-    p.add_argument("--z-period", type=int, default=1, help="maps_q: Master refreshes z every k steps (held).")
+    p.add_argument("--z-period", type=int, default=1, help="maps_q / copa: Master (coach) refreshes z every k steps (held).")
     p.add_argument("--z-ib", type=float, default=0.0, help="maps_q: beta * E[z^2] bottleneck penalty.")
     p.add_argument("--master-aux", type=float, default=0.0,
                    help="maps_q + --per-agent-z: weight of the self-supervised arrival-order loss on z_i.")
@@ -131,6 +133,14 @@ def parse_args(argv=None):
     p.add_argument("--z-override", choices=("none", "zero", "random"), default="none",
                    help="maps_q: zero -> z ≡ 0 (no channel), random -> z ~ U(-1,1) iid per step "
                         "(train and, via eval_job --proto-plan auto, eval).")
+    # central_q (src/baseline/qmix.py CentralQ) and copa (src/baseline/copa.py)
+    p.add_argument("--central-width", type=int, default=64, help="central_q: attention encoder width")
+    p.add_argument("--central-layers", type=int, default=2, help="central_q: attention encoder layers")
+    p.add_argument("--copa-hidden", type=int, default=128, help="copa: hidden size of every module (paper: 128)")
+    p.add_argument("--copa-lambda1", type=float, default=0.001,
+                   help="copa: weight of the variational term -log q(z | next T steps, s) (paper: 0.001)")
+    p.add_argument("--copa-lambda2", type=float, default=0.0001,
+                   help="copa: weight of the strategy's entropy bonus (paper: 0.0001)")
     # COMA / MADDPG family (src/baseline/classic.py)
     p.add_argument("--critic-lr", type=float, default=None, help="coma / *_maddpg / *_ddpg: critic lr (default: --lr).")
     p.add_argument("--critic-hidden", default="128,128", help="coma / *_maddpg / *_ddpg: critic MLP sizes")
@@ -161,7 +171,7 @@ def parse_args(argv=None):
                    help="maps_q with one broadcast z (no --per-agent-z): --master-aux heads read every "
                         "car's targets from the single z")
     p.add_argument("--agent-aux", type=float, default=0.0,
-                   help="qmix / vdn: weight of MAPS's label losses (--aux-target) on the last hidden layer of the car's own Q-net")
+                   help="qmix / vdn / central_q: weight of MAPS's label losses (--aux-target) on the last hidden layer of the car's own Q-net")
     p.add_argument("--mix-layouts", default="",
                    help="train on several car counts: comma list of layouts (e.g. SC8RW,SC10RW); every episode "
                         "draws one uniformly and plays its <split>_train.csv configs, with the cars in random "
