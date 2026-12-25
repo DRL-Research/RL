@@ -451,6 +451,9 @@ def build_learner(method: str, a: dict):
     if method in ("coma", "vn_maddpg", "ma_ga_ddpg", "social_attention"):
         from src.baseline.classic import ClassicLearner
         return ClassicLearner(method, a)
+    if method == "hammer":
+        from src.baseline.hammer import HammerLearner
+        return HammerLearner(method, a)
     from src.baseline.ppo import PPOLearner
     return PPOLearner(method, a)
 
@@ -486,6 +489,8 @@ def _build_transfer_learner(method: str, a: dict, state: dict):
     """
     if method == "central_ppo":
         raise SystemExit("central_ppo has a fixed-size global actor and cannot transfer across car counts")
+    if method == "hammer":
+        raise SystemExit("hammer: car-count transfer is not supported (central agent of fixed size)")
     if a.get("agent_id"):
         raise SystemExit(f"{method} was trained with --agent-id (one-hot of size N_CTRL); cannot transfer")
     if "master" in state:
