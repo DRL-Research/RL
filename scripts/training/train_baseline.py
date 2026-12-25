@@ -46,6 +46,7 @@ METHOD_DEFAULTS = {
     "maps_q": {"lr": 5e-4, "hidden": "128,128"},
     "commnet": {"lr": 5e-4, "hidden": "128,128"},
     "tarmac": {"lr": 5e-4, "hidden": "128,128"},
+    "hammer": {"lr": 3e-4, "ent_coef": 0.05},
     "coma": {"lr": 5e-4, "hidden": "128,128", "ent_coef": 0.0},
     "vn_maddpg": {"lr": 5e-4, "hidden": "128,128"},
     "ma_ga_ddpg": {"lr": 5e-4, "hidden": "64"},
@@ -170,8 +171,11 @@ def parse_args(argv=None):
     p.add_argument("--z-control", choices=("none", "randproj", "shuffled"), default="none",
                    help="maps_q controls: randproj = frozen random Master (z = fixed random projection "
                         "of s); shuffled = z computed from another episode's state at train and eval")
-    p.add_argument("--msg-dim", type=int, default=4, help="commnet / tarmac message size")
+    p.add_argument("--msg-dim", type=int, default=4, help="commnet / tarmac / hammer message size")
     p.add_argument("--comm-rounds", type=int, default=1, help="commnet / tarmac communication rounds")
+    p.add_argument("--hammer-variant", choices=("v2", "v3"), default="v3",
+                   help="hammer: v3 = message through the regularisation unit Logistic(N(m, sigma)); v2 = m itself")
+    p.add_argument("--hammer-sigma", type=float, default=0.2, help="hammer v3: channel noise in training")
     p.add_argument("--idm-headway", type=float, default=1.5)
     p.add_argument("--idm-radius", type=float, default=50.0)
     p.add_argument("--idm-box", type=float, default=10.0)
@@ -245,7 +249,7 @@ def main(argv=None) -> None:
     a = vars(args)
     env_config = env_config_from_args(a, args.train_manifest)
     learner = build_learner(args.method, a)
-    if args.method == "maps_q" and a.get("master_lr") is None:
+    if args.method in ("maps_q", "hammer") and a.get("master_lr") is None:
         a["master_lr"] = a["lr"]
     resolved = {"method": args.method, "args": a, "git_sha": git_sha(), "env_id": ENV_ID,
                 "hierarchy_mode": "baseline", "env_config": env_config,

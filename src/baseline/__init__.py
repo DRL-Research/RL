@@ -12,11 +12,13 @@ episode budget, team reward, seeds and eval_job metrics as MAPS).
   maps_q       Master M(s) -> z broadcast to the shared Q-net [o_i, z], trained by the TD loss
   commnet / tarmac  learned peer-to-peer communication (value decomposition, VDN mixer),
                message dim = --msg-dim (default 4 = the MAPS z size), src/baseline/comm.py
+  hammer       central agent (global state + previous actions) sends each car a learned message, PPO,
+               message dim = --msg-dim, src/baseline/hammer.py
 
 See docs/obs_spec.md for the observation / reward / parameter-count table.
 """
 
-PPO_METHODS = ("central_ppo", "mappo", "ippo", "uncompressed")
+PPO_METHODS = ("central_ppo", "mappo", "ippo", "uncompressed", "hammer")
 VALUE_METHODS = ("qmix", "vdn", "qmix_full", "vdn_full", "maps_q", "commnet", "tarmac")
 CLASSIC_METHODS = ("coma", "vn_maddpg", "ma_ga_ddpg", "social_attention")   # src/baseline/classic.py
 LEARNED_METHODS = PPO_METHODS + VALUE_METHODS + CLASSIC_METHODS
