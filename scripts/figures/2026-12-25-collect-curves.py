@@ -17,7 +17,7 @@ OUT = os.path.join(R, "results/SS/CURVES")
 P = os.path.expanduser(os.environ.get("MAPS_CLONES", "~/projects"))
 ROUNDS = [("single", 8, "RL-seq", "C9"), ("single", 8, "RL-r1", "BL8"), ("single", 8, "RL-cz", "CZ8"), ("single", 10, "RL-qx", "C7"),
           ("single", 10, "RL-seq", "C7f"), ("single", 10, "RL-cz", "CZ10"), ("single", 12, "RL-c8", "C8"), ("single", 12, "RL-seq", "C8f"),
-          ("single", 12, "RL-cz", "CZ12"), ("single", 10, "RL-ds", "DS10C"),
+          ("single", 12, "RL-cz", "CZ12"), ("single", 10, "RL-ds", "DS10C"), ("single", 12, "RL-ds", "DS12C"),
           ("double", 8, "RL-dr", "D8"), ("double", 10, "RL-dr", "D10"), ("double", 12, "RL-dr", "D12")]
 CHECKPOINTS = {2000: "eval_id_s2000_trained", 4000: "eval_id_s4000_trained", 8000: "eval_id_s8000_trained", 12000: "eval_id_trained"}
 
