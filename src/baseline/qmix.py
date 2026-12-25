@@ -25,6 +25,22 @@ Variants (same learner, same hyper-parameters):
               --z-override zero (z ≡ 0: architecture-matched no-channel control) / random
               (z ~ U(-1,1) iid per step) ; --z-noise σ adds N(0, σ²) to z when acting and in the
               online TD forward.
+  maps_q --imitate sched
+              the same networks (Master, message, shared Worker), trained only to copy the hand-built scheduler;
+              the reward is never used. DAgger (Ross et al. 2011) rather than cloning of the scheduler's own drives,
+              because a copy that never saw the states its mistakes lead to is a weak baseline:
+              loss     cross-entropy between softmax(Q(o_i, z_i, .)) and the scheduler's action for car i in the
+                       visited state, mean over active cars, in place of the TD loss. Its gradient reaches the Master
+                       through z_i, as the TD gradient does. The mixer and target networks get no gradient.
+              acting   each step the scheduler drives all cars with probability beta, else the learner's argmax does,
+                       with --eps-final random actions per car. beta falls linearly from 1 to 0 over
+                       --eps-decay-episodes (the schedule of MAPS's exploration); after that the learner drives.
+              labels   the scheduler decides in every visited state, whoever drives. With --aux-corrupt P it is the
+                       weak scheduler, both as label maker and as driver.
+              rest     episodes, buffer, batch, updates per episode, optimiser and learning rates as given for MAPS.
+                       The label losses (--master-aux) stay as given: with MAPS's flags the arms differ in TD loss
+                       against imitation loss (and who drives in training); --master-aux 0 leaves the copying alone.
+              eval     greedy argmax, as for every value method.
 """
 
 from __future__ import annotations
@@ -246,6 +262,7 @@ class Replay:
 class QMixLearner:
     z_train_channel = False      # for learners pickled before the option existed
     aux_corrupt = 0.0
+    imitate = "none"
 
     def __init__(self, method: str, a: dict):
         self.method, self.a = method, a
@@ -317,8 +334,13 @@ class QMixLearner:
         agent_target = str(a.get("aux_target") or "order") if self.agent_aux > 0 else None
         if agent_target in ("sched", "both"):
             self.aux_sched = True
+        self.imitate = str(a.get("imitate") or "none")
+        if self.imitate not in ("none", "sched"):
+            raise ValueError(f"--imitate {self.imitate}")
+        if self.imitate != "none" and (not hm or self.z_period != 1 or a.get("z_train_latency") or a.get("z_train_loss")):
+            raise ValueError("--imitate needs maps_q with --z-period 1 and no training channel")
         self._fcfs, self._sched_buf, self._aux_log = None, [], []
-        if self.aux_sched:
+        if self.aux_sched or self.imitate != "none":
             from src.baseline.rb_sched import make_scheduler   # intersection: fcfs.FCFSReservationPolicy
             self._fcfs = make_scheduler(margin=float(a.get("aux_fcfs_margin") or 0.25),
                                         box=float(a.get("aux_fcfs_box") or 11.0))
@@ -326,7 +348,7 @@ class QMixLearner:
         self.aux_corrupt = float(a.get("aux_corrupt") or 0.0)
         if self.aux_corrupt > 0:
             if self._fcfs is None:
-                raise ValueError("--aux-corrupt needs the scheduler's labels (--aux-target sched / both)")
+                raise ValueError("--aux-corrupt needs the scheduler's labels (--aux-target sched / both, or --imitate)")
             from src.baseline.weak_sched import WeakScheduler
             self._fcfs = WeakScheduler(self._fcfs, self.aux_corrupt, seed=int(a.get("seed") or 0),
                                        hold=int(a.get("aux_corrupt_hold") or 4),
@@ -524,6 +546,10 @@ class QMixLearner:
             pres = np.any(np.asarray(gs, np.float32).reshape(N_SLOTS, -1)[:N_CTRL, :4] != 0, axis=1)
             self._sched_buf.append((np.asarray(go, np.float32), np.asarray(active, bool) & pres))
         greedy = self._qvals(gs, ctrl, self.z_noise, train=True).argmax(-1).tolist()
+        if self.imitate != "none":
+            if random.random() < (self.eps - self.eps_final) / max(1.0 - self.eps_final, 1e-9):     # beta
+                return [int(x) for x in self._sched_buf[-1][0]]
+            return [random.randint(0, 1) if random.random() < self.eps_final else g for g in greedy]
         return [random.randint(0, 1) if random.random() < self.eps else g for g in greedy]
 
     @torch.no_grad()
@@ -582,7 +608,7 @@ class QMixLearner:
                 nsp = np.stack([(gs[p(t + 1)] if t + 1 < T else (ngs[t] if (t + 1) % k == 0 else gs[p(t)]))
                                 for t in range(T)]) if T else ngs
             self.replay.add_plan(sp, nsp)
-        if self.aux_sched:
+        if self.aux_sched or self.imitate != "none":
             k = self.z_period
             p = (lambda t: self._z_src[t]) if self.z_train_channel and len(self._z_src) == T else (lambda t: (t // k) * k)
             buf = self._sched_buf
@@ -605,7 +631,7 @@ class QMixLearner:
             return None
         self._aux_log = []
         losses = [self._train_step() for _ in range(self.updates_per_episode)]
-        out = {"td_loss": float(np.mean(losses)), "epsilon": self.eps}
+        out = {"td_loss" if self.imitate == "none" else "loss": float(np.mean(losses)), "epsilon": self.eps}
         if self._aux_log:
             for k in self._aux_log[0]:
                 out[k] = float(np.mean([d[k] for d in self._aux_log]))
@@ -704,6 +730,8 @@ class QMixLearner:
         z_clean = self._z(self.master, sp, self.z_noise)            # with gradient -> Master learns from TD
         z_td = z_clean.detach() if self.episodes < self.aux_pretrain else z_clean   # --aux-pretrain-episodes
         q = self.q(self._with_z(o, self._drop(z_td))).view(B, N_CTRL, 2)
+        if self.imitate != "none":
+            return self._imitation_step(q, z_clean, sp)
         q_a = q.gather(-1, a.unsqueeze(-1)).squeeze(-1) * m.float()
         q_tot = self.mixer(q_a, z_td if self.mixer_z else s)
         with torch.no_grad():
@@ -715,7 +743,21 @@ class QMixLearner:
                 a_star = q_next_t.argmax(-1, keepdim=True)
             q_next = q_next_t.gather(-1, a_star).squeeze(-1) * nm.float()
             y = r + self.gamma * (1.0 - d) * self.mixer_t(q_next, z_t if self.mixer_z else ns)
-        loss = F.mse_loss(q_tot, y)
+        return self._master_losses_and_step(F.mse_loss(q_tot, y), z_clean, sp)
+
+    def _imitation_step(self, q, z_clean, sp) -> float:
+        """--imitate sched: cross-entropy of softmax(Q_i) on the scheduler's action, over active, present cars."""
+        go, valid = self.replay.sample_sched()
+        ce = F.cross_entropy(q.reshape(-1, 2), go.long().reshape(-1), reduction="none").view(go.shape)
+        n = valid.float().sum().clamp_min(1.0)
+        loss = (ce * valid.float()).sum() / n
+        agree = ((q.detach().argmax(-1) == go.long()) & valid).float().sum() / n
+        return self._master_losses_and_step(loss, z_clean, sp, {"imitation": float(loss.item()), "agree": float(agree)})
+
+    def _master_losses_and_step(self, loss, z_clean, sp, log0=None) -> float:
+        """Adds the losses on the message (labels, bottleneck) to ``loss`` and takes one optimiser step."""
+        if log0:
+            self._aux_log.append(log0)
         if self.master_aux > 0 and z_clean.requires_grad:
             w = self.master_aux
             if self.aux_warmup > 0:
@@ -729,7 +771,10 @@ class QMixLearner:
                 aux, log["aux_sched"] = aux + l_s, float(l_s.item())
             if self.aux_warmup > 0 or self.aux_pretrain > 0 or self.aux_sched:
                 log["aux_w"] = w
-                self._aux_log.append(log)
+                if log0:
+                    log0.update(log)
+                else:
+                    self._aux_log.append(log)
             loss = loss + w * aux
         if self.z_ib > 0 and z_clean.requires_grad:
             loss = loss + self.z_ib * z_clean.pow(2).mean()

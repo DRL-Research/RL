@@ -129,6 +129,9 @@ def parse_args(argv=None):
     p.add_argument("--aux-corrupt-mode", choices=("random", "fixed"), default="random",
                    help="--aux-corrupt: random = mistakes independent of the state; fixed = the same situation is "
                         "always labelled wrongly (table drawn from --seed)")
+    p.add_argument("--imitate", choices=("none", "sched"), default="none",
+                   help="maps_q: train the same networks only to copy the scheduler's actions (DAgger, cross-entropy, "
+                        "no reward; src/baseline/qmix.py docstring). Uses --aux-fcfs-margin / --aux-fcfs-box")
     p.add_argument("--aux-pretrain-episodes", type=int, default=0,
                    help="maps_q: for the first N episodes the TD loss does not update the Master "
                         "(z detached on the TD path); Master + aux head trained by the aux loss only")
@@ -191,6 +194,8 @@ def parse_args(argv=None):
     args = p.parse_args(argv)
     if args.aux_corrupt and args.method not in ("maps_q", "qmix", "vdn"):
         p.error(f"--aux-corrupt: {args.method} has no scheduler labels")
+    if args.imitate != "none" and args.method != "maps_q":
+        p.error("--imitate needs --method maps_q")
     for k, v in {**COMMON_DEFAULTS, **METHOD_DEFAULTS[args.method]}.items():
         if getattr(args, k) is None:
             setattr(args, k, v)
