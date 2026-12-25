@@ -25,6 +25,10 @@ Variants (same learner, same hyper-parameters):
               --z-override zero (z ≡ 0: architecture-matched no-channel control) / random
               (z ~ U(-1,1) iid per step) ; --z-noise σ adds N(0, σ²) to z when acting and in the
               online TD forward.
+  central_q   one central network (CentralQ) sees every vehicle and outputs the Q-values of every vehicle's action;
+              no message and no per-vehicle worker. Everything else (replay, double Q, target nets, --mixer,
+              --agent-aux labels with --aux-target) is the code the methods above use. Needs --master-arch attn;
+              --master-canon rotates its input exactly as the Master's.
 """
 
 from __future__ import annotations
@@ -181,10 +185,50 @@ class AttnWorkerQ(nn.Module):
         return self.head(torch.cat([h, own, rest], -1))
 
 
+class CentralQ(nn.Module):
+    """central_q: Q-values of all N_CTRL vehicles from the global state. The encoder is AttnMaster's (one token per
+    slot, learned slot embeddings, transformer over all slots, MAPS_MODEL_SLOTS padding) with its own width / depth;
+    each controlled slot's token, with that slot's own row next to it, is read out by one MLP (``hidden``).
+    ``ego`` (--own-obs ego / egof, as maps_q's cars get): that row is [r, v_radial, v_tangential, speed] instead of
+    [x, y, vx, vy]. Same information, only the coordinates differ."""
+
+    def __init__(self, state_dim: int, hidden, width: int = 64, layers: int = 2, heads: int = 4,
+                 model_slots: int | None = None, ego: bool = False):
+        super().__init__()
+        self.ego = ego
+        self.model_slots = int(model_slots or os.environ.get("MAPS_MODEL_SLOTS") or N_SLOTS)
+        if self.model_slots < N_SLOTS:
+            raise ValueError(f"MAPS_MODEL_SLOTS={self.model_slots} < N_SLOTS={N_SLOTS}")
+        self.slot_dim = state_dim // N_SLOTS
+        self.embed = nn.Linear(self.slot_dim, width)
+        self.pos = nn.Parameter(torch.randn(self.model_slots, width) * 0.1)
+        layer = nn.TransformerEncoderLayer(width, heads, 2 * width, dropout=0.0, batch_first=True)
+        self.enc = nn.TransformerEncoder(layer, layers, enable_nested_tensor=False)
+        self.head = mlp(width + self.slot_dim, list(hidden), 2)
+
+    def features(self, s):
+        """(B, GLOBAL_DIM) -> last hidden layer of the readout, (B, N_CTRL, hidden[-1])."""
+        x = s.view(-1, N_SLOTS, self.slot_dim)
+        if self.model_slots > N_SLOTS:
+            x = F.pad(x, (0, 0, 0, self.model_slots - N_SLOTS))
+        h = self.enc(self.embed(x) + self.pos)[:, :N_CTRL]
+        x = x[:, :N_CTRL]
+        if self.ego:                                # torch version of common.ego_features
+            p, v = x[:, :, :2], x[:, :, 2:4]
+            r = p.norm(dim=-1, keepdim=True)
+            tang = p[:, :, :1] * v[:, :, 1:] - p[:, :, 1:] * v[:, :, :1]
+            rv = torch.cat([(p * v).sum(-1, keepdim=True), tang], -1) / r.clamp_min(1e-6) * (r >= 1e-6)
+            x = torch.cat([r, rv, v.norm(dim=-1, keepdim=True), x[:, :, 4:]], -1)
+        return self.head[:-1](torch.cat([h, x], -1))
+
+    def forward(self, s):
+        return self.head[-1](self.features(s))      # (B, N_CTRL, 2)
+
+
 VALUE_VARIANTS = {   # method -> (mixer, obs kind, has Master)
     "qmix": ("qmix", "local", False), "vdn": ("vdn", "local", False),
     "qmix_full": ("qmix", "full", False), "vdn_full": ("vdn", "full", False),
-    "maps_q": (None, "local", True),
+    "maps_q": (None, "local", True), "central_q": (None, "local", False),
 }
 
 
@@ -245,6 +289,7 @@ class Replay:
 
 class QMixLearner:
     z_train_channel = False      # for learners pickled before the option existed
+    central = False              # central_q (same reason)
 
     def __init__(self, method: str, a: dict):
         self.method, self.a = method, a
@@ -271,6 +316,12 @@ class QMixLearner:
         if self.z_override not in ("none", "zero", "random"):
             raise ValueError(f"--z-override {self.z_override}")
         self.z_noise = float(a.get("z_noise") or 0.0) if self.has_master else 0.0
+        self.central = method == "central_q"
+        if self.central:
+            if str(a.get("master_arch") or "mlp") != "attn":
+                raise ValueError("central_q needs --master-arch attn")
+            if float(a.get("master_aux") or 0.0) > 0:
+                raise ValueError("central_q: the label loss weight is --agent-aux (targets: --aux-target)")
         # ── MAPS-Q v3 options (all off by default = MAPS-Q of b38b405) ──
         hm = self.has_master
         self.z_residual = bool(a.get("z_residual", False)) and hm          # A1
@@ -324,7 +375,7 @@ class QMixLearner:
         # ── P0 (z-coordination plan) ──
         self.master_arch = str(a.get("master_arch") or "mlp") if hm else "mlp"      # M3
         self.z_discrete = int(a.get("z_discrete") or 0) if hm else 0                # M4
-        self.master_canon = bool(a.get("master_canon", False)) if hm else False   # rotation-canonical Master input
+        self.master_canon = bool(a.get("master_canon", False)) if hm or self.central else False   # rotation-canonical Master input
         self._canon_k = 0
         self.z_control = str(a.get("z_control") or "none") if hm else "none"        # randproj / shuffled
         if self.z_control not in ("none", "randproj", "shuffled"):
@@ -332,7 +383,11 @@ class QMixLearner:
         self._bank, self._bank_pending = [], []    # shuffled: global states of earlier episodes
         d = local_obs_dim(self.obs_kind, self.agent_id)
         hid = _hidden(a)
-        if self.z_residual:
+        if self.central:
+            mk_c = lambda: CentralQ(GLOBAL_DIM, hid, int(a.get("central_width") or 64), int(a.get("central_layers") or 2),
+                                    ego=(a.get("own_obs") or "abs") != "abs")
+            self.q, self.q_t = mk_c(), mk_c()
+        elif self.z_residual:
             self.q = ResidualAgentQ(d, self.z_dim, hid)
             self.q_t = ResidualAgentQ(d, self.z_dim, hid)
         elif str(a.get("worker_arch") or "mlp") == "attn":
@@ -395,7 +450,7 @@ class QMixLearner:
         # --agent-aux: linear heads on the last hidden layer of the car's own Q-net. Training only; a car still sees
         # nothing but its own state.
         if self.agent_aux > 0:
-            if not isinstance(self.q, nn.Sequential):
+            if not isinstance(self.q, (nn.Sequential, CentralQ)):
                 raise ValueError("--agent-aux needs --worker-arch mlp")
             self.aux_head = nn.Linear(hid[-1], 2) if agent_target in ("order", "both") else None
             self.sched_head = nn.Linear(hid[-1], 1) if self.aux_sched else None
@@ -473,6 +528,11 @@ class QMixLearner:
 
     @torch.no_grad()
     def _qvals(self, gs, ctrl, noise: float = 0.0, train: bool = False):
+        if self.central:
+            if self._plan_step == 0 and self.master_canon:
+                self._canon_k = canon_k(gs)
+            self._plan_step += 1
+            return self.q(torch.as_tensor(self._master_input(gs)).view(1, -1))[0]
         o = torch.as_tensor(local_obs(gs, ctrl, self.obs_kind, self.agent_id))
         if not self.has_master:
             return self.q(o)
@@ -553,7 +613,7 @@ class QMixLearner:
         d[-1] = float(traj["done"])          # truncation is NOT terminal → bootstrapped
         self.replay.add(o, traj["gs"], traj["act"], traj["active"], traj["team_r"] * self.reward_scale,
                         no, traj["next_gs"], traj["next_active"], d)
-        if self.has_master:
+        if self.has_master or self.central:
             gs, ngs, k = traj["gs"], traj["next_gs"], self.z_period
             if self.master_canon and len(gs):
                 ck = canon_k(gs[0])
@@ -607,10 +667,15 @@ class QMixLearner:
     def _train_step(self) -> float:
         if self.has_master:
             return self._train_step_maps_q()
+        central = self.central
         o, s, a, m, r, no, ns, nm, d = self.replay.sample(self.batch)
         B = o.shape[0]
         agent_aux = getattr(self, "agent_aux", 0.0)     # getattr: checkpoints written before the option existed
-        if agent_aux > 0:
+        if central:
+            sp, nsp = self.replay.sample_plan()         # s, ns in the canonical frame (--master-canon)
+            h = self.q.features(sp)
+            q = self.q.head[-1](h)
+        elif agent_aux > 0:
             h = self.q[:-1](o.view(B * N_CTRL, -1))
             q = self.q[-1](h).view(B, N_CTRL, 2)
         else:
@@ -618,9 +683,10 @@ class QMixLearner:
         q_a = q.gather(-1, a.unsqueeze(-1)).squeeze(-1) * m.float()
         q_tot = self.mixer(q_a, s)
         with torch.no_grad():
-            q_next_t = self.q_t(no.view(B * N_CTRL, -1)).view(B, N_CTRL, 2)
+            q_in = nsp if central else no.view(B * N_CTRL, -1)
+            q_next_t = self.q_t(q_in).view(B, N_CTRL, 2)
             if self.double_q:
-                a_star = self.q(no.view(B * N_CTRL, -1)).view(B, N_CTRL, 2).argmax(-1, keepdim=True)
+                a_star = self.q(q_in).view(B, N_CTRL, 2).argmax(-1, keepdim=True)
             else:
                 a_star = q_next_t.argmax(-1, keepdim=True)
             q_next = q_next_t.gather(-1, a_star).squeeze(-1) * nm.float()
@@ -629,7 +695,7 @@ class QMixLearner:
         clip = list(self.q.parameters()) + list(self.mixer.parameters())
         if agent_aux > 0:
             if self.aux_head is not None:
-                tgt, mask = self._aux_targets(s)
+                tgt, mask = self._aux_targets(sp if central else s)
                 err = ((self.aux_head(h).view(B, N_CTRL, 2) - tgt) ** 2).sum(-1) * mask.float()
                 loss = loss + agent_aux * err.sum() / mask.float().sum().clamp_min(1.0)
             if self.sched_head is not None:      # same loss as _sched_loss

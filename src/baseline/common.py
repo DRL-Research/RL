@@ -445,9 +445,12 @@ def build_learner(method: str, a: dict):
     if method in ("commnet", "tarmac"):
         from src.baseline.comm import CommLearner
         return CommLearner(method, a)
-    if method in ("qmix", "vdn", "qmix_full", "vdn_full", "maps_q"):
+    if method in ("qmix", "vdn", "qmix_full", "vdn_full", "maps_q", "central_q"):
         from src.baseline.qmix import QMixLearner
         return QMixLearner(method, a)
+    if method == "copa":
+        from src.baseline.copa import CopaLearner
+        return CopaLearner(method, a)
     if method in ("coma", "vn_maddpg", "ma_ga_ddpg", "social_attention"):
         from src.baseline.classic import ClassicLearner
         return ClassicLearner(method, a)
@@ -488,6 +491,15 @@ def _build_transfer_learner(method: str, a: dict, state: dict):
         raise SystemExit("central_ppo has a fixed-size global actor and cannot transfer across car counts")
     if a.get("agent_id"):
         raise SystemExit(f"{method} was trained with --agent-id (one-hot of size N_CTRL); cannot transfer")
+    if method == "copa":                       # every COPA network is per entity: the weights fit any car count
+        learner = build_learner(method, a)
+        learner.load_state_dict(state)
+        return learner
+    if method == "central_q":
+        rows = int(state["q"]["pos"].shape[0])
+        if rows < N_SLOTS:
+            raise SystemExit(f"model has {rows} rows, the target layout has {N_SLOTS} slots")
+        os.environ["MAPS_MODEL_SLOTS"] = str(rows)
     if "master" in state:
         if a.get("master_arch") != "attn":
             raise SystemExit("only the attention Master can transfer across car counts")
