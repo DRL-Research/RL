@@ -159,7 +159,7 @@ def episode_row(args, cfg, m, k, seed, method, arm, n, info, steps, reward, cras
     }
 
 
-def finalize(rows, out, args, run_dir, proto_plan, reps) -> dict:
+def finalize(rows, out, args, run_dir, proto_plan, reps, extra=None) -> dict:
     df = pd.DataFrame(rows)
     ep_path = os.path.join(out, "episodes.csv")
     df.to_csv(ep_path, index=False)
@@ -176,7 +176,7 @@ def finalize(rows, out, args, run_dir, proto_plan, reps) -> dict:
         "censored_travel_time": float(df.censored_travel_time.mean()),
         "joint_solved_travel_time": float(df.loc[df.success == 1, "time_all_arrived"].mean())
         if df.success.any() else None,
-        "episodes_sha256": digest,
+        "episodes_sha256": digest, **(extra or {}),
     }
     pd.DataFrame([summary]).to_csv(os.path.join(out, "eval.csv"), index=False)
     with open(os.path.join(out, "DONE"), "w") as f:
@@ -265,6 +265,11 @@ def run_baseline(args, cfg: dict, run_dir: str, out: str) -> dict:
     learner = getattr(policy, "__self__", None)
     if has_z and (args.z_latency or args.z_loss_p):   # eval-only z-channel interventions (maps_q)
         learner.eval_z_latency, learner.eval_z_loss_p = int(args.z_latency), float(args.z_loss_p)
+    from src.baseline.disturb import Disturbance
+    dist = None
+    if Disturbance.requested(args):   # eval-only tests of finished policies; none requested = nothing changes
+        dist = Disturbance(policy, args, has_master=has_z, scheduler=method == "fcfs", informed=getattr(args, "informed", False))
+        policy = dist.greedy_act
     inner = env.inner
     manifest = pd.read_csv(args.manifest)
     stochastic = args.obs_noise_pos > 0 or args.obs_noise_vel > 0 or arm == "random" or args.z_loss_p > 0
@@ -298,6 +303,8 @@ def run_baseline(args, cfg: dict, run_dir: str, out: str) -> dict:
             inner.config["jitter_seed"] = int(m.env_seed)
         if routes:
             inner.config["route_seed"] = int(m.env_seed)
+        if dist:
+            dist.begin(seed, inner)
         probe = EpisodeProbe(N_CTRL)
         on_step = probe
         if has_z or method == "copa":   # feed the broadcast z of this step to the probe (z_mean_abs)
@@ -311,8 +318,10 @@ def run_baseline(args, cfg: dict, run_dir: str, out: str) -> dict:
             raise RuntimeError(f"env played {info['scenario_index']}, manifest asked {m.scenario_index}")
         rows.append(episode_row(args, cfg, m, k, seed, method, arm, N_CTRL, _with_jitter(info, inner), steps,
                                 reward, crashed, probe, t_max, t0, sha, eval_sha))
+        if dist:
+            rows[-1].update(dist.row(probe.arrival_step))
     env.close()
-    return finalize(rows, out, args, run_dir, out_plan, reps)
+    return finalize(rows, out, args, run_dir, out_plan, reps, {"disturbance": json.dumps(dist.settings())} if dist else None)
 
 
 def run(args) -> dict:
@@ -326,6 +335,9 @@ def run(args) -> dict:
     method = cfg.get("method", "maps")
     if method != "maps":
         return run_baseline(args, cfg, run_dir, out)
+    from src.baseline.disturb import Disturbance
+    if Disturbance.requested(args):
+        raise SystemExit("--uncontrolled / --outage-at / --slot-perm / --safety need a baseline-harness run (maps_q, qmix, ...)")
     if cfg.get("hierarchy_mode") != "single":
         raise SystemExit("eval_job.py currently supports single-Master runs only")
     proto_plan = resolve_proto_plan(args.proto_plan, cfg)
@@ -415,6 +427,14 @@ def main(argv=None) -> None:
     p.add_argument("--obs-noise-vel", type=float, default=0.0, help="Gaussian velocity noise σ (m/s).")
     p.add_argument("--z-latency", type=int, default=0, help="Workers receive z from k steps ago.")
     p.add_argument("--z-loss-p", type=float, default=0.0, help="iid broadcast loss prob; Workers hold last z.")
+    p.add_argument("--uncontrolled", type=int, default=0,
+                   help="K controlled cars are driven by the IDM rule (src/baseline/disturb.py); same cars for every method.")
+    p.add_argument("--outage-at", default="", help="Roadside failure: no message from this step on (>= 1), or 'random'.")
+    p.add_argument("--outage-typical", type=int, default=0, help="--outage-at random draws from 1 .. this - 1.")
+    p.add_argument("--outage-mode", choices=("hold", "zero", "idm"), default="hold")
+    p.add_argument("--slot-perm", type=int, default=0, help="Seed > 0: the policy reads the cars in another order.")
+    p.add_argument("--slot-perm-net", type=int, default=0, help="Seed > 0: reorder the Master network's rows only.")
+    p.add_argument("--safety", action="store_true", help="Add TTC, gap, braking and colliding-pair columns.")
     p.add_argument("--master-sampled", action="store_true",
                    help="Exploratory: sample z from the Master policy (training-time behaviour).")
     p.add_argument("--reps", type=int, default=0,
