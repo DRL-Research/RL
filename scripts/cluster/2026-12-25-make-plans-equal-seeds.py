@@ -51,7 +51,8 @@ def main():
     write("EQ10", 10, {b: 25 for b in LIGHT}, 1600, vs[:1], {"q_both": maps10, **{b: [["C7", b, r(70, 30)]] for b in BASE[:3]},
                                                              **{b: [["C7f", b, r(70, 5)]] for b in LIGHT}})
     write("EQ12", 12, {"qb_zero": 10, **{b: 15 for b in BASE[1:]}}, 1700, vs,
-          {"q_both": [["C8", "q_both", r(100, 20)]], "qmix": [["C8", "qmix", r(100, 20)]], "qb_zero": [["CZ12", "qb_zero", r(320, 10)]],
+          {"q_both": [["C8", "q_both", r(100, 20)], ["DS12C", "d8", json.load(open(os.path.join(
+              R, "docs/reports/2026-12-24/2026-12-24-DS12C.json")))["arm_seeds"]["d8"]]], "qmix": [["C8", "qmix", r(100, 20)]], "qb_zero": [["CZ12", "qb_zero", r(320, 10)]],
            **{b: [["C8f", b, r(100, 5)]] for b in BASE[1:]}})
     write("WR10", 10, {"reward_mean": 20}, 1800, [[["q_both", "reward_mean"]]], {"q_both": maps10})
 

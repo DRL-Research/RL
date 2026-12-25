@@ -1,0 +1,156 @@
+{
+ "round": "CQT",
+ "layout": "SC10RW",
+ "episodes": 12000,
+ "train_split": "tune",
+ "evals": "val",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "val"
+ ],
+ "screen": true,
+ "arms": {
+  "central_q_0": "--method central_q --own-obs egof --master-arch attn --master-canon --mixer qmix --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --central-width 64 --lr 0.001 --agent-aux 1.0 --aux-target both",
+  "central_q_1": "--method central_q --own-obs egof --master-arch attn --master-canon --mixer qmix --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --central-width 64 --lr 0.0003 --agent-aux 1.0 --aux-target both",
+  "central_q_2": "--method central_q --own-obs egof --master-arch attn --master-canon --mixer qmix --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --central-width 128 --lr 0.0003 --agent-aux 1.0 --aux-target both",
+  "central_q_3": "--method central_q --own-obs egof --master-arch attn --master-canon --mixer qmix --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --central-width 128 --lr 0.001 --agent-aux 1.0 --aux-target both",
+  "central_q_4": "--method central_q --own-obs egof --master-arch attn --master-canon --mixer qmix --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --central-width 64 --lr 0.001",
+  "central_q_5": "--method central_q --own-obs egof --master-arch attn --master-canon --mixer qmix --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --central-width 128 --lr 0.0003"
+ },
+ "arm_seeds": {
+  "central_q_0": [
+   4720,
+   4721,
+   4722
+  ],
+  "central_q_1": [
+   4720,
+   4721,
+   4722
+  ],
+  "central_q_2": [
+   4720,
+   4721,
+   4722
+  ],
+  "central_q_3": [
+   4720,
+   4721,
+   4722
+  ],
+  "central_q_4": [
+   4720,
+   4721,
+   4722
+  ],
+  "central_q_5": [
+   4720,
+   4721,
+   4722
+  ]
+ },
+ "seeds": [
+  4720,
+  4721,
+  4722
+ ],
+ "alpha_one_sided": 0.025,
+ "cpu_pin": "BGU cluster AMD cpu128 only (--constraint=cpu128), no time limit, no --nice, 2 CPUs per 2-job shard",
+ "analyse": "scripts/analysis/2026-12-24-sizes-old-baselines-analyse.py",
+ "shards": [
+  [
+   [
+    "central_q_0",
+    4720
+   ],
+   [
+    "central_q_1",
+    4720
+   ]
+  ],
+  [
+   [
+    "central_q_2",
+    4720
+   ],
+   [
+    "central_q_3",
+    4720
+   ]
+  ],
+  [
+   [
+    "central_q_4",
+    4720
+   ],
+   [
+    "central_q_5",
+    4720
+   ]
+  ],
+  [
+   [
+    "central_q_0",
+    4721
+   ],
+   [
+    "central_q_1",
+    4721
+   ]
+  ],
+  [
+   [
+    "central_q_2",
+    4721
+   ],
+   [
+    "central_q_3",
+    4721
+   ]
+  ],
+  [
+   [
+    "central_q_4",
+    4721
+   ],
+   [
+    "central_q_5",
+    4721
+   ]
+  ],
+  [
+   [
+    "central_q_0",
+    4722
+   ],
+   [
+    "central_q_1",
+    4722
+   ]
+  ],
+  [
+   [
+    "central_q_2",
+    4722
+   ],
+   [
+    "central_q_3",
+    4722
+   ]
+  ],
+  [
+   [
+    "central_q_4",
+    4722
+   ],
+   [
+    "central_q_5",
+    4722
+   ]
+  ]
+ ]
+}

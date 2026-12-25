@@ -16,7 +16,8 @@ r, BASE = eq.r, eq.BASE
 CPU = "BGU cluster AMD cpu128 only (--constraint=cpu128), no time limit, no --nice, 2 CPUs per 2-job shard"
 DOUBLE = {n: (f"D{n}", first) for n, first in ((8, 140), (10, 150), (12, 160))}
 MAPS_SINGLE = {8: [["C9", "q_both", r(120, 10)], ["EQ8", "q_both", r(1500, 10)]],
-               10: [["C7", "q_both", r(70, 30)], ["DS10C", "d8", r(1030, 15)]], 12: [["C8", "q_both", r(100, 20)]]}
+               10: [["C7", "q_both", r(70, 30)], ["DS10C", "d8", r(1030, 15)]], 12: [["C8", "q_both", r(100, 20)], ["DS12C", "d8", eq.json.load(open(os.path.join(
+                   eq.R, "docs/reports/2026-12-24/2026-12-24-DS12C.json")))["arm_seeds"]["d8"]]]}
 
 
 def write(rnd, layout, arms, new, first, families, old, **kw):

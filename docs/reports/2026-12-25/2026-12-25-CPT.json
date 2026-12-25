@@ -1,0 +1,156 @@
+{
+ "round": "CPT",
+ "layout": "SC10RW",
+ "episodes": 12000,
+ "train_split": "tune",
+ "evals": "val",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "val"
+ ],
+ "screen": true,
+ "arms": {
+  "copa_0": "--method copa --own-obs egof --master-canon --mixer-embed 128 --eps-decay-episodes 450 --target-update-episodes 50 --updates-per-episode 4 --embedding-size 8 --z-period 4 --copa-lambda1 0.001 --copa-lambda2 0.0001 --lr 0.0003",
+  "copa_1": "--method copa --own-obs egof --master-canon --mixer-embed 128 --eps-decay-episodes 450 --target-update-episodes 50 --updates-per-episode 4 --embedding-size 8 --z-period 4 --copa-lambda1 0.001 --copa-lambda2 0.0001 --lr 0.001",
+  "copa_2": "--method copa --own-obs egof --master-canon --mixer-embed 128 --eps-decay-episodes 450 --target-update-episodes 50 --updates-per-episode 4 --embedding-size 8 --z-period 4 --copa-lambda1 0.01 --copa-lambda2 0.001 --lr 0.001",
+  "copa_3": "--method copa --own-obs egof --master-canon --mixer-embed 128 --eps-decay-episodes 450 --target-update-episodes 50 --updates-per-episode 4 --embedding-size 8 --z-period 2 --copa-lambda1 0.001 --copa-lambda2 0.0001 --lr 0.001",
+  "copa_4": "--method copa --own-obs egof --master-canon --mixer-embed 128 --eps-decay-episodes 450 --target-update-episodes 50 --updates-per-episode 4 --embedding-size 128 --z-period 4 --copa-lambda1 0.001 --copa-lambda2 0.0001 --lr 0.0003",
+  "copa_5": "--method copa --own-obs egof --master-canon --mixer-embed 128 --eps-decay-episodes 450 --target-update-episodes 50 --updates-per-episode 4 --embedding-size 128 --z-period 4 --copa-lambda1 0.001 --copa-lambda2 0.0001 --lr 0.001"
+ },
+ "arm_seeds": {
+  "copa_0": [
+   4710,
+   4711,
+   4712
+  ],
+  "copa_1": [
+   4710,
+   4711,
+   4712
+  ],
+  "copa_2": [
+   4710,
+   4711,
+   4712
+  ],
+  "copa_3": [
+   4710,
+   4711,
+   4712
+  ],
+  "copa_4": [
+   4710,
+   4711,
+   4712
+  ],
+  "copa_5": [
+   4710,
+   4711,
+   4712
+  ]
+ },
+ "seeds": [
+  4710,
+  4711,
+  4712
+ ],
+ "alpha_one_sided": 0.025,
+ "cpu_pin": "BGU cluster AMD cpu128 only (--constraint=cpu128), no time limit, no --nice, 2 CPUs per 2-job shard",
+ "analyse": "scripts/analysis/2026-12-24-sizes-old-baselines-analyse.py",
+ "shards": [
+  [
+   [
+    "copa_0",
+    4710
+   ],
+   [
+    "copa_1",
+    4710
+   ]
+  ],
+  [
+   [
+    "copa_2",
+    4710
+   ],
+   [
+    "copa_3",
+    4710
+   ]
+  ],
+  [
+   [
+    "copa_4",
+    4710
+   ],
+   [
+    "copa_5",
+    4710
+   ]
+  ],
+  [
+   [
+    "copa_0",
+    4711
+   ],
+   [
+    "copa_1",
+    4711
+   ]
+  ],
+  [
+   [
+    "copa_2",
+    4711
+   ],
+   [
+    "copa_3",
+    4711
+   ]
+  ],
+  [
+   [
+    "copa_4",
+    4711
+   ],
+   [
+    "copa_5",
+    4711
+   ]
+  ],
+  [
+   [
+    "copa_0",
+    4712
+   ],
+   [
+    "copa_1",
+    4712
+   ]
+  ],
+  [
+   [
+    "copa_2",
+    4712
+   ],
+   [
+    "copa_3",
+    4712
+   ]
+  ],
+  [
+   [
+    "copa_4",
+    4712
+   ],
+   [
+    "copa_5",
+    4712
+   ]
+  ]
+ ]
+}

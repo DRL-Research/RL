@@ -58,7 +58,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--plan", required=True)
     plan = json.load(open(ap.parse_args().plan))
-    res, L = screen(plan) if plan["round"] == "OBT" else tests(plan)
+    res, L = screen(plan) if plan["round"] == "OBT" or plan.get("screen") else tests(plan)
     base = os.path.join(r2.SS, plan["round"], f"{plan['round']}_look")
     json.dump(res, open(base + ".json", "w"), indent=1)
     text = "\n".join([f"# {plan['round']} ({plan['layout']}), one-sided alpha {plan['alpha_one_sided']}", ""] + L) + "\n"

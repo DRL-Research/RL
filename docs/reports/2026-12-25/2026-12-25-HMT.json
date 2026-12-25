@@ -1,0 +1,282 @@
+{
+ "round": "HMT",
+ "layout": "SC10RW",
+ "episodes": 12000,
+ "train_split": "tune",
+ "evals": "val",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "val"
+ ],
+ "screen": true,
+ "arms": {
+  "hammer_0": "--method hammer --own-obs egof --master-canon --msg-dim 8 --lr 0.0003 --ent-coef 0.05",
+  "hammer_1": "--method hammer --own-obs egof --master-canon --msg-dim 8 --lr 0.0003 --ent-coef 0.05 --hammer-variant v2",
+  "hammer_2": "--method hammer --own-obs egof --master-canon --msg-dim 8 --lr 0.001 --ent-coef 0.05 --hammer-variant v2",
+  "hammer_3": "--method hammer --own-obs egof --master-canon --msg-dim 8 --lr 0.001 --ent-coef 0.05",
+  "hammer_4": "--method hammer --own-obs egof --master-canon --msg-dim 8 --lr 0.003 --ent-coef 0.05",
+  "hammer_5": "--method hammer --own-obs egof --master-canon --msg-dim 8 --lr 0.0003 --ent-coef 0.01",
+  "hammer_6": "--method hammer --own-obs egof --master-canon --msg-dim 8 --lr 0.0003 --ent-coef 0.05 --batch-episodes 8",
+  "hammer_7": "--method hammer --own-obs egof --master-canon --msg-dim 8 --lr 0.0003 --ent-coef 0.05 --master-arch attn",
+  "hammer_8": "--method hammer --own-obs egof --master-canon --msg-dim 8 --lr 0.0003 --ent-coef 0.05 --hammer-variant v2 --master-arch attn",
+  "hammer_9": "--method hammer --own-obs egof --master-canon --msg-dim 1 --lr 0.0003 --ent-coef 0.05",
+  "hammer_10": "--method hammer --own-obs egof --master-canon --msg-dim 8 --lr 0.0003 --ent-coef 0.05 --hammer-variant v2 --batch-episodes 8",
+  "hammer_11": "--method hammer --own-obs egof --master-canon --msg-dim 8 --lr 0.0003 --ent-coef 0.01 --hammer-variant v2"
+ },
+ "arm_seeds": {
+  "hammer_0": [
+   4700,
+   4701,
+   4702
+  ],
+  "hammer_1": [
+   4700,
+   4701,
+   4702
+  ],
+  "hammer_2": [
+   4700,
+   4701,
+   4702
+  ],
+  "hammer_3": [
+   4700,
+   4701,
+   4702
+  ],
+  "hammer_4": [
+   4700,
+   4701,
+   4702
+  ],
+  "hammer_5": [
+   4700,
+   4701,
+   4702
+  ],
+  "hammer_6": [
+   4700,
+   4701,
+   4702
+  ],
+  "hammer_7": [
+   4700,
+   4701,
+   4702
+  ],
+  "hammer_8": [
+   4700,
+   4701,
+   4702
+  ],
+  "hammer_9": [
+   4700,
+   4701,
+   4702
+  ],
+  "hammer_10": [
+   4700,
+   4701,
+   4702
+  ],
+  "hammer_11": [
+   4700,
+   4701,
+   4702
+  ]
+ },
+ "seeds": [
+  4700,
+  4701,
+  4702
+ ],
+ "alpha_one_sided": 0.025,
+ "cpu_pin": "BGU cluster AMD cpu128 only (--constraint=cpu128), no time limit, no --nice, 2 CPUs per 2-job shard",
+ "analyse": "scripts/analysis/2026-12-24-sizes-old-baselines-analyse.py",
+ "shards": [
+  [
+   [
+    "hammer_0",
+    4700
+   ],
+   [
+    "hammer_1",
+    4700
+   ]
+  ],
+  [
+   [
+    "hammer_2",
+    4700
+   ],
+   [
+    "hammer_3",
+    4700
+   ]
+  ],
+  [
+   [
+    "hammer_4",
+    4700
+   ],
+   [
+    "hammer_5",
+    4700
+   ]
+  ],
+  [
+   [
+    "hammer_6",
+    4700
+   ],
+   [
+    "hammer_7",
+    4700
+   ]
+  ],
+  [
+   [
+    "hammer_8",
+    4700
+   ],
+   [
+    "hammer_9",
+    4700
+   ]
+  ],
+  [
+   [
+    "hammer_10",
+    4700
+   ],
+   [
+    "hammer_11",
+    4700
+   ]
+  ],
+  [
+   [
+    "hammer_0",
+    4701
+   ],
+   [
+    "hammer_1",
+    4701
+   ]
+  ],
+  [
+   [
+    "hammer_2",
+    4701
+   ],
+   [
+    "hammer_3",
+    4701
+   ]
+  ],
+  [
+   [
+    "hammer_4",
+    4701
+   ],
+   [
+    "hammer_5",
+    4701
+   ]
+  ],
+  [
+   [
+    "hammer_6",
+    4701
+   ],
+   [
+    "hammer_7",
+    4701
+   ]
+  ],
+  [
+   [
+    "hammer_8",
+    4701
+   ],
+   [
+    "hammer_9",
+    4701
+   ]
+  ],
+  [
+   [
+    "hammer_10",
+    4701
+   ],
+   [
+    "hammer_11",
+    4701
+   ]
+  ],
+  [
+   [
+    "hammer_0",
+    4702
+   ],
+   [
+    "hammer_1",
+    4702
+   ]
+  ],
+  [
+   [
+    "hammer_2",
+    4702
+   ],
+   [
+    "hammer_3",
+    4702
+   ]
+  ],
+  [
+   [
+    "hammer_4",
+    4702
+   ],
+   [
+    "hammer_5",
+    4702
+   ]
+  ],
+  [
+   [
+    "hammer_6",
+    4702
+   ],
+   [
+    "hammer_7",
+    4702
+   ]
+  ],
+  [
+   [
+    "hammer_8",
+    4702
+   ],
+   [
+    "hammer_9",
+    4702
+   ]
+  ],
+  [
+   [
+    "hammer_10",
+    4702
+   ],
+   [
+    "hammer_11",
+    4702
+   ]
+  ]
+ ]
+}
