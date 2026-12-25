@@ -1,0 +1,8 @@
+{
+  "method": "commnet",
+  "episodes": 12000,
+  "training_collisions": 4135,
+  "arrival_rate_avg_pct": 71.92708333333333,
+  "arrival_rate_last50_pct": 71.75,
+  "wallclock_min": 230.69
+}

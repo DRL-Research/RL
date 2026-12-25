@@ -111,16 +111,16 @@ def ray_box_interval(p, v, box: float, length: float = CAR_LEN) -> tuple[float, 
     return max(t0, 0.0), t1
 
 
-def rollout_times(d_in: float, d_out: float, v0: float, cmds) -> tuple[float, float]:
+def rollout_times(d_in: float, d_out: float, v0: float, cmds, v_max: float = V_MAX) -> tuple[float, float]:
     """Times at which a controlled car covering distance d_in (to the box edge) and d_out
     (to having cleared it) gets there, under the speed controller and a command sequence
     ``cmds(k) -> +1 / -1`` for decision step k (1 s each)."""
-    target = min(V_MAX, max(V_MIN, round(v0 / DV) * DV))
+    target = min(v_max, max(V_MIN, round(v0 / DV) * DV))
     v, s, t, dt = float(v0), 0.0, 0.0, 0.1
     t_in = 0.0 if d_in <= 0 else None
     k = 0
     while t < HORIZON:
-        target = min(V_MAX, max(V_MIN, target + DV * cmds(k)))
+        target = min(v_max, max(V_MIN, target + DV * cmds(k)))
         for _ in range(10):
             v += (target - v) / TAU * dt
             s += v * dt
@@ -133,18 +133,18 @@ def rollout_times(d_in: float, d_out: float, v0: float, cmds) -> tuple[float, fl
     return (t_in if t_in is not None else HORIZON), HORIZON
 
 
-def plan_interval(p, v, box: float, plan: str) -> tuple[float, float]:
+def plan_interval(p, v, box: float, plan: str, v_max: float = V_MAX) -> tuple[float, float]:
     """Box occupancy of an approaching controlled car under plan 'go' | 'yield' | 'crawl'."""
     d_edge = max(abs(p[0]), abs(p[1])) - box
     d_out = max(d_edge, 0.0) + 2 * box + CAR_LEN
     cmds = {"go": lambda k: +1, "yield": lambda k: -1 if k == 0 else +1, "crawl": lambda k: -1}[plan]
-    return rollout_times(max(d_edge, 0.0), d_out, float(np.hypot(*v)), cmds)
+    return rollout_times(max(d_edge, 0.0), d_out, float(np.hypot(*v)), cmds, v_max)
 
 
-def inside_interval(p, v, box: float) -> tuple[float, float]:
+def inside_interval(p, v, box: float, v_floor: float = V_MIN) -> tuple[float, float]:
     """Remaining occupancy of a controlled car already inside the box (straight-line estimate
-    along its heading at current speed, GO afterwards)."""
-    speed = max(float(np.hypot(*v)), V_MIN)
+    along its heading at current speed, GO afterwards; speed floored at ``v_floor``)."""
+    speed = max(float(np.hypot(*v)), v_floor)
     along = float(np.dot(p, v)) / speed          # signed position along the heading
     rem = max(0.0, box - along) + CAR_LEN
     return 0.0, rem / speed
@@ -191,8 +191,11 @@ def lane_overrides(i: int, p, v, present, follow_gap: float, rear_gap: float) ->
 # ── policy ────────────────────────────────────────────────────────────────────
 
 class FCFSReservationPolicy:
-    def __init__(self, margin: float = 0.5, box: float = 11.0, follow_gap: float = 15.0, rear_gap: float = 25.0):
+    def __init__(self, margin: float = 0.5, box: float = 11.0, follow_gap: float = 15.0, rear_gap: float = 25.0,
+                 inside_v_floor: float = V_MIN, v_max: float = V_MAX):
         self.margin, self.box, self.follow_gap, self.rear_gap = float(margin), float(box), follow_gap, rear_gap
+        self.inside_v_floor = float(inside_v_floor)   # default V_MIN = the original rule
+        self.v_max = float(v_max)                     # speed cap assumed by the GO plan (default: no cap)
         self.episode_reset()
 
     def episode_reset(self):
@@ -220,14 +223,14 @@ class FCFSReservationPolicy:
                 continue
             if in_box(p[i], B):
                 state[i] = "inside"
-                table.append((inside_interval(p[i], v[i], B), self.arm.get(i, -1), f"c{i}"))
+                table.append((inside_interval(p[i], v[i], B, self.inside_v_floor), self.arm.get(i, -1), f"c{i}"))
             elif not approaching(p[i], v[i]):
                 state[i] = "past"
             else:
                 self.arm[i] = arm_of(p[i])
                 pending.append(i)
         bg_table = list(table)
-        go_iv = {i: plan_interval(p[i], v[i], B, "go") for i in pending}
+        go_iv = {i: plan_interval(p[i], v[i], B, "go", self.v_max) for i in pending}
 
         def clash(iv, arm, tab):
             return any(overlaps(iv, t, m) and (a != arm or a == -1) for t, a, _ in tab)
@@ -244,7 +247,8 @@ class FCFSReservationPolicy:
                 state[i] = "granted"
             else:
                 acts[i] = 0
-                soft = (plan_interval(p[i], v[i], B, "yield")[0], plan_interval(p[i], v[i], B, "crawl")[1])
+                soft = (plan_interval(p[i], v[i], B, "yield", self.v_max)[0],
+                        plan_interval(p[i], v[i], B, "crawl", self.v_max)[1])
                 table.append((soft, self.arm[i], f"c{i}~"))
                 state[i] = "yield"
         # 4. same-lane safety overrides

@@ -1,0 +1,285 @@
+{
+  "layout": "DI12R",
+  "seed": 20261127,
+  "reps": 10,
+  "n_configs": 64,
+  "splits": {
+    "id": {
+      "n_train_configs": 48,
+      "n_test_configs": 16,
+      "n_eval_episodes": 160,
+      "test_turn_combos": [
+        "LLLLLLLLRRRR",
+        "LLLLLLLRRSSS",
+        "LLLLLLRRRRSS",
+        "LLLLLRRRRRRR",
+        "LLLLLRRRRRRS",
+        "LLLLLRRRRSSS",
+        "LLLLLRRSSSSS",
+        "LLLLLRSSSSSS",
+        "LLLLRRRRRSSS",
+        "LLLLRRRRSSSS",
+        "LLLLRRRSSSSS",
+        "LLLLRRSSSSSS",
+        "LLLLRSSSSSSS",
+        "LLLRRRRRRSSS",
+        "LLLRRRSSSSSS",
+        "LLLRSSSSSSSS"
+      ],
+      "sha256_train": "596db8bb57ab7717",
+      "sha256_eval": "d8ce0199749dbfe1"
+    },
+    "lobo_f0": {
+      "n_train_configs": 52,
+      "n_test_configs": 12,
+      "n_eval_episodes": 120,
+      "test_turn_combos": [
+        "LLLLLLLLRRRR",
+        "LLLLLLRRRRSS",
+        "LLLLLRRRRRSS",
+        "LLLLRRRRRRSS",
+        "LLLRRRRRRRSS",
+        "LLLRSSSSSSSS"
+      ],
+      "sha256_train": "b202c967273ad32b",
+      "sha256_eval": "918e19018a2b20c1"
+    },
+    "lobo_f1": {
+      "n_train_configs": 52,
+      "n_test_configs": 12,
+      "n_eval_episodes": 120,
+      "test_turn_combos": [
+        "LLLLLLLLRSSS",
+        "LLLLLLRRRSSS",
+        "LLLLLRRRRSSS",
+        "LLLLRRRRRSSS",
+        "LLLRRRRRRSSS",
+        "LLRRRRRRRRRS"
+      ],
+      "sha256_train": "b9a97949c64481e3",
+      "sha256_eval": "e509de1b8ce9217e"
+    },
+    "lobo_f2": {
+      "n_train_configs": 54,
+      "n_test_configs": 10,
+      "n_eval_episodes": 100,
+      "test_turn_combos": [
+        "LLLLLLLRRRSS",
+        "LLLLLLRRSSSS",
+        "LLLLLRRRSSSS",
+        "LLLLRRRRSSSS",
+        "LLLRRRRRSSSS"
+      ],
+      "sha256_train": "81e23f88b2e81852",
+      "sha256_eval": "417a09b8d5623fe9"
+    },
+    "lobo_f3": {
+      "n_train_configs": 54,
+      "n_test_configs": 10,
+      "n_eval_episodes": 100,
+      "test_turn_combos": [
+        "LLLLLLLRRSSS",
+        "LLLLLLRSSSSS",
+        "LLLLLRRSSSSS",
+        "LLLLRRRSSSSS",
+        "LLLRRRRSSSSS"
+      ],
+      "sha256_train": "4fe043617aedef36",
+      "sha256_eval": "6b9fb09bbec7fac0"
+    },
+    "lobo_f4": {
+      "n_train_configs": 54,
+      "n_test_configs": 10,
+      "n_eval_episodes": 100,
+      "test_turn_combos": [
+        "LLLLLLLRSSSS",
+        "LLLLLRRRRRRR",
+        "LLLLLRSSSSSS",
+        "LLLLRRSSSSSS",
+        "LLLRRRSSSSSS"
+      ],
+      "sha256_train": "65e68646aa3c86b1",
+      "sha256_eval": "6f383a2c34bb177f"
+    },
+    "lobo_f5": {
+      "n_train_configs": 54,
+      "n_test_configs": 10,
+      "n_eval_episodes": 100,
+      "test_turn_combos": [
+        "LLLLLLRRRRRS",
+        "LLLLLRRRRRRS",
+        "LLLLRRRRRRRS",
+        "LLLLRSSSSSSS",
+        "LLLRRSSSSSSS"
+      ],
+      "sha256_train": "e8e7f15cd4885adf",
+      "sha256_eval": "5c01b61f7ec1bf9a"
+    },
+    "loto_f0": {
+      "n_train_configs": 48,
+      "n_test_configs": 16,
+      "n_eval_episodes": 160,
+      "test_turn_combos": [
+        "LLLLLLLLRRRR",
+        "LLLLLLLRSSSS",
+        "LLLLLLRRSSSS",
+        "LLLLLRRRRRSS",
+        "LLLLLRSSSSSS",
+        "LLLLRRRRSSSS",
+        "LLLRRRRRRRSS",
+        "LLLRRRSSSSSS"
+      ],
+      "sha256_train": "78aeb84ca19b630e",
+      "sha256_eval": "e45a66fbeaac8f26"
+    },
+    "loto_f1": {
+      "n_train_configs": 48,
+      "n_test_configs": 16,
+      "n_eval_episodes": 160,
+      "test_turn_combos": [
+        "LLLLLLLLRSSS",
+        "LLLLLLRRRRRS",
+        "LLLLLLRSSSSS",
+        "LLLLLRRRRSSS",
+        "LLLLRRRRRRRS",
+        "LLLLRRRSSSSS",
+        "LLLRRRRRRSSS",
+        "LLLRRSSSSSSS"
+      ],
+      "sha256_train": "a1de76e7b985fee6",
+      "sha256_eval": "07087e27981114e4"
+    },
+    "loto_f2": {
+      "n_train_configs": 48,
+      "n_test_configs": 16,
+      "n_eval_episodes": 160,
+      "test_turn_combos": [
+        "LLLLLLLRRRSS",
+        "LLLLLLRRRRSS",
+        "LLLLLRRRRRRR",
+        "LLLLLRRRSSSS",
+        "LLLLRRRRRRSS",
+        "LLLLRRSSSSSS",
+        "LLLRRRRRSSSS",
+        "LLLRSSSSSSSS"
+      ],
+      "sha256_train": "16f0c0cb57b9cfbd",
+      "sha256_eval": "71d358c9425ab145"
+    },
+    "loto_f3": {
+      "n_train_configs": 48,
+      "n_test_configs": 16,
+      "n_eval_episodes": 160,
+      "test_turn_combos": [
+        "LLLLLLLRRSSS",
+        "LLLLLLRRRSSS",
+        "LLLLLRRRRRRS",
+        "LLLLLRRSSSSS",
+        "LLLLRRRRRSSS",
+        "LLLLRSSSSSSS",
+        "LLLRRRRSSSSS",
+        "LLRRRRRRRRRS"
+      ],
+      "sha256_train": "62abf70201205904",
+      "sha256_eval": "c9b097bf0bacacff"
+    },
+    "loro_r0": {
+      "n_train_configs": 32,
+      "n_test_configs": 32,
+      "n_eval_episodes": 320,
+      "test_turn_combos": [
+        "LLLLLLLLRRRR",
+        "LLLLLLLLRSSS",
+        "LLLLLLLRRRSS",
+        "LLLLLLLRRSSS",
+        "LLLLLLLRSSSS",
+        "LLLLLLRRRRRS",
+        "LLLLLLRRRRSS",
+        "LLLLLLRRRSSS",
+        "LLLLLLRRSSSS",
+        "LLLLLLRSSSSS",
+        "LLLLLRRRRRRR",
+        "LLLLLRRRRRRS",
+        "LLLLLRRRRRSS",
+        "LLLLLRRRRSSS",
+        "LLLLLRRRSSSS",
+        "LLLLLRRSSSSS",
+        "LLLLLRSSSSSS",
+        "LLLLRRRRRRRS",
+        "LLLLRRRRRRSS",
+        "LLLLRRRRRSSS",
+        "LLLLRRRRSSSS",
+        "LLLLRRRSSSSS",
+        "LLLLRRSSSSSS",
+        "LLLLRSSSSSSS",
+        "LLLRRRRRRRSS",
+        "LLLRRRRRRSSS",
+        "LLLRRRRRSSSS",
+        "LLLRRRRSSSSS",
+        "LLLRRRSSSSSS",
+        "LLLRRSSSSSSS",
+        "LLLRSSSSSSSS",
+        "LLRRRRRRRRRS"
+      ],
+      "sha256_train": "f9254b312d9a9d6d",
+      "sha256_eval": "2bff55305016d9ea"
+    },
+    "loro_r1": {
+      "n_train_configs": 32,
+      "n_test_configs": 32,
+      "n_eval_episodes": 320,
+      "test_turn_combos": [
+        "LLLLLLLLRRRR",
+        "LLLLLLLLRSSS",
+        "LLLLLLLRRRSS",
+        "LLLLLLLRRSSS",
+        "LLLLLLLRSSSS",
+        "LLLLLLRRRRRS",
+        "LLLLLLRRRRSS",
+        "LLLLLLRRRSSS",
+        "LLLLLLRRSSSS",
+        "LLLLLLRSSSSS",
+        "LLLLLRRRRRRR",
+        "LLLLLRRRRRRS",
+        "LLLLLRRRRRSS",
+        "LLLLLRRRRSSS",
+        "LLLLLRRRSSSS",
+        "LLLLLRRSSSSS",
+        "LLLLLRSSSSSS",
+        "LLLLRRRRRRRS",
+        "LLLLRRRRRRSS",
+        "LLLLRRRRRSSS",
+        "LLLLRRRRSSSS",
+        "LLLLRRRSSSSS",
+        "LLLLRRSSSSSS",
+        "LLLLRSSSSSSS",
+        "LLLRRRRRRRSS",
+        "LLLRRRRRRSSS",
+        "LLLRRRRRSSSS",
+        "LLLRRRRSSSSS",
+        "LLLRRRSSSSSS",
+        "LLLRRSSSSSSS",
+        "LLLRSSSSSSSS",
+        "LLRRRRRRRRRS"
+      ],
+      "sha256_train": "c5f8724ebdd07e6a",
+      "sha256_eval": "62aa3849fe847699"
+    },
+    "all": {
+      "n_eval_episodes": 640,
+      "sha256_eval": "f3259e44eb43483b"
+    }
+  },
+  "derived": {
+    "tune": {
+      "from": "id_train",
+      "seed": 20261128,
+      "n_train_configs": 32,
+      "n_val_configs": 16,
+      "n_eval_episodes": 80,
+      "sha256_train": "f3d608bb1d5ad99d",
+      "sha256_eval": "73163e1c1e2e1bd2"
+    }
+  },
+  "derived_from": "DI12"
+}

@@ -76,6 +76,14 @@ def env_config_for_layout(layout: str, a: dict | None = None) -> dict:
     if a.get("intent"):       # --intent: announced turns in the Master slots' id field (E6)
         cfg["intent_obs"] = True
     from src.experiment.scenario_registry import ARRIVAL_JITTER
+    from src.experiment.scenario_registry import road_for_layout
+    if road_for_layout(layout) != "intersection":   # second geometry (RB family): highwayenv/roads.py
+        cfg["road"] = road_for_layout(layout)
+        # Paths through the 40 m roundabout are about twice as long as through the intersection
+        # (approach + arc + exit). 60 steps: always-go crashes on conflict templates and always-yield
+        # (5 m/s floor) times out at ~64-68 s, so neither trivial policy solves a selected template.
+        from src.experiment.scenario_registry import ROAD_DURATION
+        cfg["duration"] = ROAD_DURATION.get(cfg["road"], cfg.get("duration", 50))
     if layout in ARRIVAL_JITTER:   # stochastic-arrival layouts (SCR family), see scenario_registry
         cfg["arrival_jitter"] = dict(ARRIVAL_JITTER[layout])
         # Eval-time robustness shift (C7): MAPS_JITTER_LO / MAPS_JITTER_HI override the layout's range.
@@ -302,6 +310,9 @@ def canon_k(gs0: np.ndarray) -> int:
     present = np.flatnonzero(np.any(rows[:, :STATE_DIM] != 0, axis=1))
     # Row 0 unless it is empty (mixed-fleet training puts cars in random rows, src/baseline/mixed.py).
     x, y = rows[present[0] if len(present) and not np.any(rows[0, :STATE_DIM] != 0) else 0, :2]
+    if os.environ.get("MAPS_ROAD") == "double":
+        # the double intersection has only the half-turn symmetry: k in {0, 2}, car 0 onto x >= 0
+        return 2 if x < 0 else 0
     return int(np.round(np.arctan2(y, x) / (np.pi / 2))) % 4
 
 

@@ -81,7 +81,21 @@ SPECS = {
     "SC12N": (12, 0, "12_cars_conflict_new", "conflict_scenarios_12_cars_new"),
     "SC14": (14, 0, "14_cars_conflict", "conflict_scenarios_14_cars"),
     "SC16": (16, 0, "16_cars_conflict", "conflict_scenarios_16_cars"),
+    # roundabout pools (second geometry, 2026-12-17; registered as RB<N> / RB<N>R / RB<N>RW)
+    "RB8": (8, 0, "rb8_conflict", "conflict_scenarios_rb8"),
+    "RB10": (10, 0, "rb10_conflict", "conflict_scenarios_rb10"),
+    "RB12": (12, 0, "rb12_conflict", "conflict_scenarios_rb12"),
+    # double-intersection pools (second geometry, 2026-12-17; registered as DI<N> / DI<N>R / DI<N>RW)
+    "DI8": (8, 0, "di8_conflict", "conflict_scenarios_di8"),
+    "DI10": (10, 0, "di10_conflict", "conflict_scenarios_di10"),
+    "DI12": (12, 0, "di12_conflict", "conflict_scenarios_di12"),
 }
+# Double intersection: six outer arms (junction prefix, corner); a car may leave by any other arm.
+DI_ARMS = [("A_", 0), ("A_", 1), ("A_", 2), ("B_", 0), ("B_", 2), ("B_", 3)]
+
+
+def _is_double():
+    return bool(_LAYOUT) and _LAYOUT.startswith("DI")
 # Controlled-car offset grid per layout (default CTRL_OFFSETS = [-40, 0] on a 5 m grid). With the
 # 15 m same-lane gap [-40, 0] holds at most 3 cars per approach (12 on the junction), so the
 # many-car pools spread over a longer stretch: at most 4 per approach for SC10 / SC12.
@@ -92,6 +106,10 @@ CTRL_OFFSETS_BY_LAYOUT = {
     "SC12N": list(range(-55, 1, 5)),
     "SC14": list(range(-65, 1, 5)),
     "SC16": list(range(-75, 1, 5)),
+    "RB10": list(range(-50, 1, 5)),
+    "RB12": list(range(-55, 1, 5)),
+    "DI10": list(range(-50, 1, 5)),
+    "DI12": list(range(-55, 1, 5)),
 }
 # Above this many plans the full grid is not enumerated (6^8 = 1.7 M); a seeded random sample of
 # distinct non-zero plans is drawn instead (N <= 6 keep the original enumerate-and-sample path).
@@ -204,6 +222,9 @@ def rotate_template(t, r):
     from highwayenv.intersection_class import rotate_scenario_clockwise
     if r == 0:
         return t
+    if _is_double():      # the only symmetry: the half-turn swapping junctions A and B
+        from highwayenv.roads import half_turn_scenario
+        return {"agents": half_turn_scenario(t["agents"]), "static": half_turn_scenario(t["static"])}
     return {"agents": rotate_scenario_clockwise(t["agents"], r),
             "static": rotate_scenario_clockwise(t["static"], r) if t["static"] else []}
 
@@ -212,8 +233,22 @@ def _entry(arm, turn, off):
     return (("o%d" % arm, "ir%d" % arm, 0), "o%d" % ((arm + TURN_DIFF[turn]) % 4), int(off))
 
 
+def _di_entry(rng, offs):
+    (p, k) = rng.choice(DI_ARMS)
+    (q, m) = rng.choice([a for a in DI_ARMS if a != (p, k)])
+    return ((f"{p}o{k}", f"{p}ir{k}", 0), f"{q}o{m}", int(rng.choice(offs)))
+
+
 def sample_candidate(rng, n_ctrl, n_bg):
     offs = CTRL_OFFSETS_BY_LAYOUT.get(_LAYOUT, CTRL_OFFSETS)
+    if _is_double():
+        if n_bg:
+            raise ValueError("double-intersection pools have no background cars")
+        while True:
+            agents = [_di_entry(rng, offs) for _ in range(n_ctrl)]
+            if all(not (a[0] == b[0] and abs(a[2] - b[2]) < MIN_SAME_LANE_GAP)
+                   for a, b in itertools.combinations(agents, 2)):
+                return {"agents": agents, "static": []}
     while True:
         agents = [_entry(rng.randrange(4), rng.choice("LSR"), rng.choice(offs)) for _ in range(n_ctrl)]
         statics = [_entry(rng.randrange(4), "S", rng.choice(BG_OFFSETS)) for _ in range(n_bg)]
@@ -224,7 +259,7 @@ def sample_candidate(rng, n_ctrl, n_bg):
 
 def canonical_key(t):
     keys = []
-    for r in range(4):
+    for r in range(2 if _is_double() else 4):
         rt = rotate_template(t, r)
         keys.append((tuple(sorted(map(repr, rt["agents"]))), tuple(sorted(map(repr, rt["static"])))))
     return min(keys)

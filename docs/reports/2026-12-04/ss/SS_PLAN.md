@@ -598,3 +598,37 @@ Looks on the pre-registered sequence (n = 3, 5, 7, 9, 10; eval_id; one-sided see
 - **TXp (plan `TXp.json`, 10 jobs, 5 shards × 2 jobs):** SC8RW, fresh seeds 130–139, C9's q_both flags unchanged plus `MAPS_MODEL_SLOTS=12`, snapshots 2k/4k/8k, evals id, val. Run with `ss_confirm.py --shard K --ncores 2`.
 - **Machines:** BGU cluster AMD EPYC 7702P only (`--constraint=cpu128`), no time limit, no `--nice`. Every source round also trained on cpu128.
 - **Caveats (to disclose):** baselines from the fill rounds have 3 seeds (their rounds stopped at n = 3), where the seed bootstrap understates uncertainty; arms from different source rounds have different seeds (unpaired test). Row i of the Master always meant car i, whose starting arm differs across the 8-, 10- and 12-car configurations; a drop in q_both's transfer would be reported as a property of the design.
+
+## D8 / D10 / D12 pre-registration: second geometry, the double intersection (2026-12-17)
+
+Gil approved the second-geometry plan (12-17 11:10 UTC: both geometries, all car counts), chose the
+double intersection first after the roundabout turned out to coordinate itself (12-17 12:02 UTC), and
+left the night to my judgement (21:53 UTC). Written before any D-round job.
+
+- **Road** "double" (highwayenv/roads.py `build_double`): two copies of the intersection's junction
+  at x = ±51 m joined by an 80 m two-way connector; six outer arms (A_o0-2, B_o0/2/3). Only symmetry:
+  the half-turn swapping the junctions, so each base template has 2 variants (not 4). Episode 60 s.
+- **Pools** DI8 / DI10 / DI12 (scripts/build_conflict_pool_n.py, same criteria as SC8-12: always-go
+  and always-yield fail, 3-75 of 100 random delay plans solve both variants; 32 templates x 2 = 64
+  configs; built on the cluster, eval_manifests/DI<N>/pool_build.json). Layouts DI<N>RW = jitter
+  U[-40, 30] m + observation clip 250 m / 30 m/s (farthest car ~217 m from the origin).
+- **Splits** (deviation from the per-turn-combo rule, which would hold out half of every DI pool):
+  eval_id = one variant of 16 random bases (16 configs x 10 reps), id_train = the other 48 configs,
+  eval_val = 16 random id_train configs (tune_train 32). Same sizes as SC10RW / SC12RW.
+- **Teacher / gate.** q_both's aux teacher is src/baseline/di_sched.py: one reservation box per
+  junction (fcfs rules, car scheduled by the box it is in or next approaches), same-lane rule over
+  all cars, and a 20 m/s speed cap that its predictions assume (without it crossing cars reach the
+  second junction at ~29 m/s and cannot yield: DI8RW eval_val 0.750). Tuned on DI8RW / DI12RW
+  eval_val over cap {20, 25, 30} x margin {0.5, 1.0} (box 11): chosen cap 20, margin 1.0 ->
+  DI8RW 0.969, DI12RW 0.944 (gate 0.85 passed). DI10RW is checked with the same setting before D10
+  is submitted; if it fails the gate, D10 is not run and that is reported.
+- **Rounds** D8 (DI8RW, seeds 140-149), D10 (DI10RW, 150-159), D12 (DI12RW, 160-169): plans written by
+  scripts/analysis/di_plans.py from C9.json. Arms and flags as C9 (SC10RW-tuned, no DI tuning for any
+  learner; disclosed), except q_both adds `--aux-fcfs-margin 1.0` (its teacher's DI margin).
+  `--master-canon` uses the half-turn (k in {0, 2}) on this road; egof's own frame rotates about the
+  road centre (well defined, symmetric under the half-turn).
+- **Endpoint and test** as C9: primary auc_id (mean eval_id SR over 2k/4k/8k/12k checkpoints),
+  comparator q_both (10 seeds in batch 1), 7 baselines sequential at looks n = 5 (alpha 0.005) and
+  n = 10 (alpha 0.025), one-sided seed bootstrap, Holm over 7. Analysis:
+  `python scripts/analysis/seq_fill_analyse.py --plan docs/reports/2026-12-04/ss/D<N>.json --look L`.
+- **Platform**: cluster AMD cpu128 only, no time limit, no --nice; each round on one CPU family.

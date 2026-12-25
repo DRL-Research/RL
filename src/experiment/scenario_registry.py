@@ -33,6 +33,8 @@ from src.experiment.scenarios import (
     conflict_scenarios_8_cars, conflict_scenarios_10_cars, conflict_scenarios_12_cars,
     conflict_scenarios_8_cars_new, conflict_scenarios_10_cars_new, conflict_scenarios_12_cars_new,
     conflict_scenarios_14_cars, conflict_scenarios_16_cars,
+    conflict_scenarios_rb8, conflict_scenarios_rb10, conflict_scenarios_rb12,
+    conflict_scenarios_di8, conflict_scenarios_di10, conflict_scenarios_di12,
 )
 
 ROTATIONS = 4
@@ -79,6 +81,18 @@ EXTRA_MANY = {"SC8N": (8, "8_cars_conflict_new", conflict_scenarios_8_cars_new),
               "SC16": (16, "16_cars_conflict", conflict_scenarios_16_cars)}
 for _b, (_n, _set, _pool) in EXTRA_MANY.items():
     LAYOUTS[_b] = LAYOUTS[_b + "R"] = (_set, _pool)
+# Roundabout layouts (second geometry, 2026-12-17): same protocol as SC<N> / SC<N>R / SC<N>RW on the
+# one-lane 40 m roundabout of highwayenv/roads.py (env config["road"] = "roundabout"). Node names match
+# the intersection, so rotations, turn labels, splits and manifests carry over unchanged.
+for _n, _pool in zip(MANY_CAR_N, (conflict_scenarios_rb8, conflict_scenarios_rb10, conflict_scenarios_rb12)):
+    LAYOUTS[f"RB{_n}"] = (f"rb{_n}_conflict", _pool)
+    LAYOUTS[f"RB{_n}R"] = (f"rb{_n}_conflict", _pool)
+# Double-intersection layouts (second geometry, 2026-12-17): two junctions joined by an 80 m connector
+# (highwayenv/roads.py, env config["road"] = "double"), 2 symmetric variants per base (identity and
+# the half-turn that swaps junctions A and B) instead of 4 rotations.
+for _n, _pool in zip(MANY_CAR_N, (conflict_scenarios_di8, conflict_scenarios_di10, conflict_scenarios_di12)):
+    LAYOUTS[f"DI{_n}"] = (f"di{_n}_conflict", _pool)
+    LAYOUTS[f"DI{_n}R"] = (f"di{_n}_conflict", _pool)
 
 # layout -> env config["hidden_bg"] (absent = no hidden context)
 # Values chosen by the pre-run oracle (docs/reports/2026-12-01/HIDDEN_ORACLE.md): background cars
@@ -102,6 +116,8 @@ ARRIVAL_JITTER = {
     "SC6R": {"lo": -40.0, "hi": 30.0},
     **{f"SC{_n}R": {"lo": -40.0, "hi": 30.0} for _n in MANY_CAR_N},
     **{f"{_b}R": {"lo": -40.0, "hi": 30.0} for _b in EXTRA_MANY},
+    **{f"RB{_n}R": {"lo": -40.0, "hi": 30.0} for _n in MANY_CAR_N},
+    **{f"DI{_n}R": {"lo": -40.0, "hi": 30.0} for _n in MANY_CAR_N},
 }
 # Hidden-intention layouts (E6): every placed background car follows a route whose turn is drawn
 # uniformly from "turns" per episode (background cars are route-following, constant speed, never
@@ -136,6 +152,8 @@ LAYOUT_CARS = {
     "SC6R": (6, 0, 6),
     **{f"SC{_n}{_s}": (_n, 0, _n) for _n in MANY_CAR_N for _s in ("", "R")},
     **{f"{_b}{_s}": (_v[0], 0, _v[0]) for _b, _v in EXTRA_MANY.items() for _s in ("", "R")},
+    **{f"RB{_n}{_s}": (_n, 0, _n) for _n in MANY_CAR_N for _s in ("", "R")},
+    **{f"DI{_n}{_s}": (_n, 0, _n) for _n in MANY_CAR_N for _s in ("", "R")},
 }
 
 # Wide-clip family (scenario search, 2026-12-04): "<base>W" = the base layout's configs, hidden
@@ -144,6 +162,7 @@ LAYOUT_CARS = {
 # SC / SCH / SCR / SC4R / SC6 have one) and every speed above 20 m/s (cars cruise at up to 30), so
 # own-state and global-state inputs were both partly blind. Base layouts are unchanged.
 WIDE_BASES = ["SC", "SCH", "SCR", "SC4", "SC4H", "SC4R", "SC6", "SC6R"] + [f"SC{_n}{_s}" for _n in MANY_CAR_N for _s in ("R", "")]
+WIDE_BASES += [f"{_b}{_n}{_s}" for _b in ("RB", "DI") for _n in MANY_CAR_N for _s in ("R", "")]
 WIDE_BASES += [f"{_b}{_s}" for _b in EXTRA_MANY for _s in ("R", "")]
 BASE_OF = {}
 for _b in WIDE_BASES:
@@ -156,6 +175,22 @@ for _b in WIDE_BASES:
     if _b in ARRIVAL_JITTER:
         ARRIVAL_JITTER[_w] = dict(ARRIVAL_JITTER[_b])
 WIDE200 = {_b + "W" for _b in WIDE_BASES}
+# Double-intersection W layouts clip at 250 m: the farthest spawn (outer arm 111 m from a junction
+# 51 m off-centre, offset -55, jitter -40) is about 217 m from the origin.
+WIDE250 = {_b + "W" for _b in WIDE_BASES if _b.startswith("DI")}
+
+
+# layout -> env config["road"] (highwayenv/roads.py); absent = the 4-way intersection.
+ROAD = {**{name: "roundabout" for name in LAYOUTS if name.startswith("RB")},
+        **{name: "double" for name in LAYOUTS if name.startswith("DI")}}
+
+
+# Episode length (steps of 1 s) per road; the intersection keeps its 50.
+ROAD_DURATION = {"roundabout": 60, "double": 60}
+
+
+def road_for_layout(layout: str) -> str:
+    return ROAD.get(layout, "intersection")
 
 
 def base_layout(layout: str) -> str:
@@ -178,8 +213,12 @@ def layout_env_vars(layout: str) -> dict:
     out = {"MAPS_N_CTRL": str(n_ctrl), "MAPS_N_SLOTS": str(n_slots)}
     if layout in WIDE_RANGE:
         out.update({"MAPS_POS_RANGE": "150", "MAPS_VEL_RANGE": "30"})
+    elif layout in WIDE250:
+        out.update({"MAPS_POS_RANGE": "250", "MAPS_VEL_RANGE": "30"})
     elif layout in WIDE200:
         out.update({"MAPS_POS_RANGE": "200", "MAPS_VEL_RANGE": "30"})
+    if road_for_layout(layout) != "intersection":   # selects the road's hand-built scheduler (rb_sched)
+        out["MAPS_ROAD"] = road_for_layout(layout)
     return out
 
 
@@ -204,10 +243,21 @@ def scenario_set_for_layout(layout: str) -> str:
     return LAYOUTS[layout][0]
 
 
+def n_rotations(layout: str) -> int:
+    """Symmetric variants per base template (4 quarter turns; 2 on the double intersection)."""
+    from highwayenv.roads import N_ROTATIONS
+    return N_ROTATIONS[road_for_layout(layout)]
+
+
 def turn_label(start_lane: tuple, destination: str) -> str:
-    """Same convention as scenario_geometry._turn_label (outer arm index arithmetic)."""
+    """Same convention as scenario_geometry._turn_label (outer arm index arithmetic). Double
+    intersection ("A_o1", ...): the turn at the FIRST junction; a destination at the other junction
+    means the turn into the connector (A's corner 3, B's corner 1)."""
     origin = int(start_lane[0][-1])
-    diff = (int(destination[-1]) - origin) % 4
+    dest = int(destination[-1])
+    if start_lane[0][:2] in ("A_", "B_") and destination[:2] != start_lane[0][:2]:
+        dest = 3 if start_lane[0][:2] == "A_" else 1
+    diff = (dest - origin) % 4
     return {2: "straight", 1: "right", 3: "left"}.get(diff, "same_arm")
 
 
@@ -244,11 +294,13 @@ def list_configs(layout: str = "S") -> List[ScenarioConfig]:
         # Turn labels are rotation invariant, so compute them on the base scenario.
         turns = "".join(TURN_CODE[turn_label(lane, dest)] for lane, dest, _ in base["agents"])
         offsets = "|".join(str(off) for _, _, off in base["agents"])
-        for r in range(ROTATIONS):
+        n_rot = n_rotations(layout)
+        for r in range(n_rot):
             out.append(ScenarioConfig(
                 layout=layout,
-                # IntersectionEnv builds all_scenarios as [base, rot1, rot2, rot3] per base.
-                scenario_index=b * ROTATIONS + r,
+                # IntersectionEnv builds all_scenarios as [base, rot1, rot2, rot3] per base
+                # (double intersection: [base, half-turn]).
+                scenario_index=b * n_rot + r,
                 base_idx=b,
                 rotation=r,
                 turns=turns,

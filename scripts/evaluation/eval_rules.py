@@ -38,9 +38,9 @@ E5_ROOT = os.path.join(_REPO, "results", "E5")
 
 
 def make_policy(rule: str, params: dict):
-    if rule == "fcfs":
-        from src.baseline.fcfs import FCFSReservationPolicy
-        return FCFSReservationPolicy(**params)
+    if rule == "fcfs":   # on the roundabout (MAPS_ROAD) the roundabout scheduler (src/baseline/rb_sched.py)
+        from src.baseline.rb_sched import make_scheduler
+        return make_scheduler(**params)
     if rule == "traffic_light":
         from src.baseline.traffic_light import FixedTimeLightPolicy
         return FixedTimeLightPolicy(**params)
