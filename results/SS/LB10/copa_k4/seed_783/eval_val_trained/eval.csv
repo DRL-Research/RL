@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-lb/results/SS/LB10/copa_k4/seed_783,/home/gillif/projects/RL-lb/eval_manifests/SC10RW/eval_val.csv,trained,10,False,0.0,0.0,0,0.0,160,0.89375,0.10625,0.0,16.024375,22.678321678321677,aa188329016569502ef14256d43b7ddc3bec0dc20841ca185cc3a33b5f74ba3f
