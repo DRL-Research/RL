@@ -328,6 +328,12 @@ Three random orders per episode. 'outcomes changed' = share of episodes whose su
 
 | cars | part | mean, ms | 95th percentile, ms |
 |---|---|---:|---:|
-| 8 | not measured | - | - |
-| 10 | not measured | - | - |
-| 12 | not measured | - | - |
+| 8 | master | 0.86 | 1.20 |
+| 8 | maps_step | 1.05 | 1.76 |
+| 8 | scheduler_step | 0.93 | 1.75 |
+| 10 | master | 0.49 | 0.52 |
+| 10 | maps_step | 0.73 | 0.78 |
+| 10 | scheduler_step | 1.08 | 2.22 |
+| 12 | master | 0.50 | 0.53 |
+| 12 | maps_step | 0.74 | 0.79 |
+| 12 | scheduler_step | 1.27 | 2.92 |

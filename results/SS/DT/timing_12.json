@@ -1,0 +1,18 @@
+{
+ "cars": 12,
+ "threads": 1,
+ "machine": "x86_64",
+ "steps": 493,
+ "master": {
+  "mean_ms": 0.4957,
+  "p95_ms": 0.5288
+ },
+ "maps_step": {
+  "mean_ms": 0.7353,
+  "p95_ms": 0.793
+ },
+ "scheduler_step": {
+  "mean_ms": 1.271,
+  "p95_ms": 2.9152
+ }
+}
