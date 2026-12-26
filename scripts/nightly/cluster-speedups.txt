@@ -15,3 +15,8 @@ OB12 fast claims
 OD8 fast claims
 OD10 fast claims
 OD12 fast claims
+CM8 fast claims
+CM10 fast claims
+HD8 fast claims
+HD10 fast claims
+HD12 fast claims
