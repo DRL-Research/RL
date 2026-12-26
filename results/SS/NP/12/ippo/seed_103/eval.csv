@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/maps-models/RL-seq/results/SS/C8f/ippo/seed_103,/Users/gil/PycharmProjects/RL-np-mac/eval_manifests/SC12NRW/eval_all.csv,na,10,False,0.0,0.0,0,0.0,960,0.39166666666666666,0.6083333333333333,0.0,24.115625,12.792553191489361,0ece4655a0afdebdc3bd80e60a239d1f23821eb577c4284638f41bcddd3fa777

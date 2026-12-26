@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/maps-models/RL-qx/results/SS/C7/tarmac/seed_78,/Users/gil/PycharmProjects/RL-np-mac/eval_manifests/SC10NRW/eval_all.csv,na,10,False,0.0,0.0,0,0.0,960,0.553125,0.446875,0.0,21.513437500000002,13.403013182674199,5450046d9ad54992fec9c8162cd01968c55477b3adbe6324ea8e3e8e393f3a0d

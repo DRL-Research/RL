@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/maps-models/RL-cz/results/SS/CZ10/qb_zero/seed_303,/Users/gil/PycharmProjects/RL-np-mac/eval_manifests/SC10NRW/eval_all.csv,zero,10,False,0.0,0.0,0,0.0,960,0.8354166666666667,0.16458333333333333,0.0,16.274895833333332,20.200748129675812,130712dbf341c0911edd27080403227b134750f17510e45673ad816f3b9142d1

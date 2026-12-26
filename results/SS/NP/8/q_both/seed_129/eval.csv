@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/maps-models/RL-seq/results/SS/C9/q_both/seed_129,/Users/gil/PycharmProjects/RL-np-mac/eval_manifests/SC8NRW/eval_all.csv,trained,10,False,0.0,0.0,0,0.0,960,0.91875,0.08125,0.0,11.723567708333333,14.833333333333334,e6d744cbcc6156e5626a55ac6e1a5da91c66c29c76fab942e6da73e5f59ce91d
