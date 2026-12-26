@@ -62,6 +62,16 @@ class DoubleIntersectionPolicy:
                       for _ in self.centres]
         self.episode_reset()
 
+    @property
+    def uncontrolled(self):
+        """Cars known not to obey (fcfs.FCFSReservationPolicy.uncontrolled), the same for both boxes."""
+        return self.boxes[0].uncontrolled
+
+    @uncontrolled.setter
+    def uncontrolled(self, cars):
+        for b in self.boxes:
+            b.uncontrolled = cars
+
     def episode_reset(self):
         for b in self.boxes:
             b.episode_reset()

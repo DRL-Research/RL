@@ -1,0 +1,171 @@
+"""Rounds RZ12, RW10 and RWD10: the realistic conditions of RW12 without MAPS's message, at 10 cars, and on the double intersection.
+
+  python scripts/cluster/2026-12-26-realistic-more.py --plan                    writes the three training plans
+  python scripts/cluster/2026-12-26-realistic-more.py --test RW10 --workers W   every test evaluation of a round (skips finished ones)
+  python scripts/cluster/2026-12-26-realistic-more.py --missing RW10
+  python scripts/cluster/2026-12-26-realistic-more.py --read RW10               (refuses while evaluations are missing)
+
+Plan: docs/reports/2026-12-26/2026-12-26-preregistration-realistic-more.md. Trained models: results/SS/<round>/<arm>/seed_<s> of this clone; RW12's
+MAPS models: MAPS_RW12 (its clone); models trained in ideal conditions: MAPS_CLONES, as in round NP.
+"""
+import argparse
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+import numpy as np
+import pandas as pd
+
+R = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir, os.pardir))
+spec = importlib.util.spec_from_file_location("realistic", os.path.join(R, "scripts/cluster/2026-12-26-realistic.py"))
+rw = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(rw)
+CLONES = os.path.expanduser(os.environ.get("MAPS_CLONES", "~/projects"))
+MARGIN = " --aux-fcfs-margin 1.0"      # the scheduler of the double intersection, as in D10
+
+
+def conditions(pool, new):
+    c = {"mix": (pool, "eval_id", "mix", 5), "mild": (pool, "eval_id", "mild", 5), "ideal": (pool, "eval_id", "", 1),
+         **{w: (pool, "eval_id", w, 2) for w in rw.SINGLE}}
+    return {**c, "new_patterns_mix": (new, "eval_all", "mix", 1)} if new else c
+
+
+ROUNDS = {
+    "RZ12": dict(n=12, layout="SC12RW", new="SC12NRW", seeds=range(4900, 4920), arms=("zero_real",), extra="", margin=0.25),
+    "RW10": dict(n=10, layout="SC10RW", new="SC10NRW", seeds=range(4920, 4940), arms=("maps_real", "qmix_real", "zero_real"), extra="", margin=0.25),
+    "RWD10": dict(n=10, layout="DI10RW", new=None, seeds=range(4940, 4960), arms=("maps_real", "qmix_real", "zero_real"), extra=MARGIN, margin=1.0),
+}
+
+
+def plan():
+    main = json.load(open(os.path.join(R, "docs/reports/2026-12-25/2026-12-25-MC12.json")))
+    for rnd, c in ROUNDS.items():
+        real = {"maps_real": main["arms"]["q_both"] + c["extra"] + rw.WORLD + rw.CHANNEL, "qmix_real": main["arms"]["qmix"] + rw.WORLD}
+        real["zero_real"] = real["maps_real"] + " --z-override zero"
+        arms, seeds = {a: real[a] for a in c["arms"]}, list(c["seeds"])
+        jobs = [(a, s) for s in seeds for a in arms]
+        p = {**{k: main[k] for k in ("episodes", "train_split", "evals", "snapshot_at", "snapshot_evals")}, "round": rnd, "layout": c["layout"],
+             "arms": arms, "seeds": seeds, "arm_seeds": {a: seeds for a in arms}, "alpha_one_sided": rw.ALPHA,
+             "analyse": "scripts/cluster/2026-12-26-realistic-more.py", "families": [], "sources": {a: [[rnd, a, seeds]] for a in arms},
+             "cpu_pin": "Gil's Mac only; never pooled with cluster runs", "shards": [jobs[k:k + 2] for k in range(0, len(jobs), 2)]}
+        json.dump(p, open(os.path.join(R, f"docs/reports/2026-12-26/2026-12-26-{rnd}.json"), "w"), indent=1)
+        print(rnd, len(jobs), "runs", len(p["shards"]), "tasks")
+
+
+def models(rnd):
+    """(method, seed, run folder, conditions)"""
+    c, cond = ROUNDS[rnd], tuple(conditions(ROUNDS[rnd]["layout"], ROUNDS[rnd]["new"]))
+    out = [("scheduler", 0, None, cond)]
+    out += [(a, s, os.path.join(R, "results/SS", rnd, a, f"seed_{s}"), cond) for a in c["arms"] for s in c["seeds"]]
+    if rnd == "RZ12":
+        base = os.path.expanduser(os.environ.get("MAPS_RW12", R))
+        out += [("maps_real", s, os.path.join(base, "results/SS/RW12/maps_real", f"seed_{s}"), cond) for s in rw.SEEDS]
+    if rnd == "RW10":
+        out += [({"q_both": "maps_ideal", "qmix": "qmix_ideal"}[m], s, run, ("mix", "new_patterns_mix"))
+                for n, m, s, run in rw.load("2026-12-25-new-patterns").models() if n == 10 and m in ("q_both", "qmix")]
+    return out
+
+
+def evaluations(rnd):
+    cond = conditions(ROUNDS[rnd]["layout"], ROUNDS[rnd]["new"])
+    order = list(cond)
+    return sorted([(m, s, run, c, d) for m, s, run, cs in models(rnd) for c in cs for d in range(cond[c][3])],
+                  key=lambda t: (order.index(t[3]), t[4], t[1]))
+
+
+def folder(rnd, m, s, c, d):
+    return os.path.join(R, "results/SS", rnd + "T", m, f"seed_{s}", f"{c}_{d}")
+
+
+def missing(rnd):
+    return [t for t in evaluations(rnd) if not os.path.exists(os.path.join(folder(rnd, t[0], t[1], t[3], t[4]), "DONE"))]
+
+
+def evaluate(rnd, t):
+    sys.path[:0] = [p for p in (R,) if p not in sys.path]
+    from src.experiment.scenario_registry import layout_env_vars
+    m, s, run, c, d = t
+    pool, split, world, _ = conditions(ROUNDS[rnd]["layout"], ROUNDS[rnd]["new"])[c]
+    man, out = os.path.join(R, "eval_manifests", pool, split + ".csv"), folder(rnd, m, s, c, d)
+    env = {**os.environ, **layout_env_vars(pool), "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"}
+    if m == "scheduler":
+        cmd = [sys.executable, os.path.abspath(__file__), "--one-scheduler", str(ROUNDS[rnd]["margin"]), world or "-", str(d), man, out]
+    else:
+        cmd = [sys.executable, os.path.join(R, "scripts/eval_job.py"), "--run", run, "--manifest", man, "--out", out,
+               *(["--world", world, "--world-draw", str(d)] if world else [])]
+    return subprocess.call(cmd, env=env, cwd=R, stdout=subprocess.DEVNULL)
+
+
+def one_scheduler(margin, world, d, manifest, out):
+    """The scheduler that makes MAPS's labels on this road. Nobody tells it about the conditions."""
+    sys.path[:0] = [R, os.path.join(R, "scripts")]
+    import eval_job
+    import src.baseline.common as common
+    from src.baseline.rb_sched import make_scheduler
+    policy = make_scheduler(margin=float(margin), box=11.0)
+    common.load_policy = lambda run_dir, cfg: policy.greedy_act
+    os.makedirs(out, exist_ok=True)
+    cfg = {"method": "fcfs", "args": {"seed": 0, "method": "fcfs"}, "env_id": "RELintersection-v0", "git_sha": eval_job._git_head()}
+    args = argparse.Namespace(run=out, manifest=manifest, out=out, proto_plan="auto", method="fcfs", obs_noise_pos=0.0, obs_noise_vel=0.0,
+                              z_latency=0, z_loss_p=0.0, master_sampled=False, reps=10, limit=0, force=True,
+                              world="" if world == "-" else world, world_draw=int(d))
+    eval_job.run_baseline(args, cfg, out, out)
+
+
+def read(rnd):
+    left = missing(rnd)
+    if left:
+        sys.exit(f"{len(left)} evaluations are missing; nothing is read")
+    cond, ms = conditions(ROUNDS[rnd]["layout"], ROUNDS[rnd]["new"]), models(rnd)
+    csv = lambda m, s, c, d: pd.read_csv(os.path.join(folder(rnd, m, s, c, d), "episodes.csv"))  # noqa: E731
+    rw.scores = lambda m, c: np.array([np.concatenate([csv(m, s, c, d).success.to_numpy() for d in range(cond[c][3])])
+                                       for mm, s, _, cs in ms if mm == m and c in cs], float)
+    rw.templates = lambda c: np.tile(pd.factorize(csv("scheduler", 0, c, 0).scenario_id.astype(str).str.split(":").str[1])[0], cond[c][3])
+    rng = np.random.default_rng(0)
+    against = ("zero_real",) if rnd == "RZ12" else ("scheduler", "qmix_real", "zero_real")
+    res, lines = {}, [f"# {rnd}: realistic conditions, {ROUNDS[rnd]['n']} cars, {ROUNDS[rnd]['layout']}", ""]
+    for name, c in (("primary", "mix"), ("secondary", "new_patterns_mix")):
+        if c not in cond:
+            continue
+        rows = [rw.compare(c, "maps_real", b, rng) for b in against]
+        for r, hb, ht in zip(rows, rw.holm([r["p_boot"] for r in rows]), rw.holm([r["p_t"] for r in rows])):
+            r.update(h_boot=hb, h_t=ht, significant=bool(hb < rw.ALPHA and ht < rw.ALPHA))
+        res[name] = rows
+        lines += [f"## {name} family (one-sided, alpha {rw.ALPHA}, Holm over {len(rows)})", "", *rw.table(rows, True), ""]
+    rest = [rw.compare(c, "maps_real", b, rng) for c in cond if c not in ("mix", "new_patterns_mix") for b in against]
+    rest += [rw.compare(c, "zero_real", "scheduler", rng) for c in cond]
+    if rnd == "RW10":
+        rest += [rw.compare(c, "maps_real", b, rng) for c in ("mix", "new_patterns_mix") for b in ("maps_ideal", "qmix_ideal")]
+    res["described"] = rest
+    lines += ["## Everything else (described, no tests)", "", *rw.table(rest, False)]
+    root = os.path.join(R, "results/SS", rnd + "T")
+    json.dump(res, open(os.path.join(root, f"{rnd}T.json"), "w"), indent=1)
+    open(os.path.join(root, f"{rnd}T.md"), "w").write("\n".join(lines) + "\n")
+    print("\n".join(lines))
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--plan", action="store_true")
+    for x in ("test", "missing", "read"):
+        ap.add_argument("--" + x, choices=tuple(ROUNDS))
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--one-scheduler", nargs=5)
+    a = ap.parse_args()
+    if a.one_scheduler:
+        one_scheduler(*a.one_scheduler)
+    elif a.plan:
+        plan()
+    elif a.test:
+        absent = [t[2] for t in models(a.test) if t[2] and not os.path.exists(os.path.join(t[2], "model.pt"))]
+        if absent:
+            sys.exit(f"{len(absent)} models are missing, e.g. {absent[0]}")
+        with ThreadPoolExecutor(a.workers) as ex:
+            sys.exit(max(ex.map(lambda t: evaluate(a.test, t), missing(a.test)), default=0))
+    elif a.missing:
+        print(len(missing(a.missing)), "of", len(evaluations(a.missing)), "missing")
+    elif a.read:
+        read(a.read)

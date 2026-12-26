@@ -1,0 +1,200 @@
+{
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "round": "RZ12",
+ "layout": "SC12RW",
+ "arms": {
+  "zero_real": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --train-noise-pos 2 --train-noise-vel 1 --train-dyn 0.5 --train-uncontrolled 2 --z-train-latency 2 --z-train-loss 0.5 --label-at-use --z-override zero"
+ },
+ "seeds": [
+  4900,
+  4901,
+  4902,
+  4903,
+  4904,
+  4905,
+  4906,
+  4907,
+  4908,
+  4909,
+  4910,
+  4911,
+  4912,
+  4913,
+  4914,
+  4915,
+  4916,
+  4917,
+  4918,
+  4919
+ ],
+ "arm_seeds": {
+  "zero_real": [
+   4900,
+   4901,
+   4902,
+   4903,
+   4904,
+   4905,
+   4906,
+   4907,
+   4908,
+   4909,
+   4910,
+   4911,
+   4912,
+   4913,
+   4914,
+   4915,
+   4916,
+   4917,
+   4918,
+   4919
+  ]
+ },
+ "alpha_one_sided": 0.025,
+ "analyse": "scripts/cluster/2026-12-26-realistic-more.py",
+ "families": [],
+ "sources": {
+  "zero_real": [
+   [
+    "RZ12",
+    "zero_real",
+    [
+     4900,
+     4901,
+     4902,
+     4903,
+     4904,
+     4905,
+     4906,
+     4907,
+     4908,
+     4909,
+     4910,
+     4911,
+     4912,
+     4913,
+     4914,
+     4915,
+     4916,
+     4917,
+     4918,
+     4919
+    ]
+   ]
+  ]
+ },
+ "cpu_pin": "Gil's Mac only; never pooled with cluster runs",
+ "shards": [
+  [
+   [
+    "zero_real",
+    4900
+   ],
+   [
+    "zero_real",
+    4901
+   ]
+  ],
+  [
+   [
+    "zero_real",
+    4902
+   ],
+   [
+    "zero_real",
+    4903
+   ]
+  ],
+  [
+   [
+    "zero_real",
+    4904
+   ],
+   [
+    "zero_real",
+    4905
+   ]
+  ],
+  [
+   [
+    "zero_real",
+    4906
+   ],
+   [
+    "zero_real",
+    4907
+   ]
+  ],
+  [
+   [
+    "zero_real",
+    4908
+   ],
+   [
+    "zero_real",
+    4909
+   ]
+  ],
+  [
+   [
+    "zero_real",
+    4910
+   ],
+   [
+    "zero_real",
+    4911
+   ]
+  ],
+  [
+   [
+    "zero_real",
+    4912
+   ],
+   [
+    "zero_real",
+    4913
+   ]
+  ],
+  [
+   [
+    "zero_real",
+    4914
+   ],
+   [
+    "zero_real",
+    4915
+   ]
+  ],
+  [
+   [
+    "zero_real",
+    4916
+   ],
+   [
+    "zero_real",
+    4917
+   ]
+  ],
+  [
+   [
+    "zero_real",
+    4918
+   ],
+   [
+    "zero_real",
+    4919
+   ]
+  ]
+ ]
+}

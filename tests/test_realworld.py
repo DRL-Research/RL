@@ -151,3 +151,31 @@ def test_messages_pass_the_same_channel_as_commands():
 
 def test_levels():
     assert all(m <= x for m, x in zip(LEVELS["mild"], LEVELS["mix"]))
+
+
+def test_double_intersection_scheduler_and_drivers():
+    """Both junction boxes learn which cars do not obey, and a driver yields at the junction ahead, not at the origin."""
+    import os
+    import subprocess
+    import sys
+    code = """
+import numpy as np
+from src.baseline import di_sched, fcfs
+from src.baseline.realworld import World
+p = di_sched.DoubleIntersectionPolicy(margin=1.0)
+p.uncontrolled = frozenset({1})
+assert all(b.uncontrolled == {1} for b in p.boxes) and p.uncontrolled == {1}
+gs = np.zeros((fcfs.N_SLOTS, 5), np.float32)
+c = di_sched._centres()[1]
+gs[0, :4] = (c[0] + 45) / fcfs.POS_SCALE, 0, -10 / fcfs.VEL_SCALE, 0        # westbound towards junction B, second to arrive
+gs[1, :4] = c[0] / fcfs.POS_SCALE, 40 / fcfs.POS_SCALE, 0, -10 / fcfs.VEL_SCALE    # southbound towards the same junction
+w = World(uncontrolled=1)
+on = [True] * fcfs.N_CTRL
+w.cars = [0]
+a = w.override([9] * fcfs.N_CTRL, gs.reshape(-1), None, on)
+assert a[0] == 0 and a[1:] == [9] * (fcfs.N_CTRL - 1), a
+w.cars = [1]
+assert w.override([9] * fcfs.N_CTRL, gs.reshape(-1), None, on)[1] == 1
+"""
+    env = {**os.environ, "MAPS_N_CTRL": "8", "MAPS_N_SLOTS": "8", "MAPS_POS_RANGE": "250", "MAPS_VEL_RANGE": "30", "MAPS_ROAD": "double"}
+    subprocess.run([sys.executable, "-c", code], check=True, env=env)

@@ -18,6 +18,8 @@ Testing (scripts/eval_job.py --world mix | mild | noise | dynamics | uncontrolle
 """
 from __future__ import annotations
 
+import os
+
 import numpy as np
 
 from src.baseline.common import N_CTRL, N_SLOTS
@@ -73,8 +75,23 @@ class World:
     def override(self, acts, gs, ctrl, active):
         if not self.cars:
             return list(acts)
-        idm = self.idm.greedy_act(gs, ctrl, active)      # drivers see the road, not our sensors
-        return [idm[i] if i in self.cars else a for i, a in enumerate(acts)]
+        idm = [self._drive(i, gs, ctrl, active) for i in self.cars]      # drivers see the road, not our sensors
+        out = list(acts)
+        for i, a in zip(self.cars, idm):
+            out[i] = a
+        return out
+
+    def _drive(self, i, gs, ctrl, active):
+        """The IDM rule of car i at the junction it comes to next; the rule itself knows one junction, at the origin."""
+        if os.environ.get("MAPS_ROAD", "intersection") == "double":
+            from src.baseline import di_sched, fcfs
+            p, v, present = fcfs.decode(gs)
+            k = di_sched.next_box(p[i], v[i], di_sched._centres(), self.idm.box)
+            if k >= 0:
+                gs = np.array(gs, np.float32, copy=True).reshape(N_SLOTS, -1)
+                gs[present, :2] -= (di_sched._centres()[k] / fcfs.POS_SCALE).astype(np.float32)
+                gs = gs.reshape(-1)
+        return self.idm.greedy_act(gs, ctrl, active)[i]
 
 
 class TrainingWorld:
