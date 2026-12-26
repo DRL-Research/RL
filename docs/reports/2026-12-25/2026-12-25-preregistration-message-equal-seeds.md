@@ -24,3 +24,9 @@ is read once, when complete, and reported whatever the outcome.
 
 Significance everywhere: one-sided, alpha 0.025, Holm within the family, seed bootstrap and Welch both.
 Submit: `DATE=2026-12-25 bash scripts/cluster/2026-12-23-submit.sh MC10 EQ8 EQ10 EQ12 WR10`
+
+## Change of 26 December, 21:15 Israel time: no more seeds for MAPPO, IPPO and central PPO (EQ8/10/12 and DD8/10/12)
+- Gil approved this after the mock review of draft v13. MAPS leads these three by 15 to 86 points with five seeds each, so more seeds can't change a conclusion.
+- Only runs that had not started were removed (270). The runs of EQ8 that had started finish and count: 15 seeds per method at 8 cars instead of 20.
+- At 10 and 12 cars and on the double intersection the three keep their five seeds. This is an exception to the rule of equal seeds, and the paper says so.
+- No score of EQ or DD had been read. Tests, families and Holm corrections stay as planned.
