@@ -49,3 +49,15 @@ pushed. SD therefore runs once more, whole (8, 10 and 12 cars, all conditions), 
 read. In round DT that Mac reproduced the cluster's undisturbed scores of all MAPS and QMIX models exactly, so the comparison with MAPS's stored
 scores stands. MAPS's scores under these conditions exist for the first 10 / 30 / 20 seeds only, not for the later seeds of DS10C and DS12C,
 which ended lower. If a row favours MAPS, the text says so. Conditions, tests and the single read-out are unchanged.
+
+## Follow-up to SD: MAPS's later seeds (26 December, after SD was read)
+
+SD was read with MAPS's first 10 / 30 / 20 seeds: MAPS beats the scheduler significantly in 7 of 18 rows (late commands and 50% loss at 10 cars;
+late commands, 25% and 50% loss at 12). The later seeds (15 of DS10C, 10 of DS12C) ended lower undisturbed and were never run under these
+conditions, so the result may favour MAPS. This follow-up was decided after seeing SD; its purpose is to check that result, not to add rows.
+
+- The 25 later seeds run under all six tested conditions (small and large noise, 1 and 2 steps late, 25% and 50% loss), with the episodes, draws
+  and settings the first seeds had. No exclusions, read once when all are complete. The scheduler's scores are those of SD.
+- Reported: the same six rows with all 45 / 30 seeds, same bootstrap and Holm, plus a one-sided one-sample t-test; and the later seeds alone,
+  described. The paper uses the numbers with all seeds. A row counts as a win only if it passes in SD and with all seeds, in both tests.
+- Beside each row: the interval that also resamples the 16 scenario templates, if the per-episode files of all seeds are at hand.
