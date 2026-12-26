@@ -1,0 +1,293 @@
+diff --git a/scripts/nightly/claims.py b/scripts/nightly/claims.py
+new file mode 100644
+index 000000000..25c5bf1d2
+--- /dev/null
++++ b/scripts/nightly/claims.py
+@@ -0,0 +1,145 @@
++"""Lets a cluster task go on with unstarted runs of its own plan once its own runs are done, so one start in the queue does more work.
++
++A claim on a run is a file <round>/_claims/<arm>__<seed>.<n>. The highest n holds the run. Files are made with a hard link, which the file server
++grants to one caller only, so no file locks are needed (the cluster's home is NFS version 3). The holder touches its file every minute. A claim that
++nobody touched for STALE seconds belongs to a dead task: the next one makes number n + 1 and resumes the run from its checkpoint.
++
++Never taken as extra work: finished runs, failed runs (the controller retries those), and runs whose folder exists without a claim (an older version
++of the code started them). A file _claims/STOP, or MAPS_CLAIM=0, ends the extra work; a task's own runs always run.
++"""
++import os
++import re
++import socket
++import threading
++import time
++import uuid
++
++BEAT, STALE = 60, 900
++
++
++def me():
++    e = os.environ
++    return f"{e['SLURM_ARRAY_JOB_ID']}_{e.get('SLURM_ARRAY_TASK_ID', '0')}" if "SLURM_ARRAY_JOB_ID" in e else None
++
++
++class Claims:
++    def __init__(self, out, who, beat=BEAT, stale=STALE, log=print):
++        self.out, self.who, self.beat, self.stale, self.log = out, who, beat, stale, log
++        self.dir = os.path.join(out, "_claims")
++        os.makedirs(self.dir, exist_ok=True)
++        self.held, self.lock = {}, threading.Lock()
++        threading.Thread(target=self._beat, daemon=True).start()
++
++    def run_dir(self, run):
++        return os.path.join(self.out, run[0], f"seed_{run[1]}")
++
++    def done(self, run):
++        return os.path.exists(os.path.join(self.run_dir(run), "sr.json"))
++
++    def _name(self, run, n):
++        return os.path.join(self.dir, f"{run[0]}__{run[1]}.{n}")
++
++    def last(self, run):
++        """(number, holder, seconds since its last sign of life) of the highest claim, or None."""
++        rx = re.compile(re.escape(f"{run[0]}__{run[1]}.") + r"(\d+)$")
++        ns = [int(m.group(1)) for f in os.listdir(self.dir) if (m := rx.match(f))]
++        if not ns:
++            return None
++        p = self._name(run, max(ns))
++        return max(ns), open(p).read().split("\n")[0], self._now() - os.stat(p).st_mtime
++
++    def _now(self):
++        """The file server's clock, so clocks of different nodes do not matter."""
++        p = os.path.join(self.dir, f".clock-{uuid.uuid4().hex}")
++        open(p, "w").close()
++        t = os.stat(p).st_mtime
++        os.remove(p)
++        return t
++
++    def take(self, run, own):
++        """True if this task now holds the run."""
++        if self.done(run):
++            return False
++        c = self.last(run)
++        if c is None:
++            if not own and os.path.isdir(self.run_dir(run)):
++                return False
++            n = 1
++        else:
++            if c[1] != self.who and c[2] < self.stale:
++                return False
++            if not own and os.path.exists(self._name(run, "failed")):
++                return False
++            n = c[0] + 1
++        tmp = os.path.join(self.dir, f".new-{uuid.uuid4().hex}")
++        with open(tmp, "w") as f:
++            f.write(f"{self.who}\n{socket.gethostname()} {time.strftime('%F %T')}\n")
++        try:
++            os.link(tmp, self._name(run, n))
++        except OSError:
++            pass       # over NFS a granted link can still report an error: the link count below decides
++        won = os.stat(tmp).st_nlink == 2
++        os.remove(tmp)
++        if won and self.done(run):       # finished between the two checks
++            return False
++        if won:
++            with self.lock:
++                self.held[run] = n
++        return won
++
++    def release(self, run, ok):
++        if not ok:
++            open(self._name(run, "failed"), "a").close()
++        with self.lock:
++            self.held.pop(run, None)
++
++    def _beat(self):
++        while True:
++            time.sleep(self.beat)
++            with self.lock:
++                held = dict(self.held)
++            for run, n in held.items():
++                try:
++                    if os.path.exists(self._name(run, n + 1)):
++                        self.log(f"claim on {run} was taken over: this task stops")
++                        os._exit(75)       # SLURM ends the task's other processes with it
++                    os.utime(self._name(run, n))
++                except OSError as e:
++                    self.log(f"claim on {run}: {e}")
++
++
++def run_all(own, everything, claims, work, log=print):
++    """Own runs first, then extra ones from the end of the plan (the tasks that start last own those). Returns {run: ok}."""
++    own, res, lock = [tuple(r) for r in own], {}, threading.Lock()
++    rest = [r for r in dict.fromkeys(tuple(x) for x in reversed(everything)) if r not in own]
++    mine = [r for r in rest if (c := claims.last(r)) and c[1] == claims.who]     # after a requeue: what this task was doing
++    todo = [(r, True) for r in own] + [(r, False) for r in mine] + [(r, False) for r in rest if r not in mine]
++
++    def nxt():
++        with lock:
++            while todo:
++                run, is_own = todo.pop(0)
++                if not is_own and (os.environ.get("MAPS_CLAIM") == "0" or os.path.exists(os.path.join(claims.dir, "STOP"))):
++                    continue
++                if claims.take(run, is_own):
++                    log(f"claimed {'own' if is_own else 'extra'} run {run[0]} {run[1]}")
++                    return run
++        return None
++
++    def loop():
++        while (run := nxt()) is not None:
++            ok = False
++            try:
++                ok = work(run) == 0
++            except Exception as e:
++                log(f"{run}: {e!r}")
++            finally:
++                res[run] = ok
++                claims.release(run, ok)
++
++    ts = [threading.Thread(target=loop) for _ in own]
++    for t in ts:
++        t.start()
++    for t in ts:
++        t.join()
++    return res
+diff --git a/scripts/nightly/ss_confirm.py b/scripts/nightly/ss_confirm.py
+index bc92c0aa9..4a46ce44c 100644
+--- a/scripts/nightly/ss_confirm.py
++++ b/scripts/nightly/ss_confirm.py
+@@ -21,6 +21,7 @@ import sys
+ import numpy as np
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import claims  # noqa: E402
+ import pipeline2 as P2  # noqa: E402
+ import pipeline5 as P5  # noqa: E402
+ 
+@@ -192,7 +193,12 @@ def main():
+         if a.shard is not None:
+             js = [tuple(j) for j in plan["shards"][a.shard]]
+         P2.log(f"{plan['round']} start: {len(js)} jobs")
+-        P5.pmap(lambda arm, s: job(plan, out, arm, s), js, False)
++        if a.shard is not None and claims.me():   # a cluster task: when its own runs are done it takes unstarted ones of this plan
++            ran = claims.run_all(js, [r for sh in plan["shards"] for r in sh], claims.Claims(out, claims.me(), log=P2.log),
++                                 lambda r: P5.gated(job, plan, out, *r), P2.log)
++            js = list(ran)
++        else:
++            P5.pmap(lambda arm, s: job(plan, out, arm, s), js, False)
+         P2.log(f"{plan['round']} jobs done")
+         if a.shard is not None:
+             bad = [j for j in js if not os.path.exists(os.path.join(out, j[0], f"seed_{j[1]}", "sr.json"))]
+diff --git a/tests/test_claims.py b/tests/test_claims.py
+new file mode 100644
+index 000000000..c69c8eb69
+--- /dev/null
++++ b/tests/test_claims.py
+@@ -0,0 +1,110 @@
++"""scripts/nightly/claims.py: every run once, dead tasks replaced, live and older ones left alone."""
++import multiprocessing as mp
++import os
++import sys
++import time
++
++import pytest
++
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts", "nightly"))
++import claims as C  # noqa: E402
++
++PLAN = [[("a", s), ("b", s)] for s in range(12)]
++ALL = [r for sh in PLAN for r in sh]
++
++
++def task(out, k, delay, stale=900, secs=0.05, who=None):
++    time.sleep(delay)
++    c = C.Claims(out, who or f"job_{k}", beat=0.2, stale=stale)
++
++    def work(r):
++        d = c.run_dir(r)
++        os.makedirs(d, exist_ok=True)
++        with open(os.path.join(out, "ran"), "a") as f:
++            f.write(f"{r[0]} {r[1]} job_{k}\n")
++        time.sleep(secs)
++        open(os.path.join(d, "sr.json"), "w").close()
++        return 0
++    C.run_all(PLAN[k], ALL, c, work, lambda m: None)
++
++
++def ran(out):
++    return [tuple(x.split()) for x in open(os.path.join(out, "ran"))]
++
++
++def start(*a, **k):
++    p = mp.get_context("spawn").Process(target=task, args=a, kwargs=k)
++    p.start()
++    return p
++
++
++def test_every_run_once(tmp_path):
++    ps = [start(str(tmp_path), k, 0.0 if k < 6 else 0.5) for k in range(len(PLAN))]
++    [p.join() for p in ps]
++    r = [x[:2] for x in ran(tmp_path)]
++    assert all(p.exitcode == 0 for p in ps) and len(r) == len(set(r)) == len(ALL)
++
++
++def test_one_winner(tmp_path):
++    """Many threads ask for the same run, new and stale: one gets it."""
++    import concurrent.futures as cf
++    cs = [C.Claims(str(tmp_path), f"t{i}", beat=99, stale=0) for i in range(16)]
++    for _ in range(20):
++        n = (cs[0].last(("a", 0)) or [0])[0]
++        with cf.ThreadPoolExecutor(16) as ex:
++            won = sum(ex.map(lambda c: c.take(("a", 0), False), cs))
++        assert won >= 1 and cs[0].last(("a", 0))[0] == n + won     # each number has one holder
++    fresh = [C.Claims(str(tmp_path), f"u{i}", beat=99, stale=900) for i in range(16)]
++    with cf.ThreadPoolExecutor(16) as ex:
++        assert sum(ex.map(lambda c: c.take(("b", 0), False), fresh)) == 1
++
++
++def test_dead_task_is_replaced(tmp_path):
++    p = start(str(tmp_path), 0, 0, secs=60)
++    while not os.path.exists(tmp_path / "ran") or len(ran(tmp_path)) < 2:
++        time.sleep(0.05)
++    p.kill()
++    p.join()
++    q = start(str(tmp_path), 1, 0, stale=1.5)
++    q.join()
++    time.sleep(1.6)
++    q = start(str(tmp_path), 2, 0, stale=1.5)
++    q.join()
++    assert all(os.path.exists(tmp_path / a / f"seed_{s}" / "sr.json") for a, s in ALL)
++
++
++def test_live_failed_and_older_runs_are_left(tmp_path):
++    a, b = C.Claims(str(tmp_path), "a", beat=99), C.Claims(str(tmp_path), "b", beat=99)
++    assert a.take(("a", 0), True) and not b.take(("a", 0), False) and not b.take(("a", 0), True)
++    a.release(("a", 0), False)
++    b.stale = 0
++    assert not b.take(("a", 0), False) and b.take(("a", 0), True)          # a failed run goes to its own shard's next try only
++    os.makedirs(a.run_dir(("a", 5)))
++    assert not a.take(("a", 5), False) and a.take(("a", 5), True)          # started by older code
++    os.makedirs(a.run_dir(("a", 6)))
++    open(os.path.join(a.run_dir(("a", 6)), "sr.json"), "w").close()
++    assert not a.take(("a", 6), True)
++
++
++def test_requeued_task_takes_its_runs_back(tmp_path):
++    a = C.Claims(str(tmp_path), "job_3", beat=99)
++    assert a.take(("a", 3), True) and a.take(("b", 9), False)
++    task(str(tmp_path), 3, 0)
++    r = ran(tmp_path)
++    assert ("a", "3", "job_3") in r[:3] and ("b", "9", "job_3") in r[:4]
++
++
++def test_stop(tmp_path):
++    os.makedirs(tmp_path / "_claims")
++    (tmp_path / "_claims" / "STOP").touch()
++    task(str(tmp_path), 4, 0)
++    assert sorted(x[:2] for x in ran(tmp_path)) == [("a", "4"), ("b", "4")]
++
++
++@pytest.mark.parametrize("env,want", [({}, None), ({"SLURM_ARRAY_JOB_ID": "7", "SLURM_ARRAY_TASK_ID": "2"}, "7_2")])
++def test_me(monkeypatch, env, want):
++    for k in ("SLURM_ARRAY_JOB_ID", "SLURM_ARRAY_TASK_ID"):
++        monkeypatch.delenv(k, raising=False)
++    for k, v in env.items():
++        monkeypatch.setenv(k, v)
++    assert C.me() == want
