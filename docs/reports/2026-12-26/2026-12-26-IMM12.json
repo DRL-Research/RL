@@ -1,0 +1,235 @@
+{
+ "round": "IMM12",
+ "layout": "SC12RW",
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "arms": {
+  "imitate": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --imitate sched"
+ },
+ "arm_seeds": {
+  "imitate": [
+   5060,
+   5061,
+   5062,
+   5063,
+   5064,
+   5065,
+   5066,
+   5067,
+   5068,
+   5069,
+   5070,
+   5071,
+   5072,
+   5073,
+   5074,
+   5075,
+   5076,
+   5077,
+   5078,
+   5079
+  ]
+ },
+ "seeds": [
+  5060,
+  5061,
+  5062,
+  5063,
+  5064,
+  5065,
+  5066,
+  5067,
+  5068,
+  5069,
+  5070,
+  5071,
+  5072,
+  5073,
+  5074,
+  5075,
+  5076,
+  5077,
+  5078,
+  5079
+ ],
+ "alpha_one_sided": 0.025,
+ "analyse": "scripts/analysis/2026-12-25-equal-seeds-analyse.py",
+ "families": [
+  [
+   [
+    "q_both",
+    "imitate"
+   ]
+  ]
+ ],
+ "sources": {
+  "q_both": [
+   [
+    "MC12",
+    "q_both",
+    [
+     4300,
+     4301,
+     4302,
+     4303,
+     4304,
+     4305,
+     4306,
+     4307,
+     4308,
+     4309,
+     4310,
+     4311,
+     4312,
+     4313,
+     4314,
+     4315,
+     4316,
+     4317,
+     4318,
+     4319
+    ]
+   ]
+  ],
+  "imitate": [
+   [
+    "IMM12",
+    "imitate",
+    [
+     5060,
+     5061,
+     5062,
+     5063,
+     5064,
+     5065,
+     5066,
+     5067,
+     5068,
+     5069,
+     5070,
+     5071,
+     5072,
+     5073,
+     5074,
+     5075,
+     5076,
+     5077,
+     5078,
+     5079
+    ]
+   ]
+  ]
+ },
+ "cpu_pin": "Gil's Mac only (all arms); never pooled with cluster runs",
+ "shards": [
+  [
+   [
+    "imitate",
+    5060
+   ],
+   [
+    "imitate",
+    5061
+   ]
+  ],
+  [
+   [
+    "imitate",
+    5062
+   ],
+   [
+    "imitate",
+    5063
+   ]
+  ],
+  [
+   [
+    "imitate",
+    5064
+   ],
+   [
+    "imitate",
+    5065
+   ]
+  ],
+  [
+   [
+    "imitate",
+    5066
+   ],
+   [
+    "imitate",
+    5067
+   ]
+  ],
+  [
+   [
+    "imitate",
+    5068
+   ],
+   [
+    "imitate",
+    5069
+   ]
+  ],
+  [
+   [
+    "imitate",
+    5070
+   ],
+   [
+    "imitate",
+    5071
+   ]
+  ],
+  [
+   [
+    "imitate",
+    5072
+   ],
+   [
+    "imitate",
+    5073
+   ]
+  ],
+  [
+   [
+    "imitate",
+    5074
+   ],
+   [
+    "imitate",
+    5075
+   ]
+  ],
+  [
+   [
+    "imitate",
+    5076
+   ],
+   [
+    "imitate",
+    5077
+   ]
+  ],
+  [
+   [
+    "imitate",
+    5078
+   ],
+   [
+    "imitate",
+    5079
+   ]
+  ]
+ ]
+}

@@ -1,4 +1,5 @@
 """Rounds RZ12, RW10 and RWD10: the realistic conditions of RW12 without MAPS's message, at 10 cars, and on the double intersection.
+Round CMR12: HAMMER, COPA and central control in the same conditions (plan: 2026-12-26-make-plans-closest.py; "mix", new patterns and ideal only).
 
   python scripts/cluster/2026-12-26-realistic-more.py --plan                    writes the three training plans
   python scripts/cluster/2026-12-26-realistic-more.py --test RW10 --workers W   every test evaluation of a round (skips finished ones)
@@ -37,12 +38,16 @@ ROUNDS = {
     "RZ12": dict(n=12, layout="SC12RW", new="SC12NRW", seeds=range(4900, 4920), arms=("zero_real",), extra="", margin=0.25),
     "RW10": dict(n=10, layout="SC10RW", new="SC10NRW", seeds=range(4920, 4940), arms=("maps_real", "qmix_real", "zero_real"), extra="", margin=0.25),
     "RWD10": dict(n=10, layout="DI10RW", new=None, seeds=range(4940, 4960), arms=("maps_real", "qmix_real", "zero_real"), extra=MARGIN, margin=1.0),
+    "CMR12": dict(n=12, layout="SC12RW", new="SC12NRW", seeds=None, arms=("hammer_real", "copa_real", "central_q_real"), margin=0.25,
+                  arm_seeds={a: range(5100 + 20 * i, 5120 + 20 * i) for i, a in enumerate(("hammer_real", "copa_real", "central_q_real"))}),
 }
 
 
 def plan():
     main = json.load(open(os.path.join(R, "docs/reports/2026-12-25/2026-12-25-MC12.json")))
     for rnd, c in ROUNDS.items():
+        if rnd == "CMR12":
+            continue
         real = {"maps_real": main["arms"]["q_both"] + c["extra"] + rw.WORLD + rw.CHANNEL, "qmix_real": main["arms"]["qmix"] + rw.WORLD}
         real["zero_real"] = real["maps_real"] + " --z-override zero"
         arms, seeds = {a: real[a] for a in c["arms"]}, list(c["seeds"])
@@ -58,9 +63,11 @@ def plan():
 def models(rnd):
     """(method, seed, run folder, conditions)"""
     c, cond = ROUNDS[rnd], tuple(conditions(ROUNDS[rnd]["layout"], ROUNDS[rnd]["new"]))
+    if rnd == "CMR12":
+        cond = ("mix", "ideal", "new_patterns_mix")
     out = [("scheduler", 0, None, cond)]
-    out += [(a, s, os.path.join(R, "results/SS", rnd, a, f"seed_{s}"), cond) for a in c["arms"] for s in c["seeds"]]
-    if rnd == "RZ12":
+    out += [(a, s, os.path.join(R, "results/SS", rnd, a, f"seed_{s}"), cond) for a in c["arms"] for s in c.get("arm_seeds", {}).get(a, c["seeds"])]
+    if rnd in ("RZ12", "CMR12"):
         base = os.path.expanduser(os.environ.get("MAPS_RW12", R))
         out += [("maps_real", s, os.path.join(base, "results/SS/RW12/maps_real", f"seed_{s}"), cond) for s in rw.SEEDS]
     if rnd == "RW10":
@@ -125,7 +132,8 @@ def read(rnd):
                                        for mm, s, _, cs in ms if mm == m and c in cs], float)
     rw.templates = lambda c: np.tile(pd.factorize(csv("scheduler", 0, c, 0).scenario_id.astype(str).str.split(":").str[1])[0], cond[c][3])
     rng = np.random.default_rng(0)
-    against = ("zero_real",) if rnd == "RZ12" else ("scheduler", "qmix_real", "zero_real")
+    against = {"RZ12": ("zero_real",), "CMR12": ROUNDS["CMR12"]["arms"]}.get(rnd, ("scheduler", "qmix_real", "zero_real"))
+    used = [c for c in cond if any(c in m[3] for m in ms)]
     res, lines = {}, [f"# {rnd}: realistic conditions, {ROUNDS[rnd]['n']} cars, {ROUNDS[rnd]['layout']}", ""]
     for name, c in (("primary", "mix"), ("secondary", "new_patterns_mix")):
         if c not in cond:
@@ -135,8 +143,8 @@ def read(rnd):
             r.update(h_boot=hb, h_t=ht, significant=bool(hb < rw.ALPHA and ht < rw.ALPHA))
         res[name] = rows
         lines += [f"## {name} family (one-sided, alpha {rw.ALPHA}, Holm over {len(rows)})", "", *rw.table(rows, True), ""]
-    rest = [rw.compare(c, "maps_real", b, rng) for c in cond if c not in ("mix", "new_patterns_mix") for b in against]
-    rest += [rw.compare(c, "zero_real", "scheduler", rng) for c in cond]
+    rest = [rw.compare(c, "maps_real", b, rng) for c in used if c not in ("mix", "new_patterns_mix") for b in against]
+    rest += [rw.compare(c, a, "scheduler", rng) for c in used for a in (against if rnd == "CMR12" else ("zero_real",))]
     if rnd == "RW10":
         rest += [rw.compare(c, "maps_real", b, rng) for c in ("mix", "new_patterns_mix") for b in ("maps_ideal", "qmix_ideal")]
     res["described"] = rest
