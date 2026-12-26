@@ -3,3 +3,15 @@
 #   claims  a task that has finished its own runs takes unstarted runs of the same plan (scripts/nightly/claims.py)
 # Example:  MC12 fast claims
 # Never list DT-timing (it measures time) or a round with tasks started by the old launcher (MC10, QL12).
+# 26 December: the checks passed (jobs 25983847 on cpu128, 25983848 on cpu256, 25984089 for claims). None of these rounds had started then.
+EQ12 fast claims
+DD8 fast claims
+DD10 fast claims
+DD12 fast claims
+IM10 fast claims
+OB8 fast claims
+OB10 fast claims
+OB12 fast claims
+OD8 fast claims
+OD10 fast claims
+OD12 fast claims
