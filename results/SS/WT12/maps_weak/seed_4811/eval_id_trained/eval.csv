@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-wt12/results/SS/WT12/maps_weak/seed_4811,/Users/gil/PycharmProjects/RL-wt12/eval_manifests/SC12RW/eval_id.csv,trained,10,False,0.0,0.0,0,0.0,160,0.86875,0.13125,0.0,14.746354166666668,21.503597122302157,071ba0a6131cf0c5794be0a910c59d9177407285b892e88c52de787fbb750d39
