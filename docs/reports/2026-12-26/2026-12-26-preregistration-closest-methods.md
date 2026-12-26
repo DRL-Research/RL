@@ -43,7 +43,7 @@ IMM12 replaces the cluster round IM12, which is on hold and had not started. Mac
 ## Read-out
 Once per round, when all its runs exist: `scripts/analysis/2026-12-25-equal-seeds-analyse.py --plan <plan>`; CMR12: `scripts/cluster/2026-12-26-realistic-more.py --test CMR12`, then `--read CMR12` (567 evaluations).
 
-# Amendment, 27 December, 01:40 Israel time: a second tuning round for HAMMER (HMT2)
+# Amendment, 27 December, 01:05 Israel time: a second tuning round for HAMMER (HMT2)
 Written after HMT was read and before CPT, CQT or any test round. No test score of HAMMER exists.
 - What HMT showed: HAMMER reaches at most 26% average and 39% final validation success. That is weak for a method that adds messages to IPPO (50.5% in our test at 10 cars). The chosen setting has the highest learning rate tried, and more episodes per update helped but were never combined with a higher rate. Beating a badly tuned HAMMER would prove little.
 - HMT2: 8 more settings, 3 seeds each, on the Mac, same tuning scenarios, validation episodes and seeds: learning rates 0.001, 0.003 and 0.01 with 8 episodes per update, 16 episodes per update, message size 1, the attention network as central agent, and two settings with the ReLU layers of our IPPO instead of the paper's tanh.
