@@ -7,6 +7,7 @@ other functions do the original arithmetic once instead of twice, or without pan
 from __future__ import annotations
 
 import os
+import sys
 from math import atan2, hypot, isfinite, pi
 
 import numpy as np
@@ -182,8 +183,9 @@ PATCHES = ((RoadNetwork, add_lane), (RoadNetwork, get_closest_lane_index), (Road
            (ControlledVehicle, act), (KinematicObservation, observe))
 
 
-def install() -> None:
-    if ORIGINAL or os.environ.get("MAPS_FAST_SIM", "1") == "0":
+def install(force: bool = False) -> None:
+    # On Linux only on request (MAPS_FAST_SIM=1) until the check on the cluster's processors has passed: its clones pull this branch by themselves.
+    if ORIGINAL or not force and os.environ.get("MAPS_FAST_SIM", "1" if sys.platform == "darwin" else "0") == "0":
         return
     for cls, f in PATCHES:
         ORIGINAL[f.__name__] = getattr(cls, f.__name__)

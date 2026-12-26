@@ -2,16 +2,15 @@
 from __future__ import annotations
 
 import numpy as np
-import pytest
 
-import highwayenv  # noqa: F401  (installs the patches)
+import highwayenv  # noqa: F401
 from highway_env.road.lane import CircularLane, StraightLane
 from highway_env.road.road import Road, RoadNetwork
 from highway_env.vehicle.controller import ControlledVehicle
 from highway_env.vehicle.objects import RoadObject
 from src import fastsim
 
-pytestmark = pytest.mark.skipif(not fastsim.ORIGINAL, reason="MAPS_FAST_SIM=0")
+fastsim.install(force=True)
 
 
 def _net(rng):
@@ -94,5 +93,5 @@ def test_whole_episodes():
     try:
         slow = play()
     finally:
-        fastsim.install()
+        fastsim.install(force=True)
     assert len(fast) > 100 and fast == slow
