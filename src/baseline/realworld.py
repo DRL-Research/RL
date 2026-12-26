@@ -20,6 +20,7 @@ Testing (scripts/eval_job.py --world mix | mild | noise | dynamics | uncontrolle
 from __future__ import annotations
 
 import os
+import random
 
 import numpy as np
 
@@ -37,6 +38,32 @@ LEVELS.update({k: tuple(x if i in on else 0 for i, x in enumerate(LEVELS["mix"])
 # short_wait: they wait for the new message and act late, as a scheduler's cars do in both.
 LEVELS.update({k: LEVELS["mix"] for k in ("no_delay", "short", "short_wait")})
 SHORT = 6
+
+
+class Channel:
+    """Which step's message the cars hold at every step, by the same rule as MAPS's (qmix.py): late by a delay fixed for the
+    episode, and a lost one leaves the last that arrived. For hammer and copa; off unless --z-train-latency / --z-train-loss."""
+
+    def __init__(self, a: dict):
+        self.latency, self.loss = int(a.get("z_train_latency") or 0), float(a.get("z_train_loss") or 0.0)
+        self.on, self.ep_latency, self.ep_loss, self.src = self.latency > 0 or self.loss > 0, 0, 0.0, []
+
+    def reset(self) -> None:
+        self.src = []
+        if self.on:
+            self.ep_latency, self.ep_loss = random.randint(0, self.latency), random.uniform(0.0, self.loss)
+
+    def step(self, test=None) -> int:
+        """The step whose message is held now. test: (delay, lost steps) of an evaluation; otherwise the training draw."""
+        t = len(self.src)
+        late, lost = (self.ep_latency, t > 0 and random.random() < self.ep_loss) if test is None else (test[0], t > 0 and bool(test[1][t]))
+        self.src.append(self.src[-1] if lost else max(0, t - late))
+        return self.src[-1]
+
+    def sources(self, T: int) -> np.ndarray:
+        """(T + 1,): the source of each step of a finished episode and of the state after it, delayed as usual but not lost."""
+        src = self.src if len(self.src) == T else list(range(T))
+        return np.array(src + [max(0, T - self.ep_latency)])
 
 
 class World:

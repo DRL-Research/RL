@@ -274,7 +274,8 @@ def run_baseline(args, cfg: dict, run_dir: str, out: str) -> dict:
         if dist or args.obs_noise_pos or args.obs_noise_vel or args.z_latency or args.z_loss_p:
             raise SystemExit("--world draws every condition itself; leave the other disturbance flags out")
         from src.baseline.realworld import TestWorld
-        dist = TestWorld(args.world, args.world_draw, policy, has_master=has_z, scheduler=method == "fcfs")
+        dist = TestWorld(args.world, args.world_draw, policy, scheduler=method == "fcfs",
+                         has_master=has_z or method in ("hammer", "copa", "central_q"))
         policy = dist.greedy_act
     inner = env.inner
     manifest = pd.read_csv(args.manifest)

@@ -55,6 +55,7 @@ from torch.distributions import Normal
 
 from src.baseline.common import (N_CTRL, N_SLOTS, NBR_FEAT, STATE_DIM, batch_local_obs, canon_gs, canon_k, local_obs,
                                  local_obs_dim, n_params, sense_kind, with_own_obs)
+from src.baseline.realworld import Channel
 
 SLOT_DIM = STATE_DIM + 1
 N_ACT = 2
@@ -202,8 +203,10 @@ class WindowReplay:
         self.m = z(T + 1, N_CTRL)
         self.a = z(T, N_CTRL, dt=np.int64)
         self.r, self.d, self.valid = z(T), z(T), z(T)
+        self.sp = None          # late or lost messages: the states behind the strategies of this window and of the next
 
-    def add_episode(self, o, s, a, m, r, last_o, last_s, last_m, done: bool):
+    def add_episode(self, o, s, a, m, r, last_o, last_s, last_m, done: bool, src=None):
+        """src: the step whose strategy the cars held at each step and after the last one (None: always the newest)."""
         L, T = len(r), self.T
         o, s, m = (np.concatenate([x, y[None]]) for x, y in ((o, last_o), (s, last_s), (m, last_m)))
         for t0 in range(0, L, T):
@@ -211,6 +214,10 @@ class WindowReplay:
             for buf, x, k in ((self.o, o, n + 1), (self.s, s, n + 1), (self.m, m, n + 1), (self.a, a, n), (self.r, r, n)):
                 buf[j] = 0
                 buf[j, :k] = x[t0:t0 + k]
+            if src is not None:
+                if self.sp is None:
+                    self.sp = np.zeros((self.cap, 2, s.shape[1]), np.float32)
+                self.sp[j] = s[src[t0]], s[src[t0 + n]]
             self.d[j], self.valid[j] = 0, 0
             self.valid[j, :n] = 1
             if t0 + n == L:
@@ -220,10 +227,15 @@ class WindowReplay:
 
     def sample(self, b: int):
         idx = np.random.randint(0, self.n, size=b)
-        return tuple(torch.as_tensor(x[idx]) for x in (self.o, self.s, self.m, self.a, self.r, self.d, self.valid))
+        return tuple(torch.as_tensor(x[idx]) for x in (self.o, self.s, self.m, self.a, self.r, self.d, self.valid)
+                     + (() if self.sp is None else (self.sp,)))
 
 
 class CopaLearner:
+    """--z-train-latency K --z-train-loss P: messages arrive late or not at all, as for MAPS (src/baseline/realworld.py). The coach then
+    has a strategy ready at every step, and players take the newest that arrived when their window starts."""
+    eval_z_latency, eval_z_lost = 0, None       # evaluation: delay and lost steps, fixed beforehand (realworld.py)
+
     def __init__(self, method: str, a: dict):
         self.method, self.a = method, a
         for k in ("master_aux", "agent_aux"):
@@ -262,7 +274,7 @@ class CopaLearner:
         self.coach_opt = torch.optim.Adam(self._coach_params, lr=float(clr) if clr is not None else lr)
         self.replay = WindowReplay(max(1, int(a.get("buffer_transitions", 100_000)) // self.T), self.T, d_o)
         self.episodes, self.eps, self.last_z, self._training = 0, 1.0, None, True
-        self._canon_k = 0
+        self._canon_k, self.channel = 0, Channel(a)
         self.episode_reset()
 
     def _sync(self):
@@ -271,14 +283,20 @@ class CopaLearner:
 
     # ── acting ──
     def episode_reset(self):
-        self._step, self._z, self._h, self._prev = 0, None, None, None
+        self._step, self._z, self._h, self._prev, self._sent = 0, None, None, None, []
+        self.channel.reset()
 
     @torch.no_grad()
     def _qvals(self, gs, ctrl, sample: bool):
         if self._step == 0 and self.master_canon:
             self._canon_k = canon_k(gs)
+        test = not self._training and self.eval_z_lost is not None
+        src = None
+        if test or (self._training and self.channel.on):
+            self._sent.append(gs)
+            src = self.channel.step((self.eval_z_latency, self.eval_z_lost) if test else None)
         if self._step % self.T == 0:                # the coach speaks: new strategy, players restart their GRU
-            s = np.asarray(gs, np.float32)
+            s = np.asarray(gs if src is None else self._sent[src], np.float32)
             s = canon_gs(s, self._canon_k) if self.master_canon else s
             self._z = self.coach.strategy(self.coach.enc(torch.as_tensor(s).view(1, -1)), sample)[0][0]
             self._h, self._prev = torch.zeros(N_CTRL, self.q.dim), torch.zeros(N_CTRL, N_ACT)
@@ -328,7 +346,7 @@ class CopaLearner:
             self.replay.add_episode(obs(traj["gs"], traj["ctrl"]), gs, traj["act"], traj["active"],
                                     traj["team_r"] * self.reward_scale,
                                     obs(traj["next_gs"][-1:], traj["next_ctrl"][-1:])[0], last,
-                                    traj["next_active"][-1], traj["done"])
+                                    traj["next_active"][-1], traj["done"], self.channel.sources(L) if self.channel.on else None)
         self.episode_reset()
         self.episodes += 1
         self.eps = max(self.eps_final, 1.0 - (1.0 - self.eps_final) * self.episodes / self.eps_decay)
@@ -342,18 +360,19 @@ class CopaLearner:
     def finish(self):
         pass
 
-    def _unroll(self, player, coach, o, s, u):
+    def _unroll(self, player, coach, o, s, u, sp=None):
         """Q-values at the T + 1 states of each window, (B, T+1, N, 2); the coach's hidden layer at each of them;
         and the window's strategy (z, mu, logvar). The state after a full window opens a new one: new strategy,
-        fresh GRU. (A short window never uses index T.)"""
+        fresh GRU. (A short window never uses index T.) sp: the states behind these two strategies if not these."""
         B, T = o.shape[0], self.T
         h_team = coach.enc(s.flatten(0, 1)).view(B, T + 1, N_CTRL, -1)
-        strat = coach.strategy(h_team[:, 0])
+        h_z = h_team[:, [0, T]] if sp is None else coach.enc(sp.flatten(0, 1)).view(B, 2, N_CTRL, -1)
+        strat = coach.strategy(h_z[:, 0])
         zero_h, zero_a = torch.zeros(B * N_CTRL, player.dim), torch.zeros(B * N_CTRL, N_ACT)
         qs, h, prev, z = [], zero_h, zero_a, strat[0].flatten(0, 1)
         for t in range(T + 1):
             if t == T:
-                h, prev, z = zero_h, zero_a, coach.strategy(h_team[:, T])[0].flatten(0, 1)
+                h, prev, z = zero_h, zero_a, coach.strategy(h_z[:, 1])[0].flatten(0, 1)
             q, h = player(o[:, t].flatten(0, 1), prev, z, h)
             qs.append(q.view(B, N_CTRL, N_ACT))
             if t < T:
@@ -364,13 +383,13 @@ class CopaLearner:
         return mixer(q.flatten(0, 1), h.flatten(0, 1), m.flatten(0, 1)).view(q.shape[:2])
 
     def _losses(self, batch) -> dict:
-        o, s, m, a, r, d, valid = batch
+        o, s, m, a, r, d, valid, *sp = batch
         u = F.one_hot(a, N_ACT).float()
-        q, h_team, (z, mu, logvar) = self._unroll(self.q, self.coach, o, s, u)
+        q, h_team, (z, mu, logvar) = self._unroll(self.q, self.coach, o, s, u, *sp)
         q_a = q[:, :-1].gather(-1, a.unsqueeze(-1)).squeeze(-1)
         q_tot = self._mix(self.mixer, q_a, h_team[:, :-1], m[:, :-1])
         with torch.no_grad():
-            qn, hn, _ = self._unroll(self.q_t, self.coach_t, o, s, u)
+            qn, hn, _ = self._unroll(self.q_t, self.coach_t, o, s, u, *sp)
             qn = qn[:, 1:]
             a_star = (q[:, 1:] if self.double_q else qn).argmax(-1, keepdim=True)
             y = r + self.gamma * (1.0 - d) * self._mix(self.mixer_t, qn.gather(-1, a_star).squeeze(-1),

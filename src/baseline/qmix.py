@@ -460,7 +460,9 @@ class QMixLearner:
         # 0..K steps and a loss rate from [0, P]. Replay stores, for every step, the state whose message the Workers
         # held, so the TD and auxiliary losses see the message as it was received. Off by default.
         self.z_train_latency, self.z_train_loss = int(a.get("z_train_latency") or 0), float(a.get("z_train_loss") or 0.0)
-        self.z_train_channel = self.has_master and (self.z_train_latency > 0 or self.z_train_loss > 0)
+        # central_q: the same channel carries its commands. A command is a function of the state it was computed from, so a late
+        # command is the network's answer to an old state, and training learns the best answer for the step that uses it.
+        self.z_train_channel = (self.has_master or self.central) and (self.z_train_latency > 0 or self.z_train_loss > 0)
         if self.z_train_channel and (self.z_period != 1 or self.z_control != "none"):
             raise ValueError("--z-train-latency / --z-train-loss need --z-period 1 and --z-control none")
         self._ep_latency, self._ep_loss, self._z_src = 0, 0.0, []
@@ -569,7 +571,12 @@ class QMixLearner:
             if self._plan_step == 0 and self.master_canon:
                 self._canon_k = canon_k(gs)
             self._plan_step += 1
-            return self.q(torch.as_tensor(self._master_input(gs)).view(1, -1))[0]
+            s = torch.as_tensor(self._master_input(gs)).view(1, -1)
+            if train and self.z_train_channel:
+                s = self._train_channel(s)
+            elif not train and self.eval_z_lost is not None:
+                s = self._z_channel(s)
+            return self.q(s)[0]
         o = torch.as_tensor(local_obs(gs, ctrl, self.obs_kind, self.agent_id))
         if not self.has_master:
             return self.q(o)
@@ -586,13 +593,17 @@ class QMixLearner:
                           or self.eval_z_lost is not None):
             z = self._z_channel(z)
         elif train and self.z_train_channel:
-            self._z_hist.append(z)
-            t = len(self._z_hist) - 1
-            lost = bool(self._z_src) and random.random() < self._ep_loss
-            self._z_src.append(self._z_src[-1] if lost else max(0, t - self._ep_latency))
-            z = self._z_hist[self._z_src[-1]]
+            z = self._train_channel(z)
         self.last_z = z[0].numpy().copy()
         return self.q(self._with_z(o.unsqueeze(0), z))
+
+    def _train_channel(self, z):
+        """The message (central_q: the state behind the command) that the cars hold at this training step."""
+        self._z_hist.append(z)
+        t = len(self._z_hist) - 1
+        lost = bool(self._z_src) and random.random() < self._ep_loss
+        self._z_src.append(self._z_src[-1] if lost else max(0, t - self._ep_latency))
+        return self._z_hist[self._z_src[-1]]
 
     def _z_channel(self, z):
         """Eval-only latency / loss on the per-step z (see eval_z_latency in __init__)."""

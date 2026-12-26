@@ -47,6 +47,7 @@ Optional, off by default and not part of HAMMER
   --master-canon      rotate s_t as for the MAPS Master (input frame only).
   --master-arch attn  the MAPS attention Master as C, with a_{t-1} as a sixth feature of each row.
   --master-lr         separate learning rate of C (default --lr).
+  --z-train-latency K --z-train-loss P   messages arrive late or not at all, as for MAPS (src/baseline/realworld.py)
   --master-aux w --aux-target order|sched|both   MAPS's label losses, read from u_i by linear heads.
 """
 
@@ -60,6 +61,7 @@ import torch.nn.functional as F
 from src.baseline.common import (N_CTRL, N_SLOTS, STATE_DIM, batch_local_obs, canon_gs, canon_k,
                                  local_obs, local_obs_dim, mlp, n_params)
 from src.baseline.ppo import PPOLearner, _hidden, gae
+from src.baseline.realworld import Channel
 
 ROW_DIM = STATE_DIM + 2                 # [x, y, vx, vy, type, previous action]
 CENTRAL_DIM = N_SLOTS * ROW_DIM
@@ -79,6 +81,8 @@ def _signed(act, active) -> np.ndarray:
 
 
 class HammerLearner(PPOLearner):
+    eval_z_latency, eval_z_lost = 0, None       # evaluation: delay and lost steps, fixed beforehand (realworld.py)
+
     def __init__(self, method: str, a: dict):
         super().__init__("ippo", a)     # PPO hyper-parameters and self.kind; the networks are replaced below
         self.method = method
@@ -109,6 +113,9 @@ class HammerLearner(PPOLearner):
             from src.baseline.rb_sched import make_scheduler
             self._fcfs = make_scheduler(margin=float(a.get("aux_fcfs_margin") or 0.25),
                                         box=float(a.get("aux_fcfs_box") or 11.0))
+        self.channel = Channel(a)
+        if self.aux > 0 and self.channel.on:
+            raise ValueError("hammer: --master-aux has no version for late or lost messages")
         lr = float(a.get("lr", 3e-4))
         mlr = a.get("master_lr")
         self._c_params = [p for m in (self.central, self.order_head, self.sched_head) if m is not None
@@ -129,7 +136,8 @@ class HammerLearner(PPOLearner):
     # ── acting ──
     def episode_reset(self):
         self._prev = None               # (actions, first-step frame) of the running episode
-        self._eps, self._sched = [], []
+        self._eps, self._sched, self._prevs, self._sent = [], [], [], []
+        self.channel.reset()
         if self._fcfs is not None:
             self._fcfs.episode_reset()
 
@@ -137,8 +145,12 @@ class HammerLearner(PPOLearner):
         if self._prev is None:
             self._prev = (np.zeros(N_CTRL, np.float32), canon_k(gs) if self.master_canon else 0)
         prev, k = self._prev
-        c = central_input(canon_gs(gs, k), prev * np.asarray(active, bool))
-        u = self.messages(torch.as_tensor(c), eps)[0]
+        self._prevs.append(prev * np.asarray(active, bool))
+        u = self.messages(torch.as_tensor(central_input(canon_gs(gs, k), self._prevs[-1])), eps)[0]
+        test = eps is None and self.eval_z_lost is not None
+        if test or (eps is not None and self.channel.on):
+            self._sent.append(u)
+            u = self._sent[self.channel.step((self.eval_z_latency, self.eval_z_lost) if test else None)]
         self.last_msg = u.numpy().copy()
         o = torch.as_tensor(local_obs(gs, ctrl, self.kind, self.agent_id))
         return self.actor(torch.cat([o, u], -1)).squeeze(-1)
@@ -180,20 +192,22 @@ class HammerLearner(PPOLearner):
     # ── learning ──
     def observe(self, traj: dict) -> dict | None:
         T = len(traj["team_r"])
-        eps, sched = self._eps, self._sched
+        eps, sched, src = self._eps, self._sched, self.channel.sources(T)
+        # what the central agent was told about the last actions; it can differ from traj["act"] when nobody controls a car
+        prevs = {"prev": np.stack(self._prevs).astype(np.float32)} if T and len(self._prevs) == T else {}
         if len(eps) != T:               # the caller did not act through learner.act: fresh noise
             eps = list(torch.randn(T, N_CTRL, self.msg_dim).numpy())
         if len(sched) != T:             # same case: no scheduler label
             sched = [(np.zeros(N_CTRL, np.float32), np.zeros(N_CTRL, bool))] * T
         self.episode_reset()
-        return super().observe({**traj, "eps": np.stack(eps), "go": np.stack([g for g, _ in sched]),
+        return super().observe({**traj, **prevs, "src": src, "eps": np.stack(eps), "go": np.stack([g for g, _ in sched]),
                                 "go_ok": np.stack([v for _, v in sched])})
 
     def _episode_inputs(self, tr):
         """Central inputs of the T states and of the state after the last step, as they were when acting."""
         k = canon_k(tr["gs"][0]) if self.master_canon else 0
         sa = _signed(tr["act"], tr["active"])
-        prev = np.concatenate([np.zeros((1, N_CTRL), np.float32), sa[:-1]]) * tr["active"]
+        prev = tr["prev"] if "prev" in tr else np.concatenate([np.zeros((1, N_CTRL), np.float32), sa[:-1]]) * tr["active"]
         return (central_input(canon_gs(tr["gs"], k), prev),
                 central_input(canon_gs(tr["next_gs"][-1:], k), sa[-1:] * tr["next_active"][-1:]))
 
@@ -202,8 +216,13 @@ class HammerLearner(PPOLearner):
         S = {k: [] for k in ("x", "c", "i", "eps", "a", "adv", "ret", "gs", "go", "go_ok")}
         for tr in trajs:
             c, c_last = self._episode_inputs(tr)
-            u = self.messages(torch.as_tensor(c), torch.as_tensor(tr["eps"])).numpy()
-            u_last = self.messages(torch.as_tensor(c_last)).numpy()[0]
+            eps, last = tr["eps"], len(c)
+            if self.channel.on:         # the messages that the cars held, not the ones sent at the same step
+                last = tr["src"][-1]
+                c, eps, held = c[tr["src"][:-1]], eps[tr["src"][:-1]], (c[last:last + 1], eps[last:last + 1])
+            u = self.messages(torch.as_tensor(c), torch.as_tensor(eps)).numpy()
+            u_last = (self.messages(torch.as_tensor(c_last)) if last == len(c)
+                      else self.messages(torch.as_tensor(held[0]), torch.as_tensor(held[1]))).numpy()[0]
             obs = batch_local_obs(tr["gs"], tr["ctrl"], self.kind, self.agent_id)
             o_last = local_obs(tr["next_gs"][-1], tr["next_ctrl"][-1], self.kind, self.agent_id)
             for i in range(N_CTRL):
@@ -217,7 +236,7 @@ class HammerLearner(PPOLearner):
                 v_last = self._v(np.concatenate([o_last[i], u_last[i]])[None])[0]
                 adv, ret = gae(r, v, v_last, terminal, self.gamma, self.lam)
                 for key, val in (("x", obs[idx, i]), ("c", c[idx]), ("i", np.full(len(idx), i)), ("adv", adv),
-                                 ("ret", ret), ("eps", tr["eps"][idx]), ("a", tr["act"][idx, i]), ("gs", tr["gs"][idx]),
+                                 ("ret", ret), ("eps", eps[idx]), ("a", tr["act"][idx, i]), ("gs", tr["gs"][idx]),
                                  ("go", tr["go"][idx, i]), ("go_ok", tr["go_ok"][idx, i])):
                     S[key].append(val)
         D = {k: torch.as_tensor(np.concatenate(v)) for k, v in S.items()}
