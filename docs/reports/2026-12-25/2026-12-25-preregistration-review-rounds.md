@@ -48,3 +48,10 @@ Significance: one-sided, alpha 0.025, Holm within the family, seed bootstrap and
   vn_maddpg_2, coma_5. No COMA setting got beyond 9.7% final validation success; this is reported with the result.
 
 Submit: `DATE=2026-12-25 bash scripts/cluster/2026-12-23-submit.sh MC12 HMT CPT CQT DZ10 DZ12 IM10 IM12 DC12 OB8 OB10 OB12 OD8 OD10 OD12`
+
+## Notes on WT12, 26 December, before its read-out
+
+- Runs that started after 14:18 Israel use a faster simulator (577478c5f, `src/fastsim.py`). It gave bit-identical episodes and weights for both WT12
+  arms on the same machine, so the round stays one round.
+- While checking that the round was healthy, the last log line of 9 unfinished runs was printed, with their training arrival over the last 100 episodes.
+  These are not evaluation scores and nothing was changed because of them.

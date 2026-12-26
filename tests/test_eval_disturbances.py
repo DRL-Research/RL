@@ -116,7 +116,7 @@ else:
         from types import SimpleNamespace
         from src.baseline.qmix import QMixLearner
         for zero in (False, True):
-            s = SimpleNamespace(eval_z_latency=0, eval_z_loss_p=0.0, eval_z_out_from=2, eval_z_out_zero=zero, _z_hist=[], _z_rx=None, z_packets_lost=0)
+            s = SimpleNamespace(eval_z_latency=0, eval_z_loss_p=0.0, eval_z_out_from=2, eval_z_out_zero=zero, eval_z_lost=None, _z_hist=[], _z_rx=None, z_packets_lost=0)
             got = [float(QMixLearner._z_channel(s, torch.full((1, 2), float(t)))[0, 0]) for t in (1, 2, 3, 4)]
             assert got == ([1, 2, 0, 0] if zero else [1, 2, 2, 2]) and s.z_packets_lost == 2
 
