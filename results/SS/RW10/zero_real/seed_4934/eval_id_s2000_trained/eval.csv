@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-rw10/results/SS/RW10/zero_real/seed_4934/snap_2000,/Users/gil/PycharmProjects/RL-rw10/eval_manifests/SC10RW/eval_id.csv,zero,10,False,0.0,0.0,0,0.0,160,0.675,0.3375,0.0,18.128750000000004,15.481481481481481,0a8c25d4583b2c6f3bb6359e5ae9dae490c22f0f55988daff76ed0073a543210
