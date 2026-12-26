@@ -581,6 +581,22 @@ class IntersectionEnv(AbstractEnv):
             for vehicle, k in zip(self.controlled_vehicles, rng.uniform(1 - ds, 1 + ds, len(self.controlled_vehicles))):
                 vehicle.KP_A = type(vehicle).KP_A * float(k)
 
+    def _simulate(self, action=None) -> None:
+        """With action_delay_frames = d > 0 every action after the first takes effect d simulation frames into the step."""
+        d = int(self.config.get("action_delay_frames") or 0)
+        frames = int(self.config["simulation_frequency"] // self.config["policy_frequency"])
+        if not d or self.steps == 0 or action is None:
+            return super()._simulate(action)
+        if not 0 < d < frames:
+            raise ValueError(f"action_delay_frames must be below one step ({frames} frames), got {d}")
+        for frame in range(frames):
+            if frame == d:
+                self.action_type.act(action)
+            self.road.act()
+            self.road.step(1 / self.config["simulation_frequency"])
+            self.steps += 1
+        self.enable_auto_render = False
+
     def step(self, action: int) -> tuple[np.ndarray, float, bool, bool, dict]:
         self._reward_printed_this_step = False
         obs, reward, terminated, truncated, info = super().step(action)

@@ -303,6 +303,8 @@ def run_baseline(args, cfg: dict, run_dir: str, out: str) -> dict:
         torch.manual_seed(seed)
         inner.config["scenario_set"] = scenario_set_for_layout(m.layout)  # S -> 3_cars, SC -> 3_cars_conflict
         inner.config["force_scenario_index"] = int(m.scenario_index)
+        if getattr(args, "action_delay", 0):
+            inner.config["action_delay_frames"] = int(args.action_delay)
         if hidden:
             inner.config["hidden_bg_index"] = int(m.rep) % n_hidden
         if jitter:
@@ -327,7 +329,10 @@ def run_baseline(args, cfg: dict, run_dir: str, out: str) -> dict:
         if dist:
             rows[-1].update(dist.row(probe.arrival_step))
     env.close()
-    return finalize(rows, out, args, run_dir, out_plan, reps, {"disturbance": json.dumps(dist.settings())} if dist else None)
+    extra = {"disturbance": json.dumps(dist.settings())} if dist else {}
+    if getattr(args, "action_delay", 0):
+        extra["action_delay_frames"] = int(args.action_delay)
+    return finalize(rows, out, args, run_dir, out_plan, reps, extra or None)
 
 
 def run(args) -> dict:
@@ -442,6 +447,8 @@ def main(argv=None) -> None:
     p.add_argument("--slot-perm-net", type=int, default=0, help="Seed > 0: reorder the Master network's rows only.")
     p.add_argument("--world", choices=["", "mix", "mild", "noise", "dynamics", "uncontrolled", "delay", "loss"], default="", help="Realistic conditions drawn per episode (src/baseline/realworld.py).")
     p.add_argument("--world-draw", type=int, default=0, help="Another independent draw of the same conditions.")
+    p.add_argument("--action-delay", type=int, default=0,
+                   help="Every action after the first takes effect this many simulation frames (1/15 s) into its step.")
     p.add_argument("--safety", action="store_true", help="Add TTC, gap, braking and colliding-pair columns.")
     p.add_argument("--master-sampled", action="store_true",
                    help="Exploratory: sample z from the Master policy (training-time behaviour).")
