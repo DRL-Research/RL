@@ -69,12 +69,5 @@ class CustomControlledVehicle(ControlledVehicle):
             ):
                 self.target_lane_index = target_lane_index
 
-        action = {
-            "steering": self.steering_control(self.target_lane_index),
-            "acceleration": self.speed_control(self.target_speed),
-        }
-        action["steering"] = np.clip(
-            action["steering"], -self.MAX_STEERING_ANGLE, self.MAX_STEERING_ANGLE
-        )
-        #print("Self position:", self.position)
-        super().act(action)
+        # ControlledVehicle.act computes steering and acceleration itself (after another follow_road), whatever dict it is given.
+        super().act(None)

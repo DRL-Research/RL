@@ -38,9 +38,8 @@ round is read once, when complete, and reported whatever the outcome. Final succ
 
 Significance everywhere: one-sided, alpha 0.025 unless stated, Holm within the family, seed bootstrap and Welch both.
 
-## Change of 26 December, before any run of these rounds started: COMA leaves OB and OD, WR10 is dropped
+## Change of 26 December, before any run of these rounds started: WR10 and DC12 are dropped
 
-- COMA barely learned in the tuning screen (at best 9.7% final validation success in 6 settings), so 130 further runs would only confirm it. OB and
-  OD keep Social-Attention, MA-GA-DDPG and VN-MADDPG, with the same seeds and settings; Holm is over 3 instead of 4. The tuning result of COMA stays
-  on record. WR10 (worst-vehicle reward, 20 runs) and DC12 (design choices at 12 cars, 60 runs) are not run. Decided by Gil, to free machines
-  for rounds in realistic conditions. No score of any of these runs existed.
+- WR10 (worst-vehicle reward, 20 runs) and DC12 (design choices at 12 cars, 60 runs) are not run, to free machines for rounds in realistic
+  conditions. Decided by Gil. No score of any of these runs existed. For a few hours COMA was out of the OB and OD plans too; Gil keeps it, so
+  OB and OD stand as first written, Holm over 4 included, last in the queue.
