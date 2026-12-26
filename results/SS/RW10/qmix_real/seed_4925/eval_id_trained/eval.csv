@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-rw10/results/SS/RW10/qmix_real/seed_4925,/Users/gil/PycharmProjects/RL-rw10/eval_manifests/SC10RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.7625,0.2375,0.0,17.728749999999998,20.959016393442624,4f2675ee2e0c3b13f1f84a75791b770263e96322bd69b0fcc873ff6ef8d8843b
