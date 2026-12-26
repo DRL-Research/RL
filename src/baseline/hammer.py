@@ -46,6 +46,7 @@ IPPO / MAPPO.
 Optional, off by default and not part of HAMMER
   --master-canon      rotate s_t as for the MAPS Master (input frame only).
   --master-arch attn  the MAPS attention Master as C, with a_{t-1} as a sixth feature of each row.
+  --hammer-relu       ReLU in the hidden layers, as in our IPPO, instead of the paper's tanh.
   --master-lr         separate learning rate of C (default --lr).
   --z-train-latency K --z-train-loss P   messages arrive late or not at all, as for MAPS (src/baseline/realworld.py)
   --master-aux w --aux-target order|sched|both   MAPS's label losses, read from u_i by linear heads.
@@ -95,14 +96,15 @@ class HammerLearner(PPOLearner):
         self.master_canon = bool(a.get("master_canon", False))
         hid = _hidden(a)
         d = local_obs_dim(self.kind, self.agent_id) + self.msg_dim
-        self.actor = mlp(d, hid, 1, nn.Tanh)
-        self.critic = mlp(d, hid, 1, nn.Tanh)
+        act = nn.ReLU if a.get("hammer_relu") else nn.Tanh
+        self.actor = mlp(d, hid, 1, act)
+        self.critic = mlp(d, hid, 1, act)
         out = N_CTRL * self.msg_dim
         if str(a.get("master_arch") or "mlp") == "attn":
             from src.baseline.qmix import AttnMaster
             self.central = AttnMaster(CENTRAL_DIM, out, n_plans=N_CTRL)       # ends in tanh
         else:
-            self.central = nn.Sequential(mlp(CENTRAL_DIM, hid, out, nn.Tanh), nn.Tanh())
+            self.central = nn.Sequential(mlp(CENTRAL_DIM, hid, out, act), nn.Tanh())
         # Optional label loss on the messages (off = plain HAMMER)
         self.aux = float(a.get("master_aux") or 0.0)
         target = str(a.get("aux_target") or "order")

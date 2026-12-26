@@ -43,5 +43,13 @@ IMM12 replaces the cluster round IM12, which is on hold and had not started. Mac
 ## Read-out
 Once per round, when all its runs exist: `scripts/analysis/2026-12-25-equal-seeds-analyse.py --plan <plan>`; CMR12: `scripts/cluster/2026-12-26-realistic-more.py --test CMR12`, then `--read CMR12` (567 evaluations).
 
+# Amendment, 27 December, 01:40 Israel time: a second tuning round for HAMMER (HMT2)
+Written after HMT was read and before CPT, CQT or any test round. No test score of HAMMER exists.
+- What HMT showed: HAMMER reaches at most 26% average and 39% final validation success. That is weak for a method that adds messages to IPPO (50.5% in our test at 10 cars). The chosen setting has the highest learning rate tried, and more episodes per update helped but were never combined with a higher rate. Beating a badly tuned HAMMER would prove little.
+- HMT2: 8 more settings, 3 seeds each, on the Mac, same tuning scenarios, validation episodes and seeds: learning rates 0.001, 0.003 and 0.01 with 8 episodes per update, 16 episodes per update, message size 1, the attention network as central agent, and two settings with the ReLU layers of our IPPO instead of the paper's tanh.
+- Choice: highest average validation success over HMT and HMT2 together, ties by the final one. The two rounds ran on different machines. This is accepted for the choice of a setting only; test rounds are never compared across machines.
+- HAMMER then has 20 settings, more than any baseline except QMIX. The paper gives this number and the validation score. If HAMMER stays weak, the paper says so and does not present the lead over it as strong evidence.
+- "Nothing else is chosen" in the section on settings now holds for HMT, HMT2, CPT and CQT together.
+
 # Note on the 14 and 16 car scenarios (FL14, FL16)
 The check of the 14-car scenarios stopped at 62 of 64 on 26 December at 21:01. The two others are solved by their recorded plan in all 5 repeats, but 1 to 2 steps faster or slower than recorded. The check is there to show that a scenario can be solved, so from now on another number of steps is listed (`steps_off`) and is no failure. A plan that does not solve its scenario still fails. No 14 or 16 car score existed when this was changed.

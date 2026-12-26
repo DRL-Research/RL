@@ -201,6 +201,7 @@ def parse_args(argv=None):
     p.add_argument("--comm-rounds", type=int, default=1, help="commnet / tarmac communication rounds")
     p.add_argument("--hammer-variant", choices=("v2", "v3"), default="v3",
                    help="hammer: v3 = message through the regularisation unit Logistic(N(m, sigma)); v2 = m itself")
+    p.add_argument("--hammer-relu", action="store_true", help="hammer: ReLU hidden layers instead of the paper's tanh")
     p.add_argument("--hammer-sigma", type=float, default=0.2, help="hammer v3: channel noise in training")
     p.add_argument("--idm-headway", type=float, default=1.5)
     p.add_argument("--idm-radius", type=float, default=50.0)
