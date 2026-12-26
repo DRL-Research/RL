@@ -31,3 +31,13 @@ def test_a_full_step_is_refused():
     env._simulate("a")
     with pytest.raises(ValueError):
         env._simulate("b")
+
+
+def test_some_cars_act_on_time():
+    env, log = _env(6)
+    kinds = [types.SimpleNamespace(act=lambda a, i=i: log.append((env.steps, i, a))) for i in range(3)]
+    env.action_type = types.SimpleNamespace(act=lambda acts: [k.act(a) for k, a in zip(kinds, acts)], agents_action_types=kinds)
+    env.config["action_on_time"] = [1]
+    env._simulate("abc")
+    env._simulate("def")
+    assert log == [(0, 0, "a"), (0, 1, "b"), (0, 2, "c"), (15, 1, "e"), (21, 0, "d"), (21, 2, "f")]

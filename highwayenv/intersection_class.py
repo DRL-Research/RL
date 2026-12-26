@@ -582,16 +582,25 @@ class IntersectionEnv(AbstractEnv):
                 vehicle.KP_A = type(vehicle).KP_A * float(k)
 
     def _simulate(self, action=None) -> None:
-        """With action_delay_frames = d > 0 every action after the first takes effect d simulation frames into the step."""
+        """With action_delay_frames = d > 0 every action after the first takes effect d simulation frames into the step, except
+        those of the cars in action_on_time."""
         d = int(self.config.get("action_delay_frames") or 0)
         frames = int(self.config["simulation_frequency"] // self.config["policy_frequency"])
         if not d or self.steps == 0 or action is None:
             return super()._simulate(action)
         if not 0 < d < frames:
             raise ValueError(f"action_delay_frames must be below one step ({frames} frames), got {d}")
+        on_time = self.config.get("action_on_time") or ()
+        for i in on_time:
+            self.action_type.agents_action_types[i].act(action[i])
         for frame in range(frames):
             if frame == d:
-                self.action_type.act(action)
+                if on_time:
+                    for i, kind in enumerate(self.action_type.agents_action_types):
+                        if i not in on_time:
+                            kind.act(action[i])
+                else:
+                    self.action_type.act(action)
             self.road.act()
             self.road.step(1 / self.config["simulation_frequency"])
             self.steps += 1

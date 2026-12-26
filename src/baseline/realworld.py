@@ -11,7 +11,8 @@ Training (scripts/training/train_baseline.py)
   these options a message is trained towards the right decision for the step in which it is used, not for the step in which
   it was sent (--label-at-use). Uncontrolled cars are left out of the team's value and of the labels.
 
-Testing (scripts/eval_job.py --world mix | mild | noise | dynamics | uncontrolled | delay | loss, --world-draw D)
+Testing (scripts/eval_job.py --world mix | mild | noise | dynamics | uncontrolled | delay | loss | no_delay | short | short_wait,
+         --world-draw D)
   Every episode draws all of these at once from a generator seeded with the manifest row and D, so all methods and training
   seeds meet the same noise levels, cars, gains, delay and lost steps. A scheduler's commands pass the same channel as MAPS's
   messages; a car that receives nothing keeps the last command it got.
@@ -31,6 +32,11 @@ LEVELS = {"mix": (2.0, 1.0, 0.5, 2, 2, 0.5), "mild": (1.0, 0.5, 0.25, 1, 1, 0.25
 # one condition at a time, at the ends of "mix"
 LEVELS.update({k: tuple(x if i in on else 0 for i, x in enumerate(LEVELS["mix"]))
                for k, on in {"noise": (0, 1), "dynamics": (2,), "uncontrolled": (3,), "delay": (4,), "loss": (5,)}.items()})
+# "mix" with another delay and everything else drawn exactly as in "mix": none at all, or 0 to SHORT simulation frames (1/15 s).
+# short: MAPS's cars act on time with the last message that arrived, which is one step old for any delay below a step.
+# short_wait: they wait for the new message and act late, as a scheduler's cars do in both.
+LEVELS.update({k: LEVELS["mix"] for k in ("no_delay", "short", "short_wait")})
+SHORT = 6
 
 
 class World:
@@ -155,9 +161,21 @@ class TestWorld:
         if self.owner is not None and hasattr(self.owner, "episode_reset"):
             self.owner.episode_reset()
         self.world.draw(np.random.default_rng([self.env_seed, WORLD, self.draw_id]), self.inner)
+        if self.name in ("no_delay", "short", "short_wait"):
+            self._short_delay()
         self.t, self.sent, self.last = 0, [], None
         if self.has_master:
             self.owner.eval_z_latency, self.owner.eval_z_lost = self.world.ep_latency, self.world.lost
+
+    def _short_delay(self) -> None:
+        w = self.world
+        self.frames = 0 if self.name == "no_delay" else int(
+            np.random.default_rng([self.env_seed, WORLD, self.draw_id, SHORT]).integers(0, SHORT + 1))
+        w.ep_latency, late = 0, self.scheduler
+        if self.has_master and self.frames:
+            w.ep_latency, late = int(self.name == "short"), self.name == "short_wait"
+        self.inner.config["action_delay_frames"] = self.frames if late else 0
+        self.inner.config["action_on_time"] = list(w.cars)      # nobody controls these, so nothing delays them
 
     def greedy_act(self, gs, ctrl, active):
         w = self.world
@@ -175,5 +193,6 @@ class TestWorld:
 
     def row(self, arrival_step) -> dict:
         w = self.world
-        return {"world_noise": round(w.level, 4), "world_uncontrolled": len(w.cars), "world_latency": w.ep_latency,
+        short = {"world_delay_frames": self.frames} if hasattr(self, "frames") else {}
+        return {**short, "world_noise": round(w.level, 4), "world_uncontrolled": len(w.cars), "world_latency": w.ep_latency,
                 "world_loss": round(w.ep_loss, 4)}

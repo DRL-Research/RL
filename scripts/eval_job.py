@@ -445,7 +445,8 @@ def main(argv=None) -> None:
     p.add_argument("--outage-mode", choices=("hold", "zero", "idm"), default="hold")
     p.add_argument("--slot-perm", type=int, default=0, help="Seed > 0: the policy reads the cars in another order.")
     p.add_argument("--slot-perm-net", type=int, default=0, help="Seed > 0: reorder the Master network's rows only.")
-    p.add_argument("--world", choices=["", "mix", "mild", "noise", "dynamics", "uncontrolled", "delay", "loss"], default="", help="Realistic conditions drawn per episode (src/baseline/realworld.py).")
+    p.add_argument("--world", choices=["", "mix", "mild", "noise", "dynamics", "uncontrolled", "delay", "loss", "no_delay", "short", "short_wait"],
+                   default="", help="Realistic conditions drawn per episode (src/baseline/realworld.py).")
     p.add_argument("--world-draw", type=int, default=0, help="Another independent draw of the same conditions.")
     p.add_argument("--action-delay", type=int, default=0,
                    help="Every action after the first takes effect this many simulation frames (1/15 s) into its step.")
