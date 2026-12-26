@@ -15,8 +15,7 @@
  "arms": {
   "social_attention": "--method social_attention --own-obs egof --eps-decay-episodes 450 --updates-per-episode 4 --q-batch 256 --lr 0.0005 --hidden 128 --target-update-episodes 100",
   "ma_ga_ddpg": "--method ma_ga_ddpg --own-obs egof --eps-decay-episodes 450 --updates-per-episode 4 --q-batch 128 --lr 0.001 --hidden 128 --noise-final 1.0 --tau 0.01",
-  "vn_maddpg": "--method vn_maddpg --own-obs egof --eps-decay-episodes 450 --updates-per-episode 4 --q-batch 256 --lr 0.001 --noise-init 1 --noise-final 0.1 --tau 0.01",
-  "coma": "--method coma --own-obs egof --eps-decay-episodes 450 --gae-lambda 0.8 --critic-lr 0.001 --lr 0.0003 --n-epochs 10 --batch-episodes 8"
+  "vn_maddpg": "--method vn_maddpg --own-obs egof --eps-decay-episodes 450 --updates-per-episode 4 --q-batch 256 --lr 0.001 --noise-init 1 --noise-final 0.1 --tau 0.01"
  },
  "arm_seeds": {
   "social_attention": [
@@ -84,28 +83,6 @@
    4057,
    4058,
    4059
-  ],
-  "coma": [
-   4060,
-   4061,
-   4062,
-   4063,
-   4064,
-   4065,
-   4066,
-   4067,
-   4068,
-   4069,
-   4070,
-   4071,
-   4072,
-   4073,
-   4074,
-   4075,
-   4076,
-   4077,
-   4078,
-   4079
   ]
  },
  "seeds": [
@@ -205,10 +182,6 @@
    [
     "q_both",
     "vn_maddpg"
-   ],
-   [
-    "q_both",
-    "coma"
    ]
   ]
  ],
@@ -238,34 +211,6 @@
      4037,
      4038,
      4039
-    ]
-   ]
-  ],
-  "coma": [
-   [
-    "OD12",
-    "coma",
-    [
-     4060,
-     4061,
-     4062,
-     4063,
-     4064,
-     4065,
-     4066,
-     4067,
-     4068,
-     4069,
-     4070,
-     4071,
-     4072,
-     4073,
-     4074,
-     4075,
-     4076,
-     4077,
-     4078,
-     4079
     ]
    ]
   ],
@@ -378,28 +323,18 @@
     4040
    ],
    [
-    "coma",
-    4060
+    "social_attention",
+    4001
    ]
   ],
   [
-   [
-    "social_attention",
-    4001
-   ],
    [
     "ma_ga_ddpg",
     4021
-   ]
-  ],
-  [
+   ],
    [
     "vn_maddpg",
     4041
-   ],
-   [
-    "coma",
-    4061
    ]
   ],
   [
@@ -418,28 +353,18 @@
     4042
    ],
    [
-    "coma",
-    4062
+    "social_attention",
+    4003
    ]
   ],
   [
-   [
-    "social_attention",
-    4003
-   ],
    [
     "ma_ga_ddpg",
     4023
-   ]
-  ],
-  [
+   ],
    [
     "vn_maddpg",
     4043
-   ],
-   [
-    "coma",
-    4063
    ]
   ],
   [
@@ -458,28 +383,18 @@
     4044
    ],
    [
-    "coma",
-    4064
+    "social_attention",
+    4005
    ]
   ],
   [
-   [
-    "social_attention",
-    4005
-   ],
    [
     "ma_ga_ddpg",
     4025
-   ]
-  ],
-  [
+   ],
    [
     "vn_maddpg",
     4045
-   ],
-   [
-    "coma",
-    4065
    ]
   ],
   [
@@ -498,28 +413,18 @@
     4046
    ],
    [
-    "coma",
-    4066
+    "social_attention",
+    4007
    ]
   ],
   [
-   [
-    "social_attention",
-    4007
-   ],
    [
     "ma_ga_ddpg",
     4027
-   ]
-  ],
-  [
+   ],
    [
     "vn_maddpg",
     4047
-   ],
-   [
-    "coma",
-    4067
    ]
   ],
   [
@@ -538,28 +443,18 @@
     4048
    ],
    [
-    "coma",
-    4068
+    "social_attention",
+    4009
    ]
   ],
   [
-   [
-    "social_attention",
-    4009
-   ],
    [
     "ma_ga_ddpg",
     4029
-   ]
-  ],
-  [
+   ],
    [
     "vn_maddpg",
     4049
-   ],
-   [
-    "coma",
-    4069
    ]
   ],
   [
@@ -578,28 +473,18 @@
     4050
    ],
    [
-    "coma",
-    4070
+    "social_attention",
+    4011
    ]
   ],
   [
-   [
-    "social_attention",
-    4011
-   ],
    [
     "ma_ga_ddpg",
     4031
-   ]
-  ],
-  [
+   ],
    [
     "vn_maddpg",
     4051
-   ],
-   [
-    "coma",
-    4071
    ]
   ],
   [
@@ -618,28 +503,18 @@
     4052
    ],
    [
-    "coma",
-    4072
+    "social_attention",
+    4013
    ]
   ],
   [
-   [
-    "social_attention",
-    4013
-   ],
    [
     "ma_ga_ddpg",
     4033
-   ]
-  ],
-  [
+   ],
    [
     "vn_maddpg",
     4053
-   ],
-   [
-    "coma",
-    4073
    ]
   ],
   [
@@ -658,28 +533,18 @@
     4054
    ],
    [
-    "coma",
-    4074
+    "social_attention",
+    4015
    ]
   ],
   [
-   [
-    "social_attention",
-    4015
-   ],
    [
     "ma_ga_ddpg",
     4035
-   ]
-  ],
-  [
+   ],
    [
     "vn_maddpg",
     4055
-   ],
-   [
-    "coma",
-    4075
    ]
   ],
   [
@@ -698,28 +563,18 @@
     4056
    ],
    [
-    "coma",
-    4076
+    "social_attention",
+    4017
    ]
   ],
   [
-   [
-    "social_attention",
-    4017
-   ],
    [
     "ma_ga_ddpg",
     4037
-   ]
-  ],
-  [
+   ],
    [
     "vn_maddpg",
     4057
-   ],
-   [
-    "coma",
-    4077
    ]
   ],
   [
@@ -738,28 +593,18 @@
     4058
    ],
    [
-    "coma",
-    4078
+    "social_attention",
+    4019
    ]
   ],
   [
-   [
-    "social_attention",
-    4019
-   ],
    [
     "ma_ga_ddpg",
     4039
-   ]
-  ],
-  [
+   ],
    [
     "vn_maddpg",
     4059
-   ],
-   [
-    "coma",
-    4079
    ]
   ]
  ]

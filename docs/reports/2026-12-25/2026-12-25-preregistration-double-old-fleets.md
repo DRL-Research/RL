@@ -37,3 +37,10 @@ round is read once, when complete, and reported whatever the outcome. Final succ
   those runs are the shortest. One test per endpoint. Read once all 40 are complete, over as many nights as it takes.
 
 Significance everywhere: one-sided, alpha 0.025 unless stated, Holm within the family, seed bootstrap and Welch both.
+
+## Change of 26 December, before any run of these rounds started: COMA leaves OB and OD, WR10 is dropped
+
+- COMA barely learned in the tuning screen (at best 9.7% final validation success in 6 settings), so 130 further runs would only confirm it. OB and
+  OD keep Social-Attention, MA-GA-DDPG and VN-MADDPG, with the same seeds and settings; Holm is over 3 instead of 4. The tuning result of COMA stays
+  on record. WR10 (worst-vehicle reward, 20 runs) and DC12 (design choices at 12 cars, 60 runs) are not run. Decided by Gil, to free machines
+  for rounds in realistic conditions. No score of any of these runs existed.

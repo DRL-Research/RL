@@ -270,6 +270,12 @@ def run_baseline(args, cfg: dict, run_dir: str, out: str) -> dict:
     if Disturbance.requested(args):   # eval-only tests of finished policies; none requested = nothing changes
         dist = Disturbance(policy, args, has_master=has_z, scheduler=method == "fcfs", informed=getattr(args, "informed", False))
         policy = dist.greedy_act
+    if getattr(args, "world", ""):     # realistic conditions, all at once (src/baseline/realworld.py)
+        if dist or args.obs_noise_pos or args.obs_noise_vel or args.z_latency or args.z_loss_p:
+            raise SystemExit("--world draws every condition itself; leave the other disturbance flags out")
+        from src.baseline.realworld import TestWorld
+        dist = TestWorld(args.world, args.world_draw, policy, has_master=has_z, scheduler=method == "fcfs")
+        policy = dist.greedy_act
     inner = env.inner
     manifest = pd.read_csv(args.manifest)
     stochastic = args.obs_noise_pos > 0 or args.obs_noise_vel > 0 or arm == "random" or args.z_loss_p > 0
@@ -434,6 +440,8 @@ def main(argv=None) -> None:
     p.add_argument("--outage-mode", choices=("hold", "zero", "idm"), default="hold")
     p.add_argument("--slot-perm", type=int, default=0, help="Seed > 0: the policy reads the cars in another order.")
     p.add_argument("--slot-perm-net", type=int, default=0, help="Seed > 0: reorder the Master network's rows only.")
+    p.add_argument("--world", choices=["", "mix", "mild", "noise", "dynamics", "uncontrolled", "delay", "loss"], default="", help="Realistic conditions drawn per episode (src/baseline/realworld.py).")
+    p.add_argument("--world-draw", type=int, default=0, help="Another independent draw of the same conditions.")
     p.add_argument("--safety", action="store_true", help="Add TTC, gap, braking and colliding-pair columns.")
     p.add_argument("--master-sampled", action="store_true",
                    help="Exploratory: sample z from the Master policy (training-time behaviour).")

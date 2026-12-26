@@ -305,6 +305,8 @@ class Replay:
 
 class QMixLearner:
     z_train_channel = False      # for learners pickled before the option existed
+    label_gs, label_at_use = None, False      # src/baseline/realworld.py: the true state for the labels; see --label-at-use
+    eval_z_lost = None      # evaluation: the steps whose message is lost, fixed beforehand (src/baseline/realworld.py)
     central = False              # central_q (same reason)
     aux_corrupt = 0.0
     imitate = "none"
@@ -462,6 +464,8 @@ class QMixLearner:
         if self.z_train_channel and (self.z_period != 1 or self.z_control != "none"):
             raise ValueError("--z-train-latency / --z-train-loss need --z-period 1 and --z-control none")
         self._ep_latency, self._ep_loss, self._z_src = 0, 0.0, []
+        # --label-at-use: the scheduler label of a step is its decision for that step, although the message was sent earlier
+        self.label_at_use = bool(a.get("label_at_use", False))
         self._training = True
         self._sync()
         lr = float(a.get("lr", 5e-4))
@@ -578,7 +582,8 @@ class QMixLearner:
             self._plan_z = z
         self._plan_step += 1
         z = self._plan_z
-        if not train and (self.eval_z_latency > 0 or self.eval_z_loss_p > 0 or self.eval_z_out_from is not None):
+        if not train and (self.eval_z_latency > 0 or self.eval_z_loss_p > 0 or self.eval_z_out_from is not None
+                          or self.eval_z_lost is not None):
             z = self._z_channel(z)
         elif train and self.z_train_channel:
             self._z_hist.append(z)
@@ -597,7 +602,11 @@ class QMixLearner:
             return torch.zeros_like(z) if self.eval_z_out_zero else self._z_rx
         k = int(self.eval_z_latency)
         sent = self._z_hist[max(0, len(self._z_hist) - 1 - k)]
-        if self._z_rx is not None and self.eval_z_loss_p > 0 and random.random() < self.eval_z_loss_p:
+        if self.eval_z_lost is not None:
+            lost = self._z_rx is not None and bool(self.eval_z_lost[len(self._z_hist) - 1])
+        else:
+            lost = self._z_rx is not None and self.eval_z_loss_p > 0 and random.random() < self.eval_z_loss_p
+        if lost:
             self.z_packets_lost += 1
             return self._z_rx
         self._z_rx = sent
@@ -606,7 +615,7 @@ class QMixLearner:
     @torch.no_grad()
     def act(self, gs, ctrl, active):
         if self._fcfs is not None and self._training:     # training-time aux target only
-            go = self._fcfs.decide(gs, active)
+            go = self._fcfs.decide(gs if self.label_gs is None else self.label_gs, active)
             pres = np.any(np.asarray(gs, np.float32).reshape(N_SLOTS, -1)[:N_CTRL, :4] != 0, axis=1)
             self._sched_buf.append((np.asarray(go, np.float32), np.asarray(active, bool) & pres))
         greedy = self._qvals(gs, ctrl, self.z_noise, train=True).argmax(-1).tolist()
@@ -675,6 +684,8 @@ class QMixLearner:
         if self.aux_sched or self.imitate != "none":
             k = self.z_period
             p = (lambda t: self._z_src[t]) if self.z_train_channel and len(self._z_src) == T else (lambda t: (t // k) * k)
+            if self.label_at_use:
+                p = lambda t: t
             buf = self._sched_buf
             if len(buf) == T:     # target at the plan step p(t) (aligned with sp)
                 go = np.stack([buf[p(t)][0] for t in range(T)])

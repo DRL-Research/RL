@@ -32,6 +32,7 @@ from src.baseline import METHODS
 from src.baseline.common import ENV_ID, BaselineEnv, build_learner, env_config_from_args, git_sha, run_episode, \
     seed_everything
 from src.baseline.mixed import MixedEnv
+from src.baseline.realworld import TrainingWorld
 
 # Per-method defaults (applied when the flag is not given on the command line).
 METHOD_DEFAULTS = {
@@ -110,6 +111,11 @@ def parse_args(argv=None):
     p.add_argument("--z-dropout", type=float, default=0.0, help="maps_q: P(z zeroed per sample) in training.")
     p.add_argument("--z-train-latency", type=int, default=0, help="maps_q: per-episode message delay drawn from 0..K steps in training.")
     p.add_argument("--z-train-loss", type=float, default=0.0, help="maps_q: per-episode message loss rate drawn from [0, P] in training.")
+    p.add_argument("--train-noise-pos", type=float, default=0.0, help="Sensing noise in training, m: level per episode from [0, P] (src/baseline/realworld.py).")
+    p.add_argument("--train-noise-vel", type=float, default=0.0, help="Same for speeds, m/s.")
+    p.add_argument("--train-dyn", type=float, default=0.0, help="Per-car acceleration gain from U[1 - S, 1 + S] in training.")
+    p.add_argument("--train-uncontrolled", type=int, default=0, help="0..K cars per training episode follow the IDM rule.")
+    p.add_argument("--label-at-use", action="store_true", help="maps_q: train a late message towards the scheduler's decision for the step that uses it.")
     p.add_argument("--z-warmup-frac", type=float, default=0.0, help="maps_q: z = 0 for this fraction of episodes.")
     p.add_argument("--per-agent-z", action="store_true", help="maps_q: Master outputs one z_i per controlled car.")
     p.add_argument("--mixer-z", action="store_true", help="maps_q + qmix mixer: hyper-net conditioned on z, not s.")
@@ -307,11 +313,16 @@ def main(argv=None) -> None:
             print(f"[resume] {out} from episode {ck['ep']}", flush=True)
             with open(os.path.join(out, "resumed.json"), "a") as f:
                 f.write(json.dumps({"from_episode": ck["ep"], "time": time.time()}) + "\n")
+        world = getattr(learner, "training_world", None) or TrainingWorld.from_args(a, learner)
+        if world is not None:
+            if args.mix_layouts:
+                raise SystemExit("--train-noise / --train-dyn / --train-uncontrolled do not support --mix-layouts")
+            learner.training_world, world.inner = world, env.inner
         for ep in range(start, args.episodes + 1):
             reward, _, steps, crashed, arrival, traj, info = (MixedEnv.run_episode if args.mix_layouts else run_episode)(
-                env, learner.act, team_mode=args.team_reward, softmin_beta=args.softmin_beta,
+                env, learner.act if world is None else world.act, team_mode=args.team_reward, softmin_beta=args.softmin_beta,
                 cvar_alpha=args.cvar_alpha)
-            stats = learner.observe(traj)
+            stats = learner.observe(traj if world is None else world.finish(traj))
             last = stats or last
             rows.append(f"{ep},{reward:.6f},{arrival:.6f},{int(crashed)},{info['scenario_index']},"
                         f"{info['static_placed']},{info['n_background_observed']},{steps},"
