@@ -517,7 +517,7 @@
    ]
   ]
  },
- "cpu_pin": "BGU cluster AMD cpu128 only (--constraint=cpu128), no time limit, no --nice, 2 CPUs per 2-job shard",
+ "cpu_pin": "Gil's Mac only, all three arms (moved from the cluster on 2026-12-26 before any run started); never pooled with cluster runs",
  "shards": [
   [
    [

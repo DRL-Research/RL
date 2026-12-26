@@ -55,3 +55,11 @@ Submit: `DATE=2026-12-25 bash scripts/cluster/2026-12-23-submit.sh MC12 HMT CPT 
   arms on the same machine, so the round stays one round.
 - While checking that the round was healthy, the last log line of 9 unfinished runs was printed, with their training arrival over the last 100 episodes.
   These are not evaluation scores and nothing was changed because of them.
+
+## Change to MC12, 26 December, before any of its runs started: the whole round runs on Gil's Mac
+
+- Reason: time. With the faster simulator the Mac finishes it in about half a day, while no task of it had started on the cluster. Seeds, arms, settings, tests
+  and rules stay as written. All three arms run on the same machine, and the cluster array stays on hold. If a task of it has started on the cluster by the time
+  of the hold, this change is void and the round stays there.
+- "The paper's estimate at 12 cars uses all seeds" no longer holds, because runs of the two machines are not pooled. The paper gives the cluster's estimate and MC12's
+  side by side, and the claims at 12 cars rest on MC12's tests.
