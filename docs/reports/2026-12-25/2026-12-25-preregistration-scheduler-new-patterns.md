@@ -41,3 +41,11 @@ on copies of the same trained models. Tests and the rule of a single read-out ar
 
 Replayed on the Mac, one of the 96 scenarios (SC12N:16, rotation 3) is solved when every car keeps driving, so it does not test coordination on
 that machine. All 96 stay in the tests, as planned. The 12-car numbers without that scenario are reported beside them, without tests.
+
+## Round SD moves to one Mac (26 December, before any number of SD was read)
+
+The 12-car task of SD has waited on the cluster since 25 December, and the connection to the cluster is down. No SD result has been read or
+pushed. SD therefore runs once more, whole (8, 10 and 12 cars, all conditions), on one Mac, and only that run is used. The cluster's files are not
+read. In round DT that Mac reproduced the cluster's undisturbed scores of all MAPS and QMIX models exactly, so the comparison with MAPS's stored
+scores stands. MAPS's scores under these conditions exist for the first 10 / 30 / 20 seeds only, not for the later seeds of DS10C and DS12C,
+which ended lower. If a row favours MAPS, the text says so. Conditions, tests and the single read-out are unchanged.
