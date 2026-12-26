@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-review/results/SS/HMT/hammer_2/seed_4701,/home/gillif/projects/RL-review/eval_manifests/SC10RW/eval_val.csv,na,10,False,0.0,0.0,0,0.0,160,0.25,0.75,0.0,32.543124999999996,14.45,b1fe43f64071ab779a6b37a3c4562e7dff351dadf0b89d75c0e494f354f7820c

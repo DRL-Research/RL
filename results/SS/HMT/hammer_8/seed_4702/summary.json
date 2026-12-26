@@ -1,0 +1,8 @@
+{
+  "method": "hammer",
+  "episodes": 12000,
+  "training_collisions": 8615,
+  "arrival_rate_avg_pct": 43.38166666666667,
+  "arrival_rate_last50_pct": 57.8,
+  "wallclock_min": 213.74
+}
