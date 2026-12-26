@@ -1,0 +1,5 @@
+# Speedups per round on the cluster, read when a task starts. A round that is not listed runs as it always did; removing a line switches back.
+#   fast    the faster simulator (src/fastsim.py, bit-identical results)
+#   claims  a task that has finished its own runs takes unstarted runs of the same plan (scripts/nightly/claims.py)
+# Example:  MC12 fast claims
+# Never list DT-timing (it measures time) or a round with tasks started by the old launcher (MC10, QL12).

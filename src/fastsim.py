@@ -184,7 +184,7 @@ PATCHES = ((RoadNetwork, add_lane), (RoadNetwork, get_closest_lane_index), (Road
 
 
 def install(force: bool = False) -> None:
-    # On Linux only on request (MAPS_FAST_SIM=1) until the check on the cluster's processors has passed: its clones pull this branch by themselves.
+    # On Linux only on request (MAPS_FAST_SIM=1); cluster rounds are switched on one by one in scripts/nightly/cluster-speedups.txt.
     if ORIGINAL or not force and os.environ.get("MAPS_FAST_SIM", "1" if sys.platform == "darwin" else "0") == "0":
         return
     for cls, f in PATCHES:

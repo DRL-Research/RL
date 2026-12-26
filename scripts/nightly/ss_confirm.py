@@ -21,6 +21,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import claims  # noqa: E402
 import pipeline2 as P2  # noqa: E402
 import pipeline5 as P5  # noqa: E402
 
@@ -173,6 +174,13 @@ def analyse(plan, out, look=None):
     return res
 
 
+def speedups(rnd):
+    """What cluster-speedups.txt switches on for this round: a line is '<round> fast', '<round> claims' or '<round> fast claims'."""
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cluster-speedups.txt")
+    rows = [line.split("#")[0].split() for line in open(f)] if os.path.exists(f) else []
+    return {word for r in rows if r and r[0] == rnd for word in r[1:]}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--plan", required=True)
@@ -192,7 +200,16 @@ def main():
         if a.shard is not None:
             js = [tuple(j) for j in plan["shards"][a.shard]]
         P2.log(f"{plan['round']} start: {len(js)} jobs")
-        P5.pmap(lambda arm, s: job(plan, out, arm, s), js, False)
+        on = speedups(plan["round"])
+        if "fast" in on:
+            os.environ["MAPS_FAST_SIM"] = "1"       # inherited by every training and evaluation of this task
+        P2.log(f"{plan['round']} speedups: {sorted(on)}")
+        if "claims" in on and a.shard is not None and claims.me():   # a cluster task: when its own runs are done it takes unstarted ones of this plan
+            ran = claims.run_all(js, [r for sh in plan["shards"] for r in sh], claims.Claims(out, claims.me(), log=P2.log),
+                                 lambda r: P5.gated(job, plan, out, *r), P2.log)
+            js = list(ran)
+        else:
+            P5.pmap(lambda arm, s: job(plan, out, arm, s), js, False)
         P2.log(f"{plan['round']} jobs done")
         if a.shard is not None:
             bad = [j for j in js if not os.path.exists(os.path.join(out, j[0], f"seed_{j[1]}", "sr.json"))]
