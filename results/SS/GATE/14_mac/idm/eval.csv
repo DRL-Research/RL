@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-14/results/SS/GATE/14/idm,/Users/gil/PycharmProjects/RL-14/eval_manifests/SC14RW/eval_all.csv,na,10,False,0.0,0.0,0,0.0,640,0.01875,0.98125,0.0,45.478794642857146,17.166666666666668,71e13613e8a4280b6f962fcf6f33589ffffe36b9536b0fbf3d8eb8ff8a288bde
