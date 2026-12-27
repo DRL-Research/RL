@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-mc12/results/SS/CMR12/central_q_real/seed_5155,/Users/gil/PycharmProjects/RL-mc12/eval_manifests/SC12RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.6375,0.3625,0.0,20.56822916666667,23.441176470588236,755c3851c5bb2d60e6cd0e8e78c4d3967eff87cafd98f04e48b371a1dfd9708f
