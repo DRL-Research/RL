@@ -43,3 +43,10 @@ Significance everywhere: one-sided, alpha 0.025 unless stated, Holm within the f
 - WR10 (worst-vehicle reward, 20 runs) and DC12 (design choices at 12 cars, 60 runs) are not run, to free machines for rounds in realistic
   conditions. Decided by Gil. No score of any of these runs existed. For a few hours COMA was out of the OB and OD plans too; Gil keeps it, so
   OB and OD stand as first written, Holm over 4 included, last in the queue.
+
+## Change of 27 December, before any run of FL14 started: FL14 moves to the Mac
+
+- The 14-car scenario check is run on Gil's Mac, because the cluster has no free place for it. The rule stays: the scheduler must solve at least 85%.
+- If it passes, all 40 runs of FL14 (20 seeds each of MAPS and QMIX) are trained on the Mac, instead of the cluster's cpu128 nodes. Nothing else changes, and
+  none of them is pooled with cluster runs. If the cluster repeats the check later, the Mac's result counts.
+- FL16 and the mixed training are not run: the 16-car scenarios could not be built (4 of 64 recorded plans never succeed on replay).
