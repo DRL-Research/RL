@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-hm2/results/SS/HMT2/hammer_13/seed_4700/snap_4000,/Users/gil/PycharmProjects/RL-hm2/eval_manifests/SC10RW/eval_val.csv,na,10,False,0.0,0.0,0,0.0,160,0.25625,0.74375,0.0,31.715625,20.585365853658537,a47eaaeccea0eb47fad7470a3c8dfba950a2ee83cd6eb74f38ed1687e83bd134
