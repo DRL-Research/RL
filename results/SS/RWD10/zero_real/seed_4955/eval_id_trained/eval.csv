@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-rw10/results/SS/RWD10/zero_real/seed_4955,/Users/gil/PycharmProjects/RL-rw10/eval_manifests/DI10RW/eval_id.csv,zero,10,False,0.0,0.0,0,0.0,160,0.525,0.475,0.0,31.014374999999994,20.535714285714285,d5ae8d32f84454c4c3f33b41c6d7d670f498a4bfa3c3aea3682ec61c10269fa6
