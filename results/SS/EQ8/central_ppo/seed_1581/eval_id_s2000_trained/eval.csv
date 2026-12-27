@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-eq/results/SS/EQ8/central_ppo/seed_1581/snap_2000,/home/gillif/projects/RL-eq/eval_manifests/SC8RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.23125,0.76875,0.0,33.9875,11.135135135135135,3adb461ca5e7f9778cc4ac0a24066a344a53d73dfe366fef8f58a0759e6f25b9

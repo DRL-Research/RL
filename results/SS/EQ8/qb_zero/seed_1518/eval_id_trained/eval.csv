@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-eq/results/SS/EQ8/qb_zero/seed_1518,/home/gillif/projects/RL-eq/eval_manifests/SC8RW/eval_id.csv,zero,10,False,0.0,0.0,0,0.0,160,0.76875,0.23125,0.0,14.44921875,10.934959349593496,87f38a95ad5b54e5e2758be355a9754232ae8e3fffffc34b25654a38fc4a5be6
