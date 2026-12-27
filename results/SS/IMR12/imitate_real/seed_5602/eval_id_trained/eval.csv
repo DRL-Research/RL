@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-im12/results/SS/IMR12/imitate_real/seed_5602,/Users/gil/PycharmProjects/RL-im12/eval_manifests/SC12RW/eval_id.csv,trained,10,False,0.0,0.0,0,0.0,160,0.8,0.2,0.0,19.089583333333334,29.1171875,92481ecc68d4f1c5b8b01839a8d25ff42f9c49d88ca7c5022e0c22a991a26363
