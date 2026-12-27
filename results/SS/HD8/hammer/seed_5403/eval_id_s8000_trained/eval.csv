@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-cm/results/SS/HD8/hammer/seed_5403/snap_8000,/home/gillif/projects/RL-cm/eval_manifests/DI8RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.30625,0.69375,0.0,39.63046875,11.673469387755102,a63d7d5767bb7c8f189dd61cce3e4b93d01c6fa34bea7aeace6ab33748b8a63d
