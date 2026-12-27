@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-eq/results/SS/EQ12/commnet/seed_1713,/home/gillif/projects/RL-eq/eval_manifests/SC12RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.65,0.35,0.0,17.816145833333334,16.096153846153847,3835e03592401a79aad8d2a93b8619125bfdf6ac9ac61dd8dfe236929fc20793

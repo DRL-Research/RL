@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-eq/results/SS/EQ12/tarmac/seed_1729/snap_4000,/home/gillif/projects/RL-eq/eval_manifests/SC12RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.79375,0.20625,0.0,16.6953125,22.480314960629922,a22473f5178d5222cb5f8c3dd9e721e3bebe2d2b56e3b2dff6108f34cb4f4f0c
