@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-review/results/SS/DZ10/qb_zero/seed_4509/snap_4000,/home/gillif/projects/RL-review/eval_manifests/DI10RW/eval_id.csv,zero,10,False,0.0,0.0,0,0.0,160,0.73125,0.26875,0.0,23.641875000000006,23.273504273504273,6d5c0aeef2e748d9cb717a1154f2731603a1337854b640023300c59f90e40e87
