@@ -1,0 +1,200 @@
+{
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "round": "IMR12",
+ "layout": "SC12RW",
+ "arms": {
+  "imitate_real": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --train-noise-pos 2 --train-noise-vel 1 --train-dyn 0.5 --train-uncontrolled 2 --z-train-latency 2 --z-train-loss 0.5 --label-at-use --imitate sched"
+ },
+ "seeds": [
+  5600,
+  5601,
+  5602,
+  5603,
+  5604,
+  5605,
+  5606,
+  5607,
+  5608,
+  5609,
+  5610,
+  5611,
+  5612,
+  5613,
+  5614,
+  5615,
+  5616,
+  5617,
+  5618,
+  5619
+ ],
+ "arm_seeds": {
+  "imitate_real": [
+   5600,
+   5601,
+   5602,
+   5603,
+   5604,
+   5605,
+   5606,
+   5607,
+   5608,
+   5609,
+   5610,
+   5611,
+   5612,
+   5613,
+   5614,
+   5615,
+   5616,
+   5617,
+   5618,
+   5619
+  ]
+ },
+ "alpha_one_sided": 0.025,
+ "analyse": "scripts/cluster/2026-12-26-realistic-more.py",
+ "families": [],
+ "sources": {
+  "imitate_real": [
+   [
+    "IMR12",
+    "imitate_real",
+    [
+     5600,
+     5601,
+     5602,
+     5603,
+     5604,
+     5605,
+     5606,
+     5607,
+     5608,
+     5609,
+     5610,
+     5611,
+     5612,
+     5613,
+     5614,
+     5615,
+     5616,
+     5617,
+     5618,
+     5619
+    ]
+   ]
+  ]
+ },
+ "cpu_pin": "Gil's Mac only; never pooled with cluster runs",
+ "shards": [
+  [
+   [
+    "imitate_real",
+    5600
+   ],
+   [
+    "imitate_real",
+    5601
+   ]
+  ],
+  [
+   [
+    "imitate_real",
+    5602
+   ],
+   [
+    "imitate_real",
+    5603
+   ]
+  ],
+  [
+   [
+    "imitate_real",
+    5604
+   ],
+   [
+    "imitate_real",
+    5605
+   ]
+  ],
+  [
+   [
+    "imitate_real",
+    5606
+   ],
+   [
+    "imitate_real",
+    5607
+   ]
+  ],
+  [
+   [
+    "imitate_real",
+    5608
+   ],
+   [
+    "imitate_real",
+    5609
+   ]
+  ],
+  [
+   [
+    "imitate_real",
+    5610
+   ],
+   [
+    "imitate_real",
+    5611
+   ]
+  ],
+  [
+   [
+    "imitate_real",
+    5612
+   ],
+   [
+    "imitate_real",
+    5613
+   ]
+  ],
+  [
+   [
+    "imitate_real",
+    5614
+   ],
+   [
+    "imitate_real",
+    5615
+   ]
+  ],
+  [
+   [
+    "imitate_real",
+    5616
+   ],
+   [
+    "imitate_real",
+    5617
+   ]
+  ],
+  [
+   [
+    "imitate_real",
+    5618
+   ],
+   [
+    "imitate_real",
+    5619
+   ]
+  ]
+ ]
+}

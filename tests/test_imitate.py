@@ -15,11 +15,11 @@ from test_maps_q import _args
 from test_weak_teacher import REPO
 
 
-def _L(**kw):
+def _L(label_at_use=False, **kw):
     from src.baseline.common import build_learner
     torch.manual_seed(0)
     a = _args(method="maps_q", mixer="qmix", imitate="sched", **kw)
-    a["per_agent_z"] = True
+    a["per_agent_z"], a["label_at_use"] = True, label_at_use
     return build_learner("maps_q", a)
 
 
@@ -117,3 +117,27 @@ def test_train_resume_and_eval(tmp_path, layout):
                                f"{REPO}/eval_manifests/{layout}/eval_val.csv", "--out", run + "/ev", "--limit", "1"],
                               env=base, cwd=REPO).returncode == 0
         assert os.path.exists(run + "/ev/DONE")
+
+
+def test_channel_copies_the_decision_of_the_step_in_which_it_is_used():
+    """With late and lost messages: the plan state is the one behind the held message, the label is the scheduler's at the current step."""
+    from src.baseline.fcfs import FCFSReservationPolicy
+    with pytest.raises(ValueError):
+        _L(z_train_latency=2)
+    random.seed(0)
+    L = _L(z_train_latency=2, z_train_loss=0.5, label_at_use=True)
+    act, ref, delayed = np.ones(3, bool), FCFSReservationPolicy(0.25, 11.0), 0
+    for ep in range(6):
+        rng = np.random.default_rng(ep)
+        G, C = rng.uniform(-.9, .9, (12, 25)).astype(np.float32), rng.uniform(-.9, .9, (12, 3, 4)).astype(np.float32)
+        L.episode_reset(); ref.episode_reset()
+        want = [ref.decide(g, act) for g in G]
+        for g, c in zip(G, C):
+            L.act(g, c, act)
+        src, n0 = list(L._z_src), L.replay.n
+        delayed += src != list(range(12))
+        on = np.ones((12, 3), bool)
+        L.observe(dict(gs=G, ctrl=C, act=np.zeros((12, 3), int), active=on, team_r=np.zeros(12, np.float32), next_gs=np.roll(G, -1, 0),
+                       next_ctrl=np.roll(C, -1, 0), next_active=on, done=True))
+        assert np.array_equal(L.replay.sp[n0:n0 + 12], G[src]) and np.array_equal(L.replay.fgo[n0:n0 + 12], np.asarray(want, np.float32))
+    assert delayed

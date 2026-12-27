@@ -44,6 +44,8 @@ Variants (same learner, same hyper-parameters):
               rest     episodes, buffer, batch, updates per episode, optimiser and learning rates as given for MAPS.
                        The label losses (--master-aux) stay as given: with MAPS's flags the arms differ in TD loss
                        against imitation loss (and who drives in training); --master-aux 0 leaves the copying alone.
+              channel  with --z-train-latency / --z-train-loss the learner sees the message that the cars held, and
+                       copies what the scheduler does in the step in which it acts (--label-at-use).
               eval     greedy argmax, as for every value method.
 """
 
@@ -391,8 +393,9 @@ class QMixLearner:
         self.imitate = str(a.get("imitate") or "none")
         if self.imitate not in ("none", "sched"):
             raise ValueError(f"--imitate {self.imitate}")
-        if self.imitate != "none" and (not hm or self.z_period != 1 or a.get("z_train_latency") or a.get("z_train_loss")):
-            raise ValueError("--imitate needs maps_q with --z-period 1 and no training channel")
+        channel = a.get("z_train_latency") or a.get("z_train_loss")
+        if self.imitate != "none" and (not hm or self.z_period != 1 or (channel and not a.get("label_at_use"))):
+            raise ValueError("--imitate needs maps_q with --z-period 1, and --label-at-use with a training channel")
         self._fcfs, self._sched_buf, self._aux_log = None, [], []
         if self.aux_sched or self.imitate != "none":
             from src.baseline.rb_sched import make_scheduler   # intersection: fcfs.FCFSReservationPolicy
