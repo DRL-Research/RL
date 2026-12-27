@@ -51,5 +51,14 @@ Written after HMT was read and before CPT, CQT or any test round. No test score 
 - HAMMER then has 20 settings, more than any baseline except QMIX. The paper gives this number and the validation score. If HAMMER stays weak, the paper says so and does not present the lead over it as strong evidence.
 - "Nothing else is chosen" in the section on settings now holds for HMT, HMT2, CPT and CQT together.
 
+# Amendment, 27 December, 03:49 Israel time: the setting is chosen by final validation success
+Written after HMT2 was read, before CPT and CQT were read and before any test round.
+- What HMT2 showed: the old rule (best average over the four checkpoints) picks hammer_16, with 40.3% on average but 35.4% at the end. hammer_18 has 36.3% on average and 69.2% at the end, in all three seeds. It learns late. Our main test is on final success, so the old rule would send the weaker HAMMER to the test.
+- New rule for HAMMER, COPA and central control: highest final validation success, ties by the average. HAMMER's setting is therefore hammer_18 (message size 8, learning rate 0.0003, 3 episodes per update, ReLU layers).
+- For HAMMER this change was made after its validation scores were seen. It makes HAMMER stronger in the main test, so it works against MAPS. For COPA and central control it was fixed before their scores were seen.
+- In the average over training, the new choice is 4 points lower on validation than the old one. A lead of MAPS over HAMMER in that family is reported with this remark.
+- The setting chosen for each of the four older methods tuned in OBT has the highest final score too (for COMA, a tie at 9.7%).
+- The paper states the rule, the change, and the number of settings tried. There is no further tuning.
+
 # Note on the 14 and 16 car scenarios (FL14, FL16)
 The check of the 14-car scenarios stopped at 62 of 64 on 26 December at 21:01. The two others are solved by their recorded plan in all 5 repeats, but 1 to 2 steps faster or slower than recorded. The check is there to show that a scenario can be solved, so from now on another number of steps is listed (`steps_off`) and is no failure. A plan that does not solve its scenario still fails. No 14 or 16 car score existed when this was changed.

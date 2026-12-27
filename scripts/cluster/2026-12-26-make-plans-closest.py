@@ -62,7 +62,7 @@ def final():
         for s in rounds:
             rows += json.load(open(os.path.join(eq.R, "results/SS", s, f"{s}_look.json")))["rows"]
             flags |= json.load(open(os.path.join(OUT, "2026-12-26-HMT2.json") if s == "HMT2" else os.path.join(SRC, f"2026-12-25-{s}.json")))["arms"]
-        best = max(rows, key=lambda r: (r["avg"], r["final"]))      # the rule of the screens, over all rounds of the method
+        best = max(rows, key=lambda r: (r["final"], r["avg"]))      # best final validation success (amendment of 27 December), not the screens' "chosen"
         arms[m] = flags[best["arm"]]
         print(m, best["arm"], arms[m], f"validation {best['avg']:.3f} average, {best['final']:.3f} final")
     fam = [[["q_both", m] for m in arms]]
