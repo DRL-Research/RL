@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-eq/results/SS/LC10/maps_channel/seed_2614,/home/gillif/projects/RL-eq/eval_manifests/SC10RW/eval_id.csv,trained,10,False,0.0,0.0,0,0.5,160,0.825,0.175,0.0,15.371875,16.098484848484848,78a5800e3cb47f69fd0e96a571e02ac83c7d3bbafa2a5e81028d53304f42a8a5
