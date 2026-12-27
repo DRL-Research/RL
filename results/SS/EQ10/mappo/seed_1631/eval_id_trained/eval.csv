@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-eq/results/SS/EQ10/mappo/seed_1631,/home/gillif/projects/RL-eq/eval_manifests/SC10RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.45625,0.54375,0.0,25.2925,13.164383561643836,2be33defa1a5f270e6f660989989d31599b3a7f88bce87cd4b9f2481a685d6db

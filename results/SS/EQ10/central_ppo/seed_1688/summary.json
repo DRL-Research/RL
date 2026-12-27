@@ -1,0 +1,8 @@
+{
+  "method": "central_ppo",
+  "episodes": 12000,
+  "training_collisions": 10529,
+  "arrival_rate_avg_pct": 31.0775,
+  "arrival_rate_last50_pct": 29.0,
+  "wallclock_min": 180.15
+}
