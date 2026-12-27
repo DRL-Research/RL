@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-eq/results/SS/DD8/commnet/seed_2031/snap_2000,/home/gillif/projects/RL-eq/eval_manifests/DI8RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.4875,0.5125,0.0,30.20390625,14.333333333333334,902091a8b632346d83ea2d2773863944d82f410c08c0aabce571a2ea89504de3

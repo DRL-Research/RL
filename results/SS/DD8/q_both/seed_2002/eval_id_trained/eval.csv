@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-eq/results/SS/DD8/q_both/seed_2002,/home/gillif/projects/RL-eq/eval_manifests/DI8RW/eval_id.csv,trained,10,False,0.0,0.0,0,0.0,160,0.85,0.15,0.0,20.4484375,20.573529411764707,a45c089e94f35fa9eb8e749beb6334c41ba2eb13a79e1c5d70d558c3668a1ffd

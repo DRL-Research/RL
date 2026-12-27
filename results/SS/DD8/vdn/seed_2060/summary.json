@@ -1,0 +1,8 @@
+{
+  "method": "vdn",
+  "episodes": 12000,
+  "training_collisions": 4626,
+  "arrival_rate_avg_pct": 67.59791666666666,
+  "arrival_rate_last50_pct": 72.5,
+  "wallclock_min": 39.48
+}
