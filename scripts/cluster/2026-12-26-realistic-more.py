@@ -3,13 +3,15 @@ Round CMR12: HAMMER, COPA and central control in the same conditions (plan: 2026
 Round IMR12: MAPS's networks trained only to copy the scheduler, in the same conditions (docs/reports/2026-12-27/2026-12-27-preregistration-copying-realistic.md).
 Round RM10: MAPS with and without its message at 10 cars again, 50 new seeds each (docs/reports/2026-12-27/2026-12-27-preregistration-message-realistic-10.md).
 
+Rounds SA12, SA10 and SAD10: Social-Attention in the same conditions (docs/reports/2026-12-28/2026-12-28-preregistration-social-attention-realistic.md).
+
   python scripts/cluster/2026-12-26-realistic-more.py --plan                    writes the three training plans
   python scripts/cluster/2026-12-26-realistic-more.py --test RW10 --workers W   every test evaluation of a round (skips finished ones)
   python scripts/cluster/2026-12-26-realistic-more.py --missing RW10
   python scripts/cluster/2026-12-26-realistic-more.py --read RW10               (refuses while evaluations are missing)
 
 Plan: docs/reports/2026-12-26/2026-12-26-preregistration-realistic-more.md. Trained models: results/SS/<round>/<arm>/seed_<s> of this clone; RW12's
-MAPS models: MAPS_RW12 (its clone); models trained in ideal conditions: MAPS_CLONES, as in round NP.
+MAPS models: MAPS_RW12 (its clone); those of RW10 and RWD10 for the SA rounds: MAPS_RW10; models trained in ideal conditions: MAPS_CLONES, as in round NP.
 """
 import argparse
 import importlib.util
@@ -42,38 +44,48 @@ ROUNDS = {
     "RWD10": dict(n=10, layout="DI10RW", new=None, seeds=range(4940, 4960), arms=("maps_real", "qmix_real", "zero_real"), extra=MARGIN, margin=1.0),
     "RM10": dict(n=10, layout="SC10RW", new="SC10NRW", seeds=range(5500, 5550), arms=("maps_real", "zero_real"), extra="", margin=0.25),
     "IMR12": dict(n=12, layout="SC12RW", new="SC12NRW", seeds=range(5600, 5620), arms=("imitate_real",), extra="", margin=0.25),
+    "SA12": dict(n=12, layout="SC12RW", new="SC12NRW", seeds=range(5700, 5720), arms=("social_real",), extra="", margin=0.25),
+    "SA10": dict(n=10, layout="SC10RW", new="SC10NRW", seeds=range(5720, 5740), arms=("social_real",), extra="", margin=0.25),
+    "SAD10": dict(n=10, layout="DI10RW", new=None, seeds=range(5740, 5760), arms=("social_real",), extra=MARGIN, margin=1.0),
     "CMR12": dict(n=12, layout="SC12RW", new="SC12NRW", seeds=None, arms=("hammer_real", "copa_real", "central_q_real"), margin=0.25,
                   arm_seeds={a: range(5100 + 20 * i, 5120 + 20 * i) for i, a in enumerate(("hammer_real", "copa_real", "central_q_real"))}),
 }
+SOCIAL = {"SA12": "RW12", "SA10": "RW10", "SAD10": "RWD10"}      # the round whose MAPS models each one is compared with
+DAY = {"RM10": "2026-12-27", "IMR12": "2026-12-27", **{r: "2026-12-28" for r in SOCIAL}}
 
 
 def plan():
     main = json.load(open(os.path.join(R, "docs/reports/2026-12-25/2026-12-25-MC12.json")))
+    old = json.load(open(os.path.join(R, "docs/reports/2026-12-25/2026-12-25-OB10.json")))
     for rnd, c in ROUNDS.items():
         if rnd == "CMR12":
             continue
         real = {"maps_real": main["arms"]["q_both"] + c["extra"] + rw.WORLD + rw.CHANNEL, "qmix_real": main["arms"]["qmix"] + rw.WORLD}
         real["imitate_real"] = real["maps_real"] + " --imitate sched"
         real["zero_real"] = real["maps_real"] + " --z-override zero"
+        real["social_real"] = old["arms"]["social_attention"] + rw.WORLD      # receives no messages, so no channel
         arms, seeds = {a: real[a] for a in c["arms"]}, list(c["seeds"])
         jobs = [(a, s) for s in seeds for a in arms]
         p = {**{k: main[k] for k in ("episodes", "train_split", "evals", "snapshot_at", "snapshot_evals")}, "round": rnd, "layout": c["layout"],
              "arms": arms, "seeds": seeds, "arm_seeds": {a: seeds for a in arms}, "alpha_one_sided": rw.ALPHA,
              "analyse": "scripts/cluster/2026-12-26-realistic-more.py", "families": [], "sources": {a: [[rnd, a, seeds]] for a in arms},
              "cpu_pin": "Gil's Mac only; never pooled with cluster runs", "shards": [jobs[k:k + 2] for k in range(0, len(jobs), 2)]}
-        json.dump(p, open(os.path.join(R, f"docs/reports/2026-12-27/2026-12-27-{rnd}.json" if rnd in ("RM10", "IMR12")
-                                    else f"docs/reports/2026-12-26/2026-12-26-{rnd}.json"), "w"), indent=1)
+        day = DAY.get(rnd, "2026-12-26")
+        json.dump(p, open(os.path.join(R, f"docs/reports/{day}/{day}-{rnd}.json"), "w"), indent=1)
         print(rnd, len(jobs), "runs", len(p["shards"]), "tasks")
 
 
 def models(rnd):
     """(method, seed, run folder, conditions)"""
     c, cond = ROUNDS[rnd], tuple(conditions(ROUNDS[rnd]["layout"], ROUNDS[rnd]["new"]))
-    if rnd in ("CMR12", "RM10", "IMR12"):
-        cond = ("mix", "ideal", "new_patterns_mix")
+    if rnd in ("CMR12", "RM10", "IMR12", *SOCIAL):
+        cond = tuple(x for x in ("mix", "ideal", "new_patterns_mix") if x in cond)
     out = [("scheduler", 0, None, cond)]
     out += [(a, s, os.path.join(R, "results/SS", rnd, a, f"seed_{s}"), cond) for a in c["arms"] for s in c.get("arm_seeds", {}).get(a, c["seeds"])]
-    if rnd in ("RZ12", "CMR12", "IMR12"):
+    if rnd in ("SA10", "SAD10"):
+        base, src = os.path.expanduser(os.environ.get("MAPS_RW10", R)), SOCIAL[rnd]
+        out += [("maps_real", s, os.path.join(base, "results/SS", src, "maps_real", f"seed_{s}"), cond) for s in ROUNDS[src]["seeds"]]
+    if rnd in ("RZ12", "CMR12", "IMR12", "SA12"):
         base = os.path.expanduser(os.environ.get("MAPS_RW12", R))
         out += [("maps_real", s, os.path.join(base, "results/SS/RW12/maps_real", f"seed_{s}"), cond) for s in rw.SEEDS]
     if rnd == "RW10":
@@ -138,7 +150,8 @@ def read(rnd):
                                        for mm, s, _, cs in ms if mm == m and c in cs], float)
     rw.templates = lambda c: np.tile(pd.factorize(csv("scheduler", 0, c, 0).scenario_id.astype(str).str.split(":").str[1])[0], cond[c][3])
     rng = np.random.default_rng(0)
-    against = {"RZ12": ("zero_real",), "RM10": ("zero_real",), "IMR12": ("imitate_real",), "CMR12": ROUNDS["CMR12"]["arms"]}.get(rnd, ("scheduler", "qmix_real", "zero_real"))
+    against = {"RZ12": ("zero_real",), "RM10": ("zero_real",), "IMR12": ("imitate_real",), "CMR12": ROUNDS["CMR12"]["arms"],
+               **{r: ("social_real",) for r in SOCIAL}}.get(rnd, ("scheduler", "qmix_real", "zero_real"))
     used = [c for c in cond if any(c in m[3] for m in ms)]
     res, lines = {}, [f"# {rnd}: realistic conditions, {ROUNDS[rnd]['n']} cars, {ROUNDS[rnd]['layout']}", ""]
     for name, c in (("primary", "mix"), ("secondary", "new_patterns_mix")):
@@ -150,8 +163,8 @@ def read(rnd):
         res[name] = rows
         lines += [f"## {name} family (one-sided, alpha {rw.ALPHA}, Holm over {len(rows)})", "", *rw.table(rows, True), ""]
     rest = [rw.compare(c, "maps_real", b, rng) for c in used if c not in ("mix", "new_patterns_mix") for b in against]
-    rest += [rw.compare(c, a, "scheduler", rng) for c in used for a in (against if rnd in ("CMR12", "IMR12") else ("zero_real",))]
-    if rnd in ("RM10", "IMR12"):
+    rest += [rw.compare(c, a, "scheduler", rng) for c in used for a in (against if rnd in ("CMR12", "IMR12", *SOCIAL) else ("zero_real",))]
+    if rnd in ("RM10", "IMR12", *SOCIAL):
         rest += [rw.compare(c, "maps_real", "scheduler", rng) for c in used]
     if rnd == "RW10":
         rest += [rw.compare(c, "maps_real", b, rng) for c in ("mix", "new_patterns_mix") for b in ("maps_ideal", "qmix_ideal")]

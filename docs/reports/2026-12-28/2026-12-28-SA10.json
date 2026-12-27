@@ -1,0 +1,200 @@
+{
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "round": "SA10",
+ "layout": "SC10RW",
+ "arms": {
+  "social_real": "--method social_attention --own-obs egof --eps-decay-episodes 450 --updates-per-episode 4 --q-batch 256 --lr 0.0005 --hidden 128 --target-update-episodes 100 --train-noise-pos 2 --train-noise-vel 1 --train-dyn 0.5 --train-uncontrolled 2"
+ },
+ "seeds": [
+  5720,
+  5721,
+  5722,
+  5723,
+  5724,
+  5725,
+  5726,
+  5727,
+  5728,
+  5729,
+  5730,
+  5731,
+  5732,
+  5733,
+  5734,
+  5735,
+  5736,
+  5737,
+  5738,
+  5739
+ ],
+ "arm_seeds": {
+  "social_real": [
+   5720,
+   5721,
+   5722,
+   5723,
+   5724,
+   5725,
+   5726,
+   5727,
+   5728,
+   5729,
+   5730,
+   5731,
+   5732,
+   5733,
+   5734,
+   5735,
+   5736,
+   5737,
+   5738,
+   5739
+  ]
+ },
+ "alpha_one_sided": 0.025,
+ "analyse": "scripts/cluster/2026-12-26-realistic-more.py",
+ "families": [],
+ "sources": {
+  "social_real": [
+   [
+    "SA10",
+    "social_real",
+    [
+     5720,
+     5721,
+     5722,
+     5723,
+     5724,
+     5725,
+     5726,
+     5727,
+     5728,
+     5729,
+     5730,
+     5731,
+     5732,
+     5733,
+     5734,
+     5735,
+     5736,
+     5737,
+     5738,
+     5739
+    ]
+   ]
+  ]
+ },
+ "cpu_pin": "Gil's Mac only; never pooled with cluster runs",
+ "shards": [
+  [
+   [
+    "social_real",
+    5720
+   ],
+   [
+    "social_real",
+    5721
+   ]
+  ],
+  [
+   [
+    "social_real",
+    5722
+   ],
+   [
+    "social_real",
+    5723
+   ]
+  ],
+  [
+   [
+    "social_real",
+    5724
+   ],
+   [
+    "social_real",
+    5725
+   ]
+  ],
+  [
+   [
+    "social_real",
+    5726
+   ],
+   [
+    "social_real",
+    5727
+   ]
+  ],
+  [
+   [
+    "social_real",
+    5728
+   ],
+   [
+    "social_real",
+    5729
+   ]
+  ],
+  [
+   [
+    "social_real",
+    5730
+   ],
+   [
+    "social_real",
+    5731
+   ]
+  ],
+  [
+   [
+    "social_real",
+    5732
+   ],
+   [
+    "social_real",
+    5733
+   ]
+  ],
+  [
+   [
+    "social_real",
+    5734
+   ],
+   [
+    "social_real",
+    5735
+   ]
+  ],
+  [
+   [
+    "social_real",
+    5736
+   ],
+   [
+    "social_real",
+    5737
+   ]
+  ],
+  [
+   [
+    "social_real",
+    5738
+   ],
+   [
+    "social_real",
+    5739
+   ]
+  ]
+ ]
+}
