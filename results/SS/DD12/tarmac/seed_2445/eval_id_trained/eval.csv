@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-eq/results/SS/DD12/tarmac/seed_2445,/home/gillif/projects/RL-eq/eval_manifests/DI12RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.40625,0.59375,0.0,34.10208333333333,19.323076923076922,ad236211da2d707a0e88ce78d30518c676a730325a05416782ca41ef635ebf96
