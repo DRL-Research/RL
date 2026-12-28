@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-im12/results/SS/SAD10/social_real/seed_5746/snap_4000,/Users/gil/PycharmProjects/RL-im12/eval_manifests/DI10RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.35625,0.64375,0.0,37.90875,16.017543859649123,0efc2d11d5ad4a0660c15fa17d7b95d970d13d36710da47c1cab57987f34214b
