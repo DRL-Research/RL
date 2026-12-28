@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-im12/results/SS/SA12/social_real/seed_5709/snap_8000,/Users/gil/PycharmProjects/RL-im12/eval_manifests/SC12RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.74375,0.25625,0.0,15.361979166666668,17.319327731092436,4b873dc4a0fa4727ce80390a2d9a0f3a0893d00474b862f7c6085084635e3f31
