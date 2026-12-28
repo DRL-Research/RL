@@ -310,8 +310,8 @@ def canon_k(gs0: np.ndarray) -> int:
     present = np.flatnonzero(np.any(rows[:, :STATE_DIM] != 0, axis=1))
     # Row 0 unless it is empty (mixed-fleet training puts cars in random rows, src/baseline/mixed.py).
     x, y = rows[present[0] if len(present) and not np.any(rows[0, :STATE_DIM] != 0) else 0, :2]
-    if os.environ.get("MAPS_ROAD") == "double":
-        # the double intersection has only the half-turn symmetry: k in {0, 2}, car 0 onto x >= 0
+    if os.environ.get("MAPS_ROAD") in ("double", "grid"):
+        # the double intersection and the grid have only the half-turn symmetry: k in {0, 2}, car 0 onto x >= 0
         return 2 if x < 0 else 0
     return int(np.round(np.arctan2(y, x) / (np.pi / 2))) % 4
 

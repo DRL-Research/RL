@@ -31,6 +31,19 @@ def _centres():
     return [np.array(DOUBLE_CENTRES["A_"], float), np.array(DOUBLE_CENTRES["B_"], float)]
 
 
+def next_grid_box(p, v, centres, box: float) -> int:
+    """next_box on the grid of one-way lanes: only junctions straight ahead of the car count."""
+    speed, best, best_d = float(np.hypot(*v)), -1, np.inf
+    for k, c in enumerate(centres):
+        rel = c - p
+        if fcfs.in_box(rel, box):
+            return k
+        ahead = float(rel @ v) / max(speed, 1e-6)
+        if ahead > 0 and abs(float(rel[0] * v[1] - rel[1] * v[0])) / max(speed, 1e-6) < 6.0 and ahead < best_d:
+            best, best_d = k, ahead
+    return best
+
+
 def next_box(p, v, centres, box: float) -> int:
     """Index of the box that schedules a car at p with velocity v; -1 = none (leaving)."""
     for k, c in enumerate(centres):
@@ -47,6 +60,8 @@ def next_box(p, v, centres, box: float) -> int:
 
 
 class DoubleIntersectionPolicy:
+    _centres, _next = staticmethod(_centres), staticmethod(next_box)
+
     def __init__(self, margin: float = 0.5, box: float = 11.0, follow_gap: float = 15.0, rear_gap: float = 25.0,
                  inside_v_floor: float = None, v_cap: float = None):
         import os
@@ -56,7 +71,7 @@ class DoubleIntersectionPolicy:
             v_cap = float(os.environ.get("MAPS_DI_VCAP", DI_V_CAP))
         self.v_cap = float(v_cap)
         self.margin, self.box, self.follow_gap, self.rear_gap = float(margin), float(box), follow_gap, rear_gap
-        self.centres = _centres()
+        self.centres = self._centres()
         self.boxes = [FCFSReservationPolicy(margin=margin, box=box, follow_gap=follow_gap, rear_gap=rear_gap,
                                             inside_v_floor=inside_v_floor, v_max=self.v_cap)
                       for _ in self.centres]
@@ -89,7 +104,7 @@ class DoubleIntersectionPolicy:
 
     def decide(self, gs, active):
         p, v, present = fcfs.decode(gs)
-        nb = [next_box(p[j], v[j], self.centres, self.box) if present[j] else -1 for j in range(N_SLOTS)]
+        nb = [self._next(p[j], v[j], self.centres, self.box) if present[j] else -1 for j in range(N_SLOTS)]
         acts = [1] * N_CTRL
         for k, (c, pol) in enumerate(zip(self.centres, self.boxes)):
             keep = [present[j] and (nb[j] == k if j < N_CTRL else
@@ -122,3 +137,17 @@ class DoubleIntersectionPolicy:
 
     def param_counts(self) -> dict:
         return {"execution": 0}
+
+
+class GridPolicy(DoubleIntersectionPolicy):
+    """The same rule with one box for each of the 16 junctions of the grid of one-way lanes."""
+    _next = staticmethod(next_grid_box)
+
+    @staticmethod
+    def _centres():
+        from highwayenv.roads import GRID_CENTRES
+        return [np.array(c, float) for c in GRID_CENTRES]
+
+    def __init__(self, margin: float = 0.5, box: float = 9.0, v_cap: float = None, **kw):
+        import os
+        super().__init__(margin=margin, box=box, v_cap=float(os.environ.get("MAPS_GRID_VCAP", "15")) if v_cap is None else v_cap, **kw)

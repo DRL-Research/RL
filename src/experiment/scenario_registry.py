@@ -34,7 +34,7 @@ from src.experiment.scenarios import (
     conflict_scenarios_8_cars_new, conflict_scenarios_10_cars_new, conflict_scenarios_12_cars_new,
     conflict_scenarios_14_cars, conflict_scenarios_16_cars,
     conflict_scenarios_rb8, conflict_scenarios_rb10, conflict_scenarios_rb12,
-    conflict_scenarios_di8, conflict_scenarios_di10, conflict_scenarios_di12,
+    conflict_scenarios_di8, conflict_scenarios_di10, conflict_scenarios_di12, conflict_scenarios_gr12,
 )
 
 ROTATIONS = 4
@@ -94,6 +94,9 @@ for _n, _pool in zip(MANY_CAR_N, (conflict_scenarios_di8, conflict_scenarios_di1
     LAYOUTS[f"DI{_n}"] = (f"di{_n}_conflict", _pool)
     LAYOUTS[f"DI{_n}R"] = (f"di{_n}_conflict", _pool)
 
+# Grid of 4 x 4 one-way lanes (2026-12-29, first look only): 12 cars, 2 symmetric variants per base, as on the double intersection.
+LAYOUTS["GR12"] = LAYOUTS["GR12R"] = ("gr12_conflict", conflict_scenarios_gr12)
+
 # layout -> env config["hidden_bg"] (absent = no hidden context)
 # Values chosen by the pre-run oracle (docs/reports/2026-12-01/HIDDEN_ORACLE.md): background cars
 # 40 m later / as placed / 30 m earlier along their lanes (shortened to keep the 10 m spawn gap).
@@ -117,6 +120,7 @@ ARRIVAL_JITTER = {
     **{f"SC{_n}R": {"lo": -40.0, "hi": 30.0} for _n in MANY_CAR_N},
     **{f"{_b}R": {"lo": -40.0, "hi": 30.0} for _b in EXTRA_MANY},
     **{f"RB{_n}R": {"lo": -40.0, "hi": 30.0} for _n in MANY_CAR_N},
+    "GR12R": {"lo": -40.0, "hi": 30.0},
     **{f"DI{_n}R": {"lo": -40.0, "hi": 30.0} for _n in MANY_CAR_N},
 }
 # Hidden-intention layouts (E6): every placed background car follows a route whose turn is drawn
@@ -153,6 +157,7 @@ LAYOUT_CARS = {
     **{f"SC{_n}{_s}": (_n, 0, _n) for _n in MANY_CAR_N for _s in ("", "R")},
     **{f"{_b}{_s}": (_v[0], 0, _v[0]) for _b, _v in EXTRA_MANY.items() for _s in ("", "R")},
     **{f"RB{_n}{_s}": (_n, 0, _n) for _n in MANY_CAR_N for _s in ("", "R")},
+    "GR12": (12, 0, 12), "GR12R": (12, 0, 12),
     **{f"DI{_n}{_s}": (_n, 0, _n) for _n in MANY_CAR_N for _s in ("", "R")},
 }
 
@@ -164,6 +169,7 @@ LAYOUT_CARS = {
 WIDE_BASES = ["SC", "SCH", "SCR", "SC4", "SC4H", "SC4R", "SC6", "SC6R"] + [f"SC{_n}{_s}" for _n in MANY_CAR_N for _s in ("R", "")]
 WIDE_BASES += [f"{_b}{_n}{_s}" for _b in ("RB", "DI") for _n in MANY_CAR_N for _s in ("R", "")]
 WIDE_BASES += [f"{_b}{_s}" for _b in EXTRA_MANY for _s in ("R", "")]
+WIDE_BASES += ["GR12R", "GR12"]
 BASE_OF = {}
 for _b in WIDE_BASES:
     _w = _b + "W"
@@ -178,15 +184,18 @@ WIDE200 = {_b + "W" for _b in WIDE_BASES}
 # Double-intersection W layouts clip at 250 m: the farthest spawn (outer arm 111 m from a junction
 # 51 m off-centre, offset -55, jitter -40) is about 217 m from the origin.
 WIDE250 = {_b + "W" for _b in WIDE_BASES if _b.startswith("DI")}
+# The grid: the farthest start is about 255 m from the origin.
+WIDE300 = {"GR12RW", "GR12W"}
 
 
 # layout -> env config["road"] (highwayenv/roads.py); absent = the 4-way intersection.
 ROAD = {**{name: "roundabout" for name in LAYOUTS if name.startswith("RB")},
-        **{name: "double" for name in LAYOUTS if name.startswith("DI")}}
+        **{name: "double" for name in LAYOUTS if name.startswith("DI")},
+        **{name: "grid" for name in LAYOUTS if name.startswith("GR")}}
 
 
 # Episode length (steps of 1 s) per road; the intersection keeps its 50.
-ROAD_DURATION = {"roundabout": 60, "double": 60}
+ROAD_DURATION = {"roundabout": 60, "double": 60, "grid": 60}
 
 
 def road_for_layout(layout: str) -> str:
@@ -215,6 +224,8 @@ def layout_env_vars(layout: str) -> dict:
         out.update({"MAPS_POS_RANGE": "150", "MAPS_VEL_RANGE": "30"})
     elif layout in WIDE250:
         out.update({"MAPS_POS_RANGE": "250", "MAPS_VEL_RANGE": "30"})
+    elif layout in WIDE300:
+        out.update({"MAPS_POS_RANGE": "300", "MAPS_VEL_RANGE": "30"})
     elif layout in WIDE200:
         out.update({"MAPS_POS_RANGE": "200", "MAPS_VEL_RANGE": "30"})
     if road_for_layout(layout) != "intersection":   # selects the road's hand-built scheduler (rb_sched)
@@ -253,6 +264,9 @@ def turn_label(start_lane: tuple, destination: str) -> str:
     """Same convention as scenario_geometry._turn_label (outer arm index arithmetic). Double
     intersection ("A_o1", ...): the turn at the FIRST junction; a destination at the other junction
     means the turn into the connector (A's corner 3, B's corner 1)."""
+    if start_lane[0].startswith("E_"):
+        from highwayenv.roads import grid_turn
+        return grid_turn(start_lane[0], destination)
     origin = int(start_lane[0][-1])
     dest = int(destination[-1])
     if start_lane[0][:2] in ("A_", "B_") and destination[:2] != start_lane[0][:2]:

@@ -1,0 +1,341 @@
+{
+ "round": "GRID",
+ "layout": "GR12RW",
+ "episodes": 6000,
+ "train_split": "id",
+ "evals": "id",
+ "snapshot_at": [
+  2000,
+  4000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "arms": {
+  "q_both": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4",
+  "qb_zero": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --z-override zero",
+  "qmix": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100 --q-batch 256",
+  "commnet": "--method commnet --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100 --msg-dim 8 --comm-rounds 2",
+  "tarmac": "--method tarmac --own-obs egof --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100",
+  "vdn": "--method vdn --own-obs egof --lr 0.001 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50",
+  "mappo": "--method mappo --own-obs egof --lr 0.0003 --ent-coef 0.05",
+  "ippo": "--method ippo --own-obs egof --lr 0.0003 --ent-coef 0.05",
+  "central_ppo": "--method central_ppo --lr 0.003 --ent-coef 0.01",
+  "hammer": "--method hammer --own-obs egof --master-canon --ent-coef 0.05 --msg-dim 8 --lr 0.0003 --hammer-relu",
+  "copa": "--method copa --own-obs egof --master-canon --mixer-embed 128 --eps-decay-episodes 450 --target-update-episodes 50 --updates-per-episode 4 --embedding-size 8 --z-period 4 --copa-lambda1 0.01 --copa-lambda2 0.001 --lr 0.001",
+  "central_q": "--method central_q --own-obs egof --master-arch attn --master-canon --mixer qmix --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --central-width 64 --lr 0.001 --agent-aux 1.0 --aux-target both",
+  "imitate": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --imitate sched"
+ },
+ "seeds": [
+  6500,
+  6501,
+  6502
+ ],
+ "arm_seeds": {
+  "q_both": [
+   6500,
+   6501,
+   6502
+  ],
+  "qb_zero": [
+   6500,
+   6501,
+   6502
+  ],
+  "qmix": [
+   6500,
+   6501,
+   6502
+  ],
+  "commnet": [
+   6500,
+   6501,
+   6502
+  ],
+  "tarmac": [
+   6500,
+   6501,
+   6502
+  ],
+  "vdn": [
+   6500,
+   6501,
+   6502
+  ],
+  "mappo": [
+   6500,
+   6501,
+   6502
+  ],
+  "ippo": [
+   6500,
+   6501,
+   6502
+  ],
+  "central_ppo": [
+   6500,
+   6501,
+   6502
+  ],
+  "hammer": [
+   6500,
+   6501,
+   6502
+  ],
+  "copa": [
+   6500,
+   6501,
+   6502
+  ],
+  "central_q": [
+   6500,
+   6501,
+   6502
+  ],
+  "imitate": [
+   6500,
+   6501,
+   6502
+  ]
+ },
+ "alpha_one_sided": 0.025,
+ "families": [],
+ "sources": {},
+ "cpu_pin": "one processor type for all methods (cpu256 on the cluster)",
+ "shards": [
+  [
+   [
+    "q_both",
+    6500
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    6500
+   ]
+  ],
+  [
+   [
+    "qmix",
+    6500
+   ]
+  ],
+  [
+   [
+    "commnet",
+    6500
+   ]
+  ],
+  [
+   [
+    "tarmac",
+    6500
+   ]
+  ],
+  [
+   [
+    "vdn",
+    6500
+   ]
+  ],
+  [
+   [
+    "mappo",
+    6500
+   ]
+  ],
+  [
+   [
+    "ippo",
+    6500
+   ]
+  ],
+  [
+   [
+    "central_ppo",
+    6500
+   ]
+  ],
+  [
+   [
+    "hammer",
+    6500
+   ]
+  ],
+  [
+   [
+    "copa",
+    6500
+   ]
+  ],
+  [
+   [
+    "central_q",
+    6500
+   ]
+  ],
+  [
+   [
+    "imitate",
+    6500
+   ]
+  ],
+  [
+   [
+    "q_both",
+    6501
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    6501
+   ]
+  ],
+  [
+   [
+    "qmix",
+    6501
+   ]
+  ],
+  [
+   [
+    "commnet",
+    6501
+   ]
+  ],
+  [
+   [
+    "tarmac",
+    6501
+   ]
+  ],
+  [
+   [
+    "vdn",
+    6501
+   ]
+  ],
+  [
+   [
+    "mappo",
+    6501
+   ]
+  ],
+  [
+   [
+    "ippo",
+    6501
+   ]
+  ],
+  [
+   [
+    "central_ppo",
+    6501
+   ]
+  ],
+  [
+   [
+    "hammer",
+    6501
+   ]
+  ],
+  [
+   [
+    "copa",
+    6501
+   ]
+  ],
+  [
+   [
+    "central_q",
+    6501
+   ]
+  ],
+  [
+   [
+    "imitate",
+    6501
+   ]
+  ],
+  [
+   [
+    "q_both",
+    6502
+   ]
+  ],
+  [
+   [
+    "qb_zero",
+    6502
+   ]
+  ],
+  [
+   [
+    "qmix",
+    6502
+   ]
+  ],
+  [
+   [
+    "commnet",
+    6502
+   ]
+  ],
+  [
+   [
+    "tarmac",
+    6502
+   ]
+  ],
+  [
+   [
+    "vdn",
+    6502
+   ]
+  ],
+  [
+   [
+    "mappo",
+    6502
+   ]
+  ],
+  [
+   [
+    "ippo",
+    6502
+   ]
+  ],
+  [
+   [
+    "central_ppo",
+    6502
+   ]
+  ],
+  [
+   [
+    "hammer",
+    6502
+   ]
+  ],
+  [
+   [
+    "copa",
+    6502
+   ]
+  ],
+  [
+   [
+    "central_q",
+    6502
+   ]
+  ],
+  [
+   [
+    "imitate",
+    6502
+   ]
+  ]
+ ]
+}

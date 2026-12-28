@@ -208,5 +208,8 @@ def make_scheduler(margin: float = 0.25, box: float = 11.0, **kw):
     if road == "double":
         from src.baseline.di_sched import DoubleIntersectionPolicy
         return DoubleIntersectionPolicy(margin=margin, box=box, **kw)
+    if road == "grid":
+        from src.baseline.di_sched import GridPolicy
+        return GridPolicy(margin=margin, **kw)
     from src.baseline.fcfs import FCFSReservationPolicy
     return FCFSReservationPolicy(margin=margin, box=box, **kw)

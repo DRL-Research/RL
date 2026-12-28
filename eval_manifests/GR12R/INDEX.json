@@ -1,0 +1,243 @@
+{
+  "layout": "GR12R",
+  "seed": 20261127,
+  "reps": 10,
+  "n_configs": 64,
+  "splits": {
+    "id": {
+      "n_train_configs": 48,
+      "n_test_configs": 16,
+      "n_eval_episodes": 160,
+      "test_turn_combos": [
+        "LLLLLLLLRRRS",
+        "LLLLLLLRRRRS",
+        "LLLLLLRRRSSS",
+        "LLLLLRRRRRRS",
+        "LLLLLRRRRSSS",
+        "LLLLLRSSSSSS",
+        "LLLLRRRRRRRS",
+        "LLLLRRRRRRSS",
+        "LLLLRRRRRSSS",
+        "LLLLRRRRSSSS",
+        "LLLRRRRRRRRS",
+        "LLLRRRRRRSSS",
+        "LLRRRRRRRSSS"
+      ],
+      "sha256_train": "3f449d6ec99a2ba4",
+      "sha256_eval": "330a507f75d40156"
+    },
+    "lobo_f0": {
+      "n_train_configs": 52,
+      "n_test_configs": 12,
+      "n_eval_episodes": 120,
+      "test_turn_combos": [
+        "LLLLLLLLRRRS",
+        "LLLLLRRRRRRR",
+        "LLLLLRRRSSSS",
+        "LLLLRRRRRRSS",
+        "LLLRRRRRRRSS",
+        "LLRRRRRRRSSS"
+      ],
+      "sha256_train": "caeb123751a39b52",
+      "sha256_eval": "b062ac0a2def650a"
+    },
+    "lobo_f1": {
+      "n_train_configs": 52,
+      "n_test_configs": 12,
+      "n_eval_episodes": 120,
+      "test_turn_combos": [
+        "LLLLLLLRRRRS",
+        "LLLLLRRRRRRS",
+        "LLLLLRRRSSSS",
+        "LLLLRRRRRSSS",
+        "LLLRRRRRRSSS",
+        "LLRRRRRRRSSS"
+      ],
+      "sha256_train": "3c83707a05e24b49",
+      "sha256_eval": "b8afd2d048945b75"
+    },
+    "lobo_f2": {
+      "n_train_configs": 54,
+      "n_test_configs": 10,
+      "n_eval_episodes": 100,
+      "test_turn_combos": [
+        "LLLLLLRRRRRR",
+        "LLLLLRRRRRRS",
+        "LLLLLRSSSSSS",
+        "LLLLRRRRRSSS",
+        "LLLRRRRRRSSS"
+      ],
+      "sha256_train": "19bc58f458e0ebee",
+      "sha256_eval": "4877e12024f2083c"
+    },
+    "lobo_f3": {
+      "n_train_configs": 54,
+      "n_test_configs": 10,
+      "n_eval_episodes": 100,
+      "test_turn_combos": [
+        "LLLLLLRRRRRS",
+        "LLLLLRRRRRRS",
+        "LLLLRRRRRRRS",
+        "LLLLRRRRSSSS",
+        "LLRRRRRRRRSS"
+      ],
+      "sha256_train": "16f3d3129adcd8d9",
+      "sha256_eval": "c57f646241e52c13"
+    },
+    "lobo_f4": {
+      "n_train_configs": 54,
+      "n_test_configs": 10,
+      "n_eval_episodes": 100,
+      "test_turn_combos": [
+        "LLLLLLRRRRRS",
+        "LLLLLRRRRSSS",
+        "LLLLRRRRRRSS",
+        "LLLLRRRRSSSS",
+        "LLRRRRRRRSSS"
+      ],
+      "sha256_train": "b68ba1ecee68ca96",
+      "sha256_eval": "9f1af10c019b0cf5"
+    },
+    "lobo_f5": {
+      "n_train_configs": 54,
+      "n_test_configs": 10,
+      "n_eval_episodes": 100,
+      "test_turn_combos": [
+        "LLLLLLRRRSSS",
+        "LLLLLRRRRSSS",
+        "LLLLRRRRRRSS",
+        "LLLRRRRRRRRS",
+        "LLRRRRRRRSSS"
+      ],
+      "sha256_train": "211137969a3f48be",
+      "sha256_eval": "18247c47b94aa450"
+    },
+    "loto_f0": {
+      "n_train_configs": 48,
+      "n_test_configs": 16,
+      "n_eval_episodes": 160,
+      "test_turn_combos": [
+        "LLLLLLRRRRRR",
+        "LLLLRRRRRRRS",
+        "LLLLRRRRSSSS",
+        "LLRRRRRRRSSS"
+      ],
+      "sha256_train": "b83393fb96e0ee5f",
+      "sha256_eval": "d3ee10a9b2623aae"
+    },
+    "loto_f1": {
+      "n_train_configs": 48,
+      "n_test_configs": 16,
+      "n_eval_episodes": 160,
+      "test_turn_combos": [
+        "LLLLLLLLRRRS",
+        "LLLLLLRRRSSS",
+        "LLLLLRRRRRRS",
+        "LLLLLRRRSSSS",
+        "LLLRRRRRRRRS"
+      ],
+      "sha256_train": "054068c8397f38cb",
+      "sha256_eval": "cdb12555b9103ce3"
+    },
+    "loto_f2": {
+      "n_train_configs": 48,
+      "n_test_configs": 16,
+      "n_eval_episodes": 160,
+      "test_turn_combos": [
+        "LLLLLLLRRRRS",
+        "LLLLLRRRRRRR",
+        "LLLLRRRRRRSS",
+        "LLLLRRRRRSSS",
+        "LLLRRRRRRRSS"
+      ],
+      "sha256_train": "2ddeb98ceb458c5d",
+      "sha256_eval": "05dfb4fdbb85a519"
+    },
+    "loto_f3": {
+      "n_train_configs": 48,
+      "n_test_configs": 16,
+      "n_eval_episodes": 160,
+      "test_turn_combos": [
+        "LLLLLLRRRRRS",
+        "LLLLLRRRRSSS",
+        "LLLLLRSSSSSS",
+        "LLLRRRRRRSSS",
+        "LLRRRRRRRRSS"
+      ],
+      "sha256_train": "99c7c2e975c34839",
+      "sha256_eval": "7988d6f4a8d3250e"
+    },
+    "loro_r0": {
+      "n_train_configs": 32,
+      "n_test_configs": 32,
+      "n_eval_episodes": 320,
+      "test_turn_combos": [
+        "LLLLLLLLRRRS",
+        "LLLLLLLRRRRS",
+        "LLLLLLRRRRRR",
+        "LLLLLLRRRRRS",
+        "LLLLLLRRRSSS",
+        "LLLLLRRRRRRR",
+        "LLLLLRRRRRRS",
+        "LLLLLRRRRSSS",
+        "LLLLLRRRSSSS",
+        "LLLLLRSSSSSS",
+        "LLLLRRRRRRRS",
+        "LLLLRRRRRRSS",
+        "LLLLRRRRRSSS",
+        "LLLLRRRRSSSS",
+        "LLLRRRRRRRRS",
+        "LLLRRRRRRRSS",
+        "LLLRRRRRRSSS",
+        "LLRRRRRRRRSS",
+        "LLRRRRRRRSSS"
+      ],
+      "sha256_train": "81167b22aa5ba93d",
+      "sha256_eval": "822cb22940c6f784"
+    },
+    "loro_r1": {
+      "n_train_configs": 32,
+      "n_test_configs": 32,
+      "n_eval_episodes": 320,
+      "test_turn_combos": [
+        "LLLLLLLLRRRS",
+        "LLLLLLLRRRRS",
+        "LLLLLLRRRRRR",
+        "LLLLLLRRRRRS",
+        "LLLLLLRRRSSS",
+        "LLLLLRRRRRRR",
+        "LLLLLRRRRRRS",
+        "LLLLLRRRRSSS",
+        "LLLLLRRRSSSS",
+        "LLLLLRSSSSSS",
+        "LLLLRRRRRRRS",
+        "LLLLRRRRRRSS",
+        "LLLLRRRRRSSS",
+        "LLLLRRRRSSSS",
+        "LLLRRRRRRRRS",
+        "LLLRRRRRRRSS",
+        "LLLRRRRRRSSS",
+        "LLRRRRRRRRSS",
+        "LLRRRRRRRSSS"
+      ],
+      "sha256_train": "bc51d655022e3038",
+      "sha256_eval": "6ff1e808da49189e"
+    },
+    "all": {
+      "n_eval_episodes": 640,
+      "sha256_eval": "9459132d685550da"
+    }
+  },
+  "derived": {
+    "tune": {
+      "from": "id_train",
+      "seed": 20261128,
+      "n_train_configs": 32,
+      "n_val_configs": 16,
+      "n_eval_episodes": 80,
+      "sha256_train": "5175e9aac0ad4313",
+      "sha256_eval": "0f15bc92f91e9232"
+    }
+  },
+  "derived_from": "GR12"
+}

@@ -27,6 +27,7 @@ from src.experiment.scenarios import (
     conflict_scenarios_14_cars,
     conflict_scenarios_16_cars,
     conflict_scenarios_rb8, conflict_scenarios_rb10, conflict_scenarios_rb12, conflict_scenarios_di8, conflict_scenarios_di10, conflict_scenarios_di12,
+    conflict_scenarios_gr12,
     conflict_base_scenarios,
     EXCLUDED_SCENARIO_INDICES,
     HELD_OUT_SCENARIO_INDICES,
@@ -48,7 +49,8 @@ _MANY_CAR_POOLS = {"8_cars_conflict": conflict_scenarios_8_cars, "10_cars_confli
                    # roundabout (RB<N>) and double-intersection (DI<N>) pools, env config["road"]
                    "rb8_conflict": conflict_scenarios_rb8, "rb10_conflict": conflict_scenarios_rb10,
                    "rb12_conflict": conflict_scenarios_rb12, "di8_conflict": conflict_scenarios_di8,
-                   "di10_conflict": conflict_scenarios_di10, "di12_conflict": conflict_scenarios_di12}
+                   "di10_conflict": conflict_scenarios_di10, "di12_conflict": conflict_scenarios_di12,
+                   "gr12_conflict": conflict_scenarios_gr12}
 # Scenario sets of the resubmission protocol (scenario_registry layouts): every config
 # is usable, no 6-car EXCLUDED / HELD_OUT index sets and no conflict pool.
 _PROTOCOL_SCENARIO_SETS = ("3_cars", "3_cars_conflict", "4_cars_conflict", "6_cars_conflict",
@@ -95,6 +97,9 @@ def rotate_scenario_clockwise(scenario, rotation):
 
 def _turn_of(lane_key, destination) -> str:
     """'left' / 'straight' / 'right' / 'same_arm' of a route (scenario_registry.turn_label)."""
+    if str(lane_key[0]).startswith("E_"):       # the grid of one-way lanes
+        from highwayenv.roads import grid_turn
+        return grid_turn(lane_key[0], destination)
     diff = (int(str(destination)[-1]) - int(lane_key[0][-1])) % 4
     return {2: "straight", 1: "right", 3: "left"}.get(diff, "same_arm")
 
@@ -282,8 +287,10 @@ class IntersectionEnv(AbstractEnv):
         # Generate expanded regular scenarios (each base × 4 rotations incl. orientation 0).
         # Double intersection (config["road"] = "double"): each base × 2 (identity, half-turn A <-> B).
         all_scenarios = []
-        if self.config.get("road") == "double":
-            from highwayenv.roads import half_turn_scenario
+        if self.config.get("road") in ("double", "grid"):
+            from functools import partial
+            from highwayenv.roads import half_turn
+            half_turn_scenario = partial(half_turn, self.config["road"])
             for base_scenario in base_complete_scenarios:
                 all_scenarios.append(base_scenario)
                 all_scenarios.append({"agents": half_turn_scenario(base_scenario["agents"]),
@@ -471,7 +478,7 @@ class IntersectionEnv(AbstractEnv):
 
         if picked_index is not None:
             scenario_index = picked_index  # exact, even if two configs compare equal
-        n_rot = 2 if self.config.get("road") == "double" else 4
+        n_rot = 2 if self.config.get("road") in ("double", "grid") else 4
         base_scenario_num = scenario_index // n_rot if scenario_index >= 0 else -1
         rotation_num = scenario_index % n_rot if scenario_index >= 0 else 0
         rotation_names = ["Original", "90° CW", "180° CW", "270° CW"]
@@ -744,12 +751,16 @@ class IntersectionEnv(AbstractEnv):
         # intersection those placeholder cars start at junction A (they are moved onto the
         # episode's scenario lanes in _reset).
         def _node(x):
+            if self.config.get("road") == "grid":
+                return "X_" + x
             if self.config.get("road") == "double" and isinstance(x, str) and not x.startswith(("A_", "B_")):
                 # junction A has arms 0-2, B has 0, 2, 3: arm 3 goes to B
                 return ("B_" if x[-1] == "3" else "A_") + x
             return x
 
         def _lane_key(k):
+            if self.config.get("road") == "grid":
+                return tuple("E_" + x if isinstance(x, str) else x for x in k)
             if self.config.get("road") == "double" and not str(k[0]).startswith(("A_", "B_")):
                 pre = "B_" if str(k[0])[-1] == "3" else "A_"
                 return tuple(pre + x if isinstance(x, str) else x for x in k)

@@ -30,3 +30,4 @@ HC10 fast claims
 HE8 fast claims
 HE10 fast claims
 HE12 fast claims
+GRID fast claims
