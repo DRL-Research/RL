@@ -1,0 +1,274 @@
+{
+ "round": "HMT3",
+ "layout": "SC10RW",
+ "episodes": 12000,
+ "train_split": "tune",
+ "evals": "val",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "val"
+ ],
+ "screen": true,
+ "arms": {
+  "hammer_18": "--method hammer --own-obs egof --master-canon --msg-dim 8 --ent-coef 0.05 --lr 0.0003 --hammer-relu",
+  "hammer_20": "--method hammer --own-obs egof --master-canon --msg-dim 8 --ent-coef 0.05 --lr 0.0003 --hammer-relu --hammer-variant v2",
+  "hammer_21": "--method hammer --own-obs egof --master-canon --msg-dim 8 --ent-coef 0.05 --lr 0.0003 --hammer-relu --master-arch attn",
+  "hammer_22": "--method hammer --own-obs egof --master-canon --msg-dim 8 --ent-coef 0.05 --lr 0.0003 --hammer-relu --n-epochs 10",
+  "hammer_23": "--method hammer --own-obs egof --master-canon --msg-dim 8 --ent-coef 0.05 --lr 0.0003 --hammer-relu --batch-episodes 8 --n-epochs 10",
+  "hammer_24": "--method hammer --own-obs egof --master-canon --msg-dim 8 --ent-coef 0.05 --lr 0.001 --hammer-relu",
+  "hammer_25": "--method hammer --own-obs egof --master-canon --msg-dim 8 --ent-coef 0.05 --lr 0.0003 --hammer-relu --master-lr 0.001",
+  "hammer_26": "--method hammer --own-obs egof --master-canon --msg-dim 8 --ent-coef 0.02 --lr 0.0003 --hammer-relu",
+  "hammer_27": "--method hammer --own-obs egof --master-canon --msg-dim 8 --ent-coef 0.05 --lr 0.0003 --hammer-relu --agent-reward own"
+ },
+ "arm_seeds": {
+  "hammer_18": [
+   5940,
+   5941,
+   5942,
+   5943
+  ],
+  "hammer_20": [
+   5940,
+   5941,
+   5942,
+   5943
+  ],
+  "hammer_21": [
+   5940,
+   5941,
+   5942,
+   5943
+  ],
+  "hammer_22": [
+   5940,
+   5941,
+   5942,
+   5943
+  ],
+  "hammer_23": [
+   5940,
+   5941,
+   5942,
+   5943
+  ],
+  "hammer_24": [
+   5940,
+   5941,
+   5942,
+   5943
+  ],
+  "hammer_25": [
+   5940,
+   5941,
+   5942,
+   5943
+  ],
+  "hammer_26": [
+   5940,
+   5941,
+   5942,
+   5943
+  ],
+  "hammer_27": [
+   5940,
+   5941,
+   5942,
+   5943
+  ]
+ },
+ "seeds": [
+  5940,
+  5941,
+  5942,
+  5943
+ ],
+ "alpha_one_sided": 0.025,
+ "cpu_pin": "Gil's Mac",
+ "analyse": "scripts/analysis/2026-12-24-sizes-old-baselines-analyse.py",
+ "shards": [
+  [
+   [
+    "hammer_18",
+    5940
+   ],
+   [
+    "hammer_20",
+    5940
+   ]
+  ],
+  [
+   [
+    "hammer_21",
+    5940
+   ],
+   [
+    "hammer_22",
+    5940
+   ]
+  ],
+  [
+   [
+    "hammer_23",
+    5940
+   ],
+   [
+    "hammer_24",
+    5940
+   ]
+  ],
+  [
+   [
+    "hammer_25",
+    5940
+   ],
+   [
+    "hammer_26",
+    5940
+   ]
+  ],
+  [
+   [
+    "hammer_27",
+    5940
+   ],
+   [
+    "hammer_18",
+    5941
+   ]
+  ],
+  [
+   [
+    "hammer_20",
+    5941
+   ],
+   [
+    "hammer_21",
+    5941
+   ]
+  ],
+  [
+   [
+    "hammer_22",
+    5941
+   ],
+   [
+    "hammer_23",
+    5941
+   ]
+  ],
+  [
+   [
+    "hammer_24",
+    5941
+   ],
+   [
+    "hammer_25",
+    5941
+   ]
+  ],
+  [
+   [
+    "hammer_26",
+    5941
+   ],
+   [
+    "hammer_27",
+    5941
+   ]
+  ],
+  [
+   [
+    "hammer_18",
+    5942
+   ],
+   [
+    "hammer_20",
+    5942
+   ]
+  ],
+  [
+   [
+    "hammer_21",
+    5942
+   ],
+   [
+    "hammer_22",
+    5942
+   ]
+  ],
+  [
+   [
+    "hammer_23",
+    5942
+   ],
+   [
+    "hammer_24",
+    5942
+   ]
+  ],
+  [
+   [
+    "hammer_25",
+    5942
+   ],
+   [
+    "hammer_26",
+    5942
+   ]
+  ],
+  [
+   [
+    "hammer_27",
+    5942
+   ],
+   [
+    "hammer_18",
+    5943
+   ]
+  ],
+  [
+   [
+    "hammer_20",
+    5943
+   ],
+   [
+    "hammer_21",
+    5943
+   ]
+  ],
+  [
+   [
+    "hammer_22",
+    5943
+   ],
+   [
+    "hammer_23",
+    5943
+   ]
+  ],
+  [
+   [
+    "hammer_24",
+    5943
+   ],
+   [
+    "hammer_25",
+    5943
+   ]
+  ],
+  [
+   [
+    "hammer_26",
+    5943
+   ],
+   [
+    "hammer_27",
+    5943
+   ]
+  ]
+ ]
+}

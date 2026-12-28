@@ -1,0 +1,171 @@
+{
+ "round": "QTD10",
+ "layout": "DI10RW",
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "arms": {
+  "qmix_ideal": "--method qmix --own-obs egof --lr 0.0005 --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 100 --q-batch 256"
+ },
+ "arm_seeds": {
+  "qmix_ideal": [
+   6000,
+   6001,
+   6002,
+   6003,
+   6004,
+   6005,
+   6006,
+   6007,
+   6008,
+   6009,
+   6010,
+   6011,
+   6012,
+   6013,
+   6014,
+   6015,
+   6016,
+   6017,
+   6018,
+   6019
+  ]
+ },
+ "seeds": [
+  6000,
+  6001,
+  6002,
+  6003,
+  6004,
+  6005,
+  6006,
+  6007,
+  6008,
+  6009,
+  6010,
+  6011,
+  6012,
+  6013,
+  6014,
+  6015,
+  6016,
+  6017,
+  6018,
+  6019
+ ],
+ "alpha_one_sided": 0.025,
+ "analyse": "scripts/cluster/2026-12-26-realistic-more.py",
+ "families": [],
+ "sources": {},
+ "cpu_pin": "Gil's Mac only (all arms); never pooled with cluster runs",
+ "shards": [
+  [
+   [
+    "qmix_ideal",
+    6000
+   ],
+   [
+    "qmix_ideal",
+    6001
+   ]
+  ],
+  [
+   [
+    "qmix_ideal",
+    6002
+   ],
+   [
+    "qmix_ideal",
+    6003
+   ]
+  ],
+  [
+   [
+    "qmix_ideal",
+    6004
+   ],
+   [
+    "qmix_ideal",
+    6005
+   ]
+  ],
+  [
+   [
+    "qmix_ideal",
+    6006
+   ],
+   [
+    "qmix_ideal",
+    6007
+   ]
+  ],
+  [
+   [
+    "qmix_ideal",
+    6008
+   ],
+   [
+    "qmix_ideal",
+    6009
+   ]
+  ],
+  [
+   [
+    "qmix_ideal",
+    6010
+   ],
+   [
+    "qmix_ideal",
+    6011
+   ]
+  ],
+  [
+   [
+    "qmix_ideal",
+    6012
+   ],
+   [
+    "qmix_ideal",
+    6013
+   ]
+  ],
+  [
+   [
+    "qmix_ideal",
+    6014
+   ],
+   [
+    "qmix_ideal",
+    6015
+   ]
+  ],
+  [
+   [
+    "qmix_ideal",
+    6016
+   ],
+   [
+    "qmix_ideal",
+    6017
+   ]
+  ],
+  [
+   [
+    "qmix_ideal",
+    6018
+   ],
+   [
+    "qmix_ideal",
+    6019
+   ]
+  ]
+ ]
+}

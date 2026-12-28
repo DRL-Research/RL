@@ -20,3 +20,13 @@ CM10 fast claims
 HD8 fast claims
 HD10 fast claims
 HD12 fast claims
+# 29 December
+CD8 fast claims
+CD10 fast claims
+CD12 fast claims
+IM8 fast claims
+HC8 fast claims
+HC10 fast claims
+HE8 fast claims
+HE10 fast claims
+HE12 fast claims
