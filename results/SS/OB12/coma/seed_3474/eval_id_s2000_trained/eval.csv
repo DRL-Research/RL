@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-review/results/SS/OB12/coma/seed_3474/snap_2000,/home/gillif/projects/RL-review/eval_manifests/SC12RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.01875,0.98125,0.0,44.99166666666666,12.333333333333334,196cd1462b112561313eda3e9b0997e143c6ab73e7184324f7f2c1b1d488bcb4
