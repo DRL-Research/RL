@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-gap2/results/SS/HC8/hammer/seed_6365/snap_4000,/home/gillif/projects/RL-gap2/eval_manifests/SC8RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.63125,0.36875,0.0,17.9265625,10.564356435643564,36e00439d85d06bc4fbcb72eafa14270c32242db77332005b4366659488e271e
