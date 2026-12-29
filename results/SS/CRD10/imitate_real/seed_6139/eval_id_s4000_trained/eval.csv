@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-mc12/results/SS/CRD10/imitate_real/seed_6139/snap_4000,/Users/gil/PycharmProjects/RL-mc12/eval_manifests/DI10RW/eval_id.csv,trained,10,False,0.0,0.0,0,0.0,160,0.88125,0.11875,0.0,21.43,28.893617021276597,debd24d3b283801e9d36f9bea947d6d34eb0c933b5a4c8a2903729ff0ada11e4
