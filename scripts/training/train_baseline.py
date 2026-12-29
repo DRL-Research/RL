@@ -141,6 +141,11 @@ def parse_args(argv=None):
     p.add_argument("--imitate", choices=("none", "sched"), default="none",
                    help="maps_q: train the same networks only to copy the scheduler's actions (DAgger, cross-entropy, "
                         "no reward; src/baseline/qmix.py docstring). Uses --aux-fcfs-margin / --aux-fcfs-box")
+    p.add_argument("--guide-weight", type=float, default=0.0,
+                   help="maps_q: guided MAPS. Adds a copying loss (large margin on the scheduler's action) to the TD loss, at this weight at the start")
+    p.add_argument("--guide-final", type=float, default=0.0, help="--guide-weight: the weight it falls to (linearly)")
+    p.add_argument("--guide-episodes", type=int, default=6000, help="--guide-weight: episodes over which it falls")
+    p.add_argument("--guide-margin", type=float, default=0.1, help="--guide-weight: margin in units of the scaled return")
     p.add_argument("--aux-pretrain-episodes", type=int, default=0,
                    help="maps_q: for the first N episodes the TD loss does not update the Master "
                         "(z detached on the TD path); Master + aux head trained by the aux loss only")
@@ -217,6 +222,8 @@ def parse_args(argv=None):
         p.error(f"--aux-corrupt: {args.method} has no scheduler labels")
     if args.imitate != "none" and args.method != "maps_q":
         p.error("--imitate needs --method maps_q")
+    if args.guide_weight and args.method != "maps_q":
+        p.error("--guide-weight needs --method maps_q")
     for k, v in {**COMMON_DEFAULTS, **METHOD_DEFAULTS[args.method]}.items():
         if getattr(args, k) is None:
             setattr(args, k, v)

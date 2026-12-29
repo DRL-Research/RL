@@ -1,0 +1,293 @@
+{
+ "round": "GA10",
+ "layout": "SC10RW",
+ "episodes": 12000,
+ "train_split": "tune",
+ "evals": "val",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "val"
+ ],
+ "shift_evals": {
+  "mix0": {
+   "manifest": "SC10RW/eval_val.csv",
+   "args": [
+    "--world",
+    "mix",
+    "--world-draw",
+    "0"
+   ]
+  },
+  "mix1": {
+   "manifest": "SC10RW/eval_val.csv",
+   "args": [
+    "--world",
+    "mix",
+    "--world-draw",
+    "1"
+   ]
+  },
+  "mix2": {
+   "manifest": "SC10RW/eval_val.csv",
+   "args": [
+    "--world",
+    "mix",
+    "--world-draw",
+    "2"
+   ]
+  },
+  "mix3": {
+   "manifest": "SC10RW/eval_val.csv",
+   "args": [
+    "--world",
+    "mix",
+    "--world-draw",
+    "3"
+   ]
+  },
+  "mix4": {
+   "manifest": "SC10RW/eval_val.csv",
+   "args": [
+    "--world",
+    "mix",
+    "--world-draw",
+    "4"
+   ]
+  }
+ },
+ "screen": true,
+ "arms": {
+  "maps": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --train-noise-pos 2 --train-noise-vel 1 --train-dyn 0.5 --train-uncontrolled 2 --z-train-latency 2 --z-train-loss 0.5 --label-at-use",
+  "copy": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --imitate sched --train-noise-pos 2 --train-noise-vel 1 --train-dyn 0.5 --train-uncontrolled 2 --z-train-latency 2 --z-train-loss 0.5 --label-at-use",
+  "guided_0": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --train-noise-pos 2 --train-noise-vel 1 --train-dyn 0.5 --train-uncontrolled 2 --z-train-latency 2 --z-train-loss 0.5 --label-at-use --guide-weight 1 --guide-final 0 --guide-episodes 6000 --guide-margin 0.1",
+  "guided_1": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --train-noise-pos 2 --train-noise-vel 1 --train-dyn 0.5 --train-uncontrolled 2 --z-train-latency 2 --z-train-loss 0.5 --label-at-use --guide-weight 1 --guide-final 0 --guide-episodes 12000 --guide-margin 0.1",
+  "guided_2": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --train-noise-pos 2 --train-noise-vel 1 --train-dyn 0.5 --train-uncontrolled 2 --z-train-latency 2 --z-train-loss 0.5 --label-at-use --guide-weight 0.3 --guide-final 0 --guide-episodes 12000 --guide-margin 0.1",
+  "guided_3": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --train-noise-pos 2 --train-noise-vel 1 --train-dyn 0.5 --train-uncontrolled 2 --z-train-latency 2 --z-train-loss 0.5 --label-at-use --guide-weight 1 --guide-final 0.1 --guide-episodes 6000 --guide-margin 0.1",
+  "guided_4": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --train-noise-pos 2 --train-noise-vel 1 --train-dyn 0.5 --train-uncontrolled 2 --z-train-latency 2 --z-train-loss 0.5 --label-at-use --guide-weight 1 --guide-final 0.3 --guide-episodes 6000 --guide-margin 0.1",
+  "guided_5": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --train-noise-pos 2 --train-noise-vel 1 --train-dyn 0.5 --train-uncontrolled 2 --z-train-latency 2 --z-train-loss 0.5 --label-at-use --guide-weight 1 --guide-final 0.1 --guide-episodes 6000 --guide-margin 0.5"
+ },
+ "arm_seeds": {
+  "maps": [
+   6600,
+   6601,
+   6602,
+   6603
+  ],
+  "copy": [
+   6600,
+   6601,
+   6602,
+   6603
+  ],
+  "guided_0": [
+   6600,
+   6601,
+   6602,
+   6603
+  ],
+  "guided_1": [
+   6600,
+   6601,
+   6602,
+   6603
+  ],
+  "guided_2": [
+   6600,
+   6601,
+   6602,
+   6603
+  ],
+  "guided_3": [
+   6600,
+   6601,
+   6602,
+   6603
+  ],
+  "guided_4": [
+   6600,
+   6601,
+   6602,
+   6603
+  ],
+  "guided_5": [
+   6600,
+   6601,
+   6602,
+   6603
+  ]
+ },
+ "seeds": [
+  6600,
+  6601,
+  6602,
+  6603
+ ],
+ "cpu_pin": "Gil's Mac only (all arms); never pooled with cluster runs",
+ "analyse": "scripts/cluster/2026-12-30-guided-maps.py",
+ "shards": [
+  [
+   [
+    "maps",
+    6600
+   ],
+   [
+    "copy",
+    6600
+   ]
+  ],
+  [
+   [
+    "guided_0",
+    6600
+   ],
+   [
+    "guided_1",
+    6600
+   ]
+  ],
+  [
+   [
+    "guided_2",
+    6600
+   ],
+   [
+    "guided_3",
+    6600
+   ]
+  ],
+  [
+   [
+    "guided_4",
+    6600
+   ],
+   [
+    "guided_5",
+    6600
+   ]
+  ],
+  [
+   [
+    "maps",
+    6601
+   ],
+   [
+    "copy",
+    6601
+   ]
+  ],
+  [
+   [
+    "guided_0",
+    6601
+   ],
+   [
+    "guided_1",
+    6601
+   ]
+  ],
+  [
+   [
+    "guided_2",
+    6601
+   ],
+   [
+    "guided_3",
+    6601
+   ]
+  ],
+  [
+   [
+    "guided_4",
+    6601
+   ],
+   [
+    "guided_5",
+    6601
+   ]
+  ],
+  [
+   [
+    "maps",
+    6602
+   ],
+   [
+    "copy",
+    6602
+   ]
+  ],
+  [
+   [
+    "guided_0",
+    6602
+   ],
+   [
+    "guided_1",
+    6602
+   ]
+  ],
+  [
+   [
+    "guided_2",
+    6602
+   ],
+   [
+    "guided_3",
+    6602
+   ]
+  ],
+  [
+   [
+    "guided_4",
+    6602
+   ],
+   [
+    "guided_5",
+    6602
+   ]
+  ],
+  [
+   [
+    "maps",
+    6603
+   ],
+   [
+    "copy",
+    6603
+   ]
+  ],
+  [
+   [
+    "guided_0",
+    6603
+   ],
+   [
+    "guided_1",
+    6603
+   ]
+  ],
+  [
+   [
+    "guided_2",
+    6603
+   ],
+   [
+    "guided_3",
+    6603
+   ]
+  ],
+  [
+   [
+    "guided_4",
+    6603
+   ],
+   [
+    "guided_5",
+    6603
+   ]
+  ]
+ ]
+}

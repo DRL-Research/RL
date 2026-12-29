@@ -1,0 +1,247 @@
+{
+ "round": "GA12",
+ "layout": "SC12RW",
+ "episodes": 12000,
+ "train_split": "tune",
+ "evals": "val",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "val"
+ ],
+ "shift_evals": {},
+ "screen": true,
+ "arms": {
+  "maps": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target sched --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --aux-corrupt 0.2 --aux-corrupt-mode fixed",
+  "copy": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target sched --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --aux-corrupt 0.2 --aux-corrupt-mode fixed --imitate sched",
+  "guided_0": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target sched --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --aux-corrupt 0.2 --aux-corrupt-mode fixed --guide-weight 1 --guide-final 0 --guide-episodes 6000 --guide-margin 0.1",
+  "guided_1": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target sched --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --aux-corrupt 0.2 --aux-corrupt-mode fixed --guide-weight 1 --guide-final 0 --guide-episodes 12000 --guide-margin 0.1",
+  "guided_2": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target sched --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --aux-corrupt 0.2 --aux-corrupt-mode fixed --guide-weight 0.3 --guide-final 0 --guide-episodes 12000 --guide-margin 0.1",
+  "guided_3": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target sched --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --aux-corrupt 0.2 --aux-corrupt-mode fixed --guide-weight 1 --guide-final 0.1 --guide-episodes 6000 --guide-margin 0.1",
+  "guided_4": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target sched --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --aux-corrupt 0.2 --aux-corrupt-mode fixed --guide-weight 1 --guide-final 0.3 --guide-episodes 6000 --guide-margin 0.1",
+  "guided_5": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target sched --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --aux-corrupt 0.2 --aux-corrupt-mode fixed --guide-weight 1 --guide-final 0.1 --guide-episodes 6000 --guide-margin 0.5"
+ },
+ "arm_seeds": {
+  "maps": [
+   6610,
+   6611,
+   6612,
+   6613
+  ],
+  "copy": [
+   6610,
+   6611,
+   6612,
+   6613
+  ],
+  "guided_0": [
+   6610,
+   6611,
+   6612,
+   6613
+  ],
+  "guided_1": [
+   6610,
+   6611,
+   6612,
+   6613
+  ],
+  "guided_2": [
+   6610,
+   6611,
+   6612,
+   6613
+  ],
+  "guided_3": [
+   6610,
+   6611,
+   6612,
+   6613
+  ],
+  "guided_4": [
+   6610,
+   6611,
+   6612,
+   6613
+  ],
+  "guided_5": [
+   6610,
+   6611,
+   6612,
+   6613
+  ]
+ },
+ "seeds": [
+  6610,
+  6611,
+  6612,
+  6613
+ ],
+ "cpu_pin": "Gil's Mac only (all arms); never pooled with cluster runs",
+ "analyse": "scripts/cluster/2026-12-30-guided-maps.py",
+ "shards": [
+  [
+   [
+    "maps",
+    6610
+   ],
+   [
+    "copy",
+    6610
+   ]
+  ],
+  [
+   [
+    "guided_0",
+    6610
+   ],
+   [
+    "guided_1",
+    6610
+   ]
+  ],
+  [
+   [
+    "guided_2",
+    6610
+   ],
+   [
+    "guided_3",
+    6610
+   ]
+  ],
+  [
+   [
+    "guided_4",
+    6610
+   ],
+   [
+    "guided_5",
+    6610
+   ]
+  ],
+  [
+   [
+    "maps",
+    6611
+   ],
+   [
+    "copy",
+    6611
+   ]
+  ],
+  [
+   [
+    "guided_0",
+    6611
+   ],
+   [
+    "guided_1",
+    6611
+   ]
+  ],
+  [
+   [
+    "guided_2",
+    6611
+   ],
+   [
+    "guided_3",
+    6611
+   ]
+  ],
+  [
+   [
+    "guided_4",
+    6611
+   ],
+   [
+    "guided_5",
+    6611
+   ]
+  ],
+  [
+   [
+    "maps",
+    6612
+   ],
+   [
+    "copy",
+    6612
+   ]
+  ],
+  [
+   [
+    "guided_0",
+    6612
+   ],
+   [
+    "guided_1",
+    6612
+   ]
+  ],
+  [
+   [
+    "guided_2",
+    6612
+   ],
+   [
+    "guided_3",
+    6612
+   ]
+  ],
+  [
+   [
+    "guided_4",
+    6612
+   ],
+   [
+    "guided_5",
+    6612
+   ]
+  ],
+  [
+   [
+    "maps",
+    6613
+   ],
+   [
+    "copy",
+    6613
+   ]
+  ],
+  [
+   [
+    "guided_0",
+    6613
+   ],
+   [
+    "guided_1",
+    6613
+   ]
+  ],
+  [
+   [
+    "guided_2",
+    6613
+   ],
+   [
+    "guided_3",
+    6613
+   ]
+  ],
+  [
+   [
+    "guided_4",
+    6613
+   ],
+   [
+    "guided_5",
+    6613
+   ]
+  ]
+ ]
+}

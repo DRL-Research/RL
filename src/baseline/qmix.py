@@ -47,6 +47,14 @@ Variants (same learner, same hyper-parameters):
               channel  with --z-train-latency / --z-train-loss the learner sees the message that the cars held, and
                        copies what the scheduler does in the step in which it acts (--label-at-use).
               eval     greedy argmax, as for every value method.
+  maps_q --guide-weight W [--guide-final F --guide-episodes N --guide-margin M]
+              guided MAPS: MAPS's TD loss plus a copying loss on the vehicles' own actions that fades.
+              loss     TD + w * mean over active cars of [max_a (Q(o_i, z_i, a) + M * 1[a != g_i]) - Q(o_i, z_i, g_i)],
+                       g_i = the scheduler's action (large-margin loss of DQfD, Hester et al. 2018). It is zero once the
+                       scheduler's action leads by M, so it does not inflate the Q-values as a cross-entropy would.
+                       w falls linearly from W to F over the first N training episodes and stays at F.
+              acting, labels, channel   exactly as for --imitate sched (the scheduler drives first; beta falls to 0 over
+                       --eps-decay-episodes). The rewards of those episodes are used by the TD loss.
 """
 
 from __future__ import annotations
@@ -307,11 +315,14 @@ class Replay:
 
 class QMixLearner:
     z_train_channel = False      # for learners pickled before the option existed
+    teacher = False
     label_gs, label_at_use = None, False      # src/baseline/realworld.py: the true state for the labels; see --label-at-use
     eval_z_lost = None      # evaluation: the steps whose message is lost, fixed beforehand (src/baseline/realworld.py)
     central = False              # central_q (same reason)
     aux_corrupt = 0.0
     imitate = "none"
+    guide = guide_final = guide_margin = 0.0
+    guide_episodes = 1
     eval_z_out_from, eval_z_out_zero = None, False   # eval only (src/baseline/disturb.py): no message from this step on
 
     def __init__(self, method: str, a: dict):
@@ -393,11 +404,18 @@ class QMixLearner:
         self.imitate = str(a.get("imitate") or "none")
         if self.imitate not in ("none", "sched"):
             raise ValueError(f"--imitate {self.imitate}")
+        self.guide, self.guide_final = float(a.get("guide_weight") or 0.0), float(a.get("guide_final") or 0.0)
+        self.guide_episodes, self.guide_margin = int(a.get("guide_episodes") or 1), float(a.get("guide_margin") or 0.0)
+        if min(self.guide, self.guide_final, self.guide_margin) < 0 or (self.guide_final > 0 and self.guide <= 0):
+            raise ValueError("--guide-weight / --guide-final / --guide-margin: no negative values, and --guide-final needs --guide-weight")
+        if self.guide > 0 and self.imitate != "none":
+            raise ValueError("--guide-weight keeps the reward, --imitate drops it: use one of them")
+        self.teacher = self.imitate != "none" or self.guide > 0      # the scheduler's actions are recorded, and it drives first
         channel = a.get("z_train_latency") or a.get("z_train_loss")
-        if self.imitate != "none" and (not hm or self.z_period != 1 or (channel and not a.get("label_at_use"))):
-            raise ValueError("--imitate needs maps_q with --z-period 1, and --label-at-use with a training channel")
+        if self.teacher and (not hm or self.z_period != 1 or (channel and not a.get("label_at_use"))):
+            raise ValueError("--imitate / --guide-weight need maps_q with --z-period 1, and --label-at-use with a training channel")
         self._fcfs, self._sched_buf, self._aux_log = None, [], []
-        if self.aux_sched or self.imitate != "none":
+        if self.aux_sched or self.teacher:
             from src.baseline.rb_sched import make_scheduler   # intersection: fcfs.FCFSReservationPolicy
             self._fcfs = make_scheduler(margin=float(a.get("aux_fcfs_margin") or 0.25),
                                         box=float(a.get("aux_fcfs_box") or 11.0))
@@ -633,7 +651,7 @@ class QMixLearner:
             pres = np.any(np.asarray(gs, np.float32).reshape(N_SLOTS, -1)[:N_CTRL, :4] != 0, axis=1)
             self._sched_buf.append((np.asarray(go, np.float32), np.asarray(active, bool) & pres))
         greedy = self._qvals(gs, ctrl, self.z_noise, train=True).argmax(-1).tolist()
-        if self.imitate != "none":
+        if self.teacher:
             if random.random() < (self.eps - self.eps_final) / max(1.0 - self.eps_final, 1e-9):     # beta
                 return [int(x) for x in self._sched_buf[-1][0]]
             return [random.randint(0, 1) if random.random() < self.eps_final else g for g in greedy]
@@ -695,7 +713,7 @@ class QMixLearner:
                 nsp = np.stack([(gs[p(t + 1)] if t + 1 < T else (ngs[t] if (t + 1) % k == 0 else gs[p(t)]))
                                 for t in range(T)]) if T else ngs
             self.replay.add_plan(sp, nsp)
-        if self.aux_sched or self.imitate != "none":
+        if self.aux_sched or self.teacher:
             k = self.z_period
             p = (lambda t: self._z_src[t]) if self.z_train_channel and len(self._z_src) == T else (lambda t: (t // k) * k)
             if self.label_at_use:
@@ -838,7 +856,29 @@ class QMixLearner:
                 a_star = q_next_t.argmax(-1, keepdim=True)
             q_next = q_next_t.gather(-1, a_star).squeeze(-1) * nm.float()
             y = r + self.gamma * (1.0 - d) * self.mixer_t(q_next, z_t if self.mixer_z else ns)
-        return self._master_losses_and_step(F.mse_loss(q_tot, y), z_clean, sp)
+        td = F.mse_loss(q_tot, y)
+        if self.guide > 0:
+            guide, log = self._guide_loss(q)
+            return self._master_losses_and_step(td + self.guide_now() * guide, z_clean, sp, {"td": float(td.item()), **log})
+        return self._master_losses_and_step(td, z_clean, sp)
+
+    def guide_now(self) -> float:
+        """The weight of the copying loss at this episode."""
+        f = min(1.0, self.episodes / max(1, self.guide_episodes))
+        return self.guide + (self.guide_final - self.guide) * f
+
+    def _guide_loss(self, q):
+        """--guide-weight: large-margin loss on the scheduler's action, over active, present cars."""
+        go, valid = self.replay.sample_sched()
+        g = go.long().unsqueeze(-1)
+        q_g = q.gather(-1, g).squeeze(-1)
+        other = q.gather(-1, 1 - g).squeeze(-1)
+        n = valid.float().sum().clamp_min(1.0)
+        loss = (F.relu(other + self.guide_margin - q_g) * valid.float()).sum() / n
+        with torch.no_grad():
+            agree = ((q_g > other) & valid).float().sum() / n
+            gap = ((q_g - other).abs() * valid.float()).sum() / n
+        return loss, {"guide": float(loss.item()), "guide_w": self.guide_now(), "agree": float(agree), "q_gap": float(gap)}
 
     def _imitation_step(self, q, z_clean, sp) -> float:
         """--imitate sched: cross-entropy of softmax(Q_i) on the scheduler's action, over active, present cars."""
