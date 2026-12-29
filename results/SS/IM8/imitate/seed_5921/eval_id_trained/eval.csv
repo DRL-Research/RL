@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-gap2/results/SS/IM8/imitate/seed_5921,/home/gillif/projects/RL-gap2/eval_manifests/SC8RW/eval_id.csv,trained,10,False,0.0,0.0,0,0.0,160,0.99375,0.00625,0.0,11.359375,17.41509433962264,32d67589f66aab5bc8fa99e59c6ac82bd7de2d3eb16d2ce56086e967cf0b3f1a
