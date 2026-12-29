@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-mc12/results/SS/QTD10/qmix_ideal/seed_6014/snap_8000,/Users/gil/PycharmProjects/RL-mc12/eval_manifests/DI10RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.84375,0.15625,0.0,20.455000000000002,25.807407407407407,528b7b0fae02717ecc182bd85a430cea721190fec68b6b6d476b58f023ee1b17
