@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-mc12/results/SS/CR10/copa_real/seed_6034/snap_2000,/Users/gil/PycharmProjects/RL-mc12/eval_manifests/SC10RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.71875,0.28125,0.0,17.308125,14.408695652173913,115ac792e28977af66f5b3ce7a387a342296314ad6d477e64e20f28e4076810a
