@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-review/results/SS/OB10/ma_ga_ddpg/seed_3249/snap_2000,/home/gillif/projects/RL-review/eval_manifests/SC10RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.6,0.4,0.0,25.894375000000004,20.447916666666668,45546fc421c1ea6cc9a437d252d628b7e01f94d12fbb39733f101f535e7155e6

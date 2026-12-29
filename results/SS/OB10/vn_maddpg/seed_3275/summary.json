@@ -1,0 +1,8 @@
+{
+  "method": "vn_maddpg",
+  "episodes": 12000,
+  "training_collisions": 8201,
+  "arrival_rate_avg_pct": 46.57333333333333,
+  "arrival_rate_last50_pct": 79.0,
+  "wallclock_min": 90.14
+}
