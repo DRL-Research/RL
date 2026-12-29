@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-np/results/SS/GATE/14/idm,/home/gillif/projects/RL-np/eval_manifests/SC14RW/eval_all.csv,na,10,False,0.0,0.0,0,0.0,640,0.01875,0.98125,0.0,45.478794642857146,17.166666666666668,e9e07152832eb77cbc580b4ac07d83c893dba539ca23547b1e8a3663ef4dd02c
