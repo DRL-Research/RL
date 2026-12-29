@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-mc12/results/SS/GRID/imitate/seed_6501,/Users/gil/PycharmProjects/RL-mc12/eval_manifests/GR12RW/eval_id.csv,trained,10,False,0.0,0.0,0,0.0,160,0.8,0.2,0.0,31.441666666666663,36.609375,b5cc10ff3236b8795f826a53b9c8b9000f59d38ee8e8eed2cc4536b90af68f4e
