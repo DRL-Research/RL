@@ -44,5 +44,5 @@ The preregistration of 26 December said that tuning had ended after HMT2. Gil as
 
 # Note, 29 December, after HMT4 was read and before any test round of the new setting
 - Final validation success over the 8 new seeds: hammer_27 (own reward) 52.6%, hammer_18 40.5%, hammer_25 38.5%. On HMT4's 4 seeds: hammer_27 52.7%, hammer_30 48.8%, hammer_29 46.4%, hammer_28 45.2%. By the rules above the final setting is hammer_27, and tuning has ended.
-- HAMMER now has 32 settings in total. It runs again in every cell of the paper: HM12, HR12, HR10, HRD10 (Mac), HC8, HC10, HE8, HE10, HE12 (cluster). The old results with hammer_18 are replaced and the paper says why.
+- HAMMER now has 31 settings in total. It runs again in every cell of the paper: HM12, HR12, HR10, HRD10 (Mac), HC8, HC10, HE8, HE10, HE12 (cluster). The old results with hammer_18 are replaced and the paper says why.
 - HAMMER's cars learn from their own reward. All other methods keep the team reward.
