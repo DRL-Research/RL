@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-mc12/results/SS/GRID/ippo/seed_6502/snap_2000,/Users/gil/PycharmProjects/RL-mc12/eval_manifests/GR12RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.48125,0.51875,0.0,34.70520833333333,17.532467532467532,c00672a064361314f57a0ce0f4711af2d89701855933e40f98449ea32d4c9680
