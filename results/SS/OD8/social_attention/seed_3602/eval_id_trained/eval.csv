@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-review/results/SS/OD8/social_attention/seed_3602,/home/gillif/projects/RL-review/eval_manifests/DI8RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.75625,0.24375,0.0,21.0046875,19.90082644628099,762025957a3f0d24a3115db79cf350df3c94c3c65e1179afb01ff2e1a1a3155c
