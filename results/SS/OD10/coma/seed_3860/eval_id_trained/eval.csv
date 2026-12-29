@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-review/results/SS/OD10/coma/seed_3860,/home/gillif/projects/RL-review/eval_manifests/DI10RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.175,0.825,0.0,52.90625,39.607142857142854,8afb52caeb4b99341e869c63aef3c0993b136c663d34458d0213770dce587b5e

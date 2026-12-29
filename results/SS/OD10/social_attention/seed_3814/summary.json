@@ -1,0 +1,8 @@
+{
+  "method": "social_attention",
+  "episodes": 12000,
+  "training_collisions": 3890,
+  "arrival_rate_avg_pct": 75.085,
+  "arrival_rate_last50_pct": 89.2,
+  "wallclock_min": 469.21
+}

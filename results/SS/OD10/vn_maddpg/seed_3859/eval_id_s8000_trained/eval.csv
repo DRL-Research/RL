@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-review/results/SS/OD10/vn_maddpg/seed_3859/snap_8000,/home/gillif/projects/RL-review/eval_manifests/DI10RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.46875,0.53125,0.0,34.09375,21.346666666666668,e5f50ed4b4f0d840bf68e7032a63401a3fe9bad1b7a11d9fff29ff8aff7df42b
