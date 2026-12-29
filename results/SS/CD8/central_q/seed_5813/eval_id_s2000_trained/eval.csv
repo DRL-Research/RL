@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-gap2/results/SS/CD8/central_q/seed_5813/snap_2000,/home/gillif/projects/RL-gap2/eval_manifests/DI8RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.49375,0.50625,0.0,31.834375,22.164556962025316,07ca5f5e78ff524681517f9eff16849d5442c7c11c307c4d993c2dca89df100a

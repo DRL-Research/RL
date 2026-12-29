@@ -1,0 +1,8 @@
+{
+  "method": "central_q",
+  "episodes": 12000,
+  "training_collisions": 3294,
+  "arrival_rate_avg_pct": 78.19791666666667,
+  "arrival_rate_last50_pct": 87.5,
+  "wallclock_min": 178.44
+}
