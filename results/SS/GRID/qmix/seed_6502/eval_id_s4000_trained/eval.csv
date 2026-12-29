@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-mc12/results/SS/GRID/qmix/seed_6502/snap_4000,/Users/gil/PycharmProjects/RL-mc12/eval_manifests/GR12RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.4875,0.5125,0.0,35.3265625,21.205128205128204,a8cfdca14c439eef20fdf55849bbe4691ac0b75f6d85d1599e4292586f6c118d
