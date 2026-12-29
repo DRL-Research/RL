@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-review/results/SS/OD12/social_attention/seed_4008/snap_2000,/home/gillif/projects/RL-review/eval_manifests/DI12RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.4125,0.5875,0.0,36.407291666666666,18.5,73ddc66b98349fb7e2578cb6aecbb0f4d356e597847975d2e0ac678579df9980

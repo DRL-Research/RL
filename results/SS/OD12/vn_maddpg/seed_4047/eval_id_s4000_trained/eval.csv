@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-review/results/SS/OD12/vn_maddpg/seed_4047/snap_4000,/home/gillif/projects/RL-review/eval_manifests/DI12RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.225,0.775,0.0,45.58020833333334,50.638888888888886,9fa930f6fe6c955bac8d0af2936ca9d456993762db7305ae04eb41f9558bd2d2

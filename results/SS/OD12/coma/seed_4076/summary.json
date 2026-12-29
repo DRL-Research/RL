@@ -1,0 +1,8 @@
+{
+  "method": "coma",
+  "episodes": 12000,
+  "training_collisions": 11048,
+  "arrival_rate_avg_pct": 17.430555555555557,
+  "arrival_rate_last50_pct": 13.0,
+  "wallclock_min": 75.5
+}
