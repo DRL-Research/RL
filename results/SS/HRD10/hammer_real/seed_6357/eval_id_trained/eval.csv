@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-mc12/results/SS/HRD10/hammer_real/seed_6357,/Users/gil/PycharmProjects/RL-mc12/eval_manifests/DI10RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.43125,0.56875,0.0,34.661874999999995,16.144927536231883,032565aa57445271b3673f27b8f57c96b6a5777314ead6b8ca328f03a5d8dabc
