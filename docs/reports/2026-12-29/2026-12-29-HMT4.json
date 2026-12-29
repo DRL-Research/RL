@@ -1,0 +1,193 @@
+{
+ "round": "HMT4",
+ "layout": "SC10RW",
+ "episodes": 12000,
+ "train_split": "tune",
+ "evals": "val",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "val"
+ ],
+ "screen": true,
+ "arms": {
+  "hammer_18": "--method hammer --own-obs egof --master-canon --msg-dim 8 --ent-coef 0.05 --lr 0.0003 --hammer-relu",
+  "hammer_25": "--method hammer --own-obs egof --master-canon --msg-dim 8 --ent-coef 0.05 --lr 0.0003 --hammer-relu --master-lr 0.001",
+  "hammer_27": "--method hammer --own-obs egof --master-canon --msg-dim 8 --ent-coef 0.05 --lr 0.0003 --hammer-relu --agent-reward own",
+  "hammer_28": "--method hammer --own-obs egof --master-canon --msg-dim 8 --ent-coef 0.05 --lr 0.0003 --hammer-relu --master-lr 0.001 --agent-reward own",
+  "hammer_29": "--method hammer --own-obs egof --master-canon --msg-dim 8 --ent-coef 0.05 --lr 0.0003 --hammer-relu --agent-reward own --n-epochs 10",
+  "hammer_30": "--method hammer --own-obs egof --master-canon --msg-dim 8 --ent-coef 0.05 --lr 0.0003 --hammer-relu --master-lr 0.001 --agent-reward own --n-epochs 10"
+ },
+ "arm_seeds": {
+  "hammer_18": [
+   6200,
+   6201,
+   6202,
+   6203
+  ],
+  "hammer_25": [
+   6200,
+   6201,
+   6202,
+   6203
+  ],
+  "hammer_27": [
+   6200,
+   6201,
+   6202,
+   6203
+  ],
+  "hammer_28": [
+   6200,
+   6201,
+   6202,
+   6203
+  ],
+  "hammer_29": [
+   6200,
+   6201,
+   6202,
+   6203
+  ],
+  "hammer_30": [
+   6200,
+   6201,
+   6202,
+   6203
+  ]
+ },
+ "seeds": [
+  6200,
+  6201,
+  6202,
+  6203
+ ],
+ "alpha_one_sided": 0.025,
+ "cpu_pin": "Gil's Mac",
+ "analyse": "scripts/analysis/2026-12-24-sizes-old-baselines-analyse.py",
+ "shards": [
+  [
+   [
+    "hammer_18",
+    6200
+   ],
+   [
+    "hammer_25",
+    6200
+   ]
+  ],
+  [
+   [
+    "hammer_27",
+    6200
+   ],
+   [
+    "hammer_28",
+    6200
+   ]
+  ],
+  [
+   [
+    "hammer_29",
+    6200
+   ],
+   [
+    "hammer_30",
+    6200
+   ]
+  ],
+  [
+   [
+    "hammer_18",
+    6201
+   ],
+   [
+    "hammer_25",
+    6201
+   ]
+  ],
+  [
+   [
+    "hammer_27",
+    6201
+   ],
+   [
+    "hammer_28",
+    6201
+   ]
+  ],
+  [
+   [
+    "hammer_29",
+    6201
+   ],
+   [
+    "hammer_30",
+    6201
+   ]
+  ],
+  [
+   [
+    "hammer_18",
+    6202
+   ],
+   [
+    "hammer_25",
+    6202
+   ]
+  ],
+  [
+   [
+    "hammer_27",
+    6202
+   ],
+   [
+    "hammer_28",
+    6202
+   ]
+  ],
+  [
+   [
+    "hammer_29",
+    6202
+   ],
+   [
+    "hammer_30",
+    6202
+   ]
+  ],
+  [
+   [
+    "hammer_18",
+    6203
+   ],
+   [
+    "hammer_25",
+    6203
+   ]
+  ],
+  [
+   [
+    "hammer_27",
+    6203
+   ],
+   [
+    "hammer_28",
+    6203
+   ]
+  ],
+  [
+   [
+    "hammer_29",
+    6203
+   ],
+   [
+    "hammer_30",
+    6203
+   ]
+  ]
+ ]
+}

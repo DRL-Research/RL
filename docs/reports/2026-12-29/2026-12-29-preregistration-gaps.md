@@ -36,3 +36,8 @@ The preregistration of 26 December said that tuning had ended after HMT2. Gil as
 - Final setting: highest final validation success over the new seeds of HMT3 and HMT4 together, among settings with 8 seeds; a setting that ran only in HMT4 is compared on HMT4's seeds and wins only if it is best there. The setting replaces hammer_18 only if it is better on the same seeds.
 - Then tuning ends. If the setting changes, HAMMER is run again in every cell of the paper and all cells show the new setting. If it does not, HM12, HR10 and HRD10 run with hammer_18 and HR12 is not needed (CMR12 has it).
 - Diagnosis, for the explanation in the paper and not for any claim: success over training of each setting on validation, and the comparison with IPPO, which is HAMMER without messages.
+
+# Note, 29 December, after HMT3 was read and before any run of HMT4
+- HMT3, final validation success over 4 seeds: faster central agent (hammer_25) 53.9%, each car's own reward (hammer_27) 52.5%, 10 passes (hammer_22) 44.7%, the current setting (hammer_18) 43.4% with seeds from 20.6 to 76.9%. The other five are below 38%.
+- HMT4 has the six settings that the rules above allow: hammer_25, hammer_27 and hammer_18 again, and three combinations: 25 + 27 (hammer_28), 27 + 22 (hammer_29) and all three (hammer_30).
+- Own reward means that HAMMER's cars learn from their own reward while the other methods learn from the team's. HAMMER's paper allows both. If such a setting is chosen, the paper says so.
