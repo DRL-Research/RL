@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-cm/results/SS/HD12/hammer/seed_5446,/home/gillif/projects/RL-cm/eval_manifests/DI12RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.0875,0.9125,0.0,50.23489583333334,13.857142857142858,fb68cae765c06a66587114d4ab9f3f8d5a5c67fe2ffecb15392d62c0537ab22c
