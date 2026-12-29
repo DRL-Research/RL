@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/home/gillif/projects/RL-gap2/results/SS/CD10/copa/seed_5863,/home/gillif/projects/RL-gap2/eval_manifests/DI10RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.65625,0.34375,0.0,24.03125,18.37142857142857,59c197ba2f4bbe909988b459dd340c0d73ae5f5b252a88887d68a92fa0d3a819
