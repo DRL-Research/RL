@@ -1,0 +1,171 @@
+{
+ "round": "HR12",
+ "layout": "SC12RW",
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "arms": {
+  "hammer_real": "--method hammer --own-obs egof --master-canon --msg-dim 8 --ent-coef 0.05 --lr 0.0003 --hammer-relu --agent-reward own --train-noise-pos 2 --train-noise-vel 1 --train-dyn 0.5 --train-uncontrolled 2 --z-train-latency 2 --z-train-loss 0.5"
+ },
+ "arm_seeds": {
+  "hammer_real": [
+   6300,
+   6301,
+   6302,
+   6303,
+   6304,
+   6305,
+   6306,
+   6307,
+   6308,
+   6309,
+   6310,
+   6311,
+   6312,
+   6313,
+   6314,
+   6315,
+   6316,
+   6317,
+   6318,
+   6319
+  ]
+ },
+ "seeds": [
+  6300,
+  6301,
+  6302,
+  6303,
+  6304,
+  6305,
+  6306,
+  6307,
+  6308,
+  6309,
+  6310,
+  6311,
+  6312,
+  6313,
+  6314,
+  6315,
+  6316,
+  6317,
+  6318,
+  6319
+ ],
+ "alpha_one_sided": 0.025,
+ "analyse": "scripts/cluster/2026-12-26-realistic-more.py",
+ "families": [],
+ "sources": {},
+ "cpu_pin": "Gil's Mac only (all arms); never pooled with cluster runs",
+ "shards": [
+  [
+   [
+    "hammer_real",
+    6300
+   ],
+   [
+    "hammer_real",
+    6301
+   ]
+  ],
+  [
+   [
+    "hammer_real",
+    6302
+   ],
+   [
+    "hammer_real",
+    6303
+   ]
+  ],
+  [
+   [
+    "hammer_real",
+    6304
+   ],
+   [
+    "hammer_real",
+    6305
+   ]
+  ],
+  [
+   [
+    "hammer_real",
+    6306
+   ],
+   [
+    "hammer_real",
+    6307
+   ]
+  ],
+  [
+   [
+    "hammer_real",
+    6308
+   ],
+   [
+    "hammer_real",
+    6309
+   ]
+  ],
+  [
+   [
+    "hammer_real",
+    6310
+   ],
+   [
+    "hammer_real",
+    6311
+   ]
+  ],
+  [
+   [
+    "hammer_real",
+    6312
+   ],
+   [
+    "hammer_real",
+    6313
+   ]
+  ],
+  [
+   [
+    "hammer_real",
+    6314
+   ],
+   [
+    "hammer_real",
+    6315
+   ]
+  ],
+  [
+   [
+    "hammer_real",
+    6316
+   ],
+   [
+    "hammer_real",
+    6317
+   ]
+  ],
+  [
+   [
+    "hammer_real",
+    6318
+   ],
+   [
+    "hammer_real",
+    6319
+   ]
+  ]
+ ]
+}
