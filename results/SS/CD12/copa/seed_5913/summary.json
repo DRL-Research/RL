@@ -1,0 +1,8 @@
+{
+  "method": "copa",
+  "episodes": 12000,
+  "training_collisions": 6491,
+  "arrival_rate_avg_pct": 59.11944444444444,
+  "arrival_rate_last50_pct": 57.00000000000001,
+  "wallclock_min": 371.9
+}
