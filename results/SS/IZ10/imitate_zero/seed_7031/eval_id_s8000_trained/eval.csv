@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-guided/results/SS/IZ10/imitate_zero/seed_7031/snap_8000,/Users/gil/PycharmProjects/RL-guided/eval_manifests/SC10RW/eval_id.csv,zero,10,False,0.0,0.0,0,0.0,160,0.71875,0.28125,0.0,22.673750000000002,26.765217391304347,0252356390bb7f6a9730e2b00051a3ef7f75d9e38f757cd088769ed80183cb4d
