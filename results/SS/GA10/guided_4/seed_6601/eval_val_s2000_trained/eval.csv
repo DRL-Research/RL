@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-guided/results/SS/GA10/guided_4/seed_6601/snap_2000,/Users/gil/PycharmProjects/RL-guided/eval_manifests/SC10RW/eval_val.csv,trained,10,False,0.0,0.0,0,0.0,160,0.94375,0.05625,0.0,15.324375,23.423841059602648,ea0bb6da276e7ed259f8c6c62ee29c1dcedbb6d4200772e1ae7f2d3f8bcfcba4
