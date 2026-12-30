@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-guided/results/SS/GW12/guided/seed_4806/snap_2000,/Users/gil/PycharmProjects/RL-guided/eval_manifests/SC12RW/eval_id.csv,trained,10,False,0.0,0.0,0,0.0,160,0.48125,0.51875,0.0,27.20677083333333,30.350649350649352,d6bd8488a4c0bfa2f590104f7db48fb2b4e4c6fc3ee3d850c07a446ea51194ed
