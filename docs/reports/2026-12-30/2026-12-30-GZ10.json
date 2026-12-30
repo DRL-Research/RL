@@ -1,0 +1,171 @@
+{
+ "layout": "SC10RW",
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "alpha_one_sided": 0.025,
+ "round": "GZ10",
+ "arms": {
+  "guided": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target both --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --train-noise-pos 2 --train-noise-vel 1 --train-dyn 0.5 --train-uncontrolled 2 --z-train-latency 2 --z-train-loss 0.5 --label-at-use --guide-weight 1 --guide-final 0.1 --guide-episodes 6000 --guide-margin 0.1"
+ },
+ "seeds": [
+  7020,
+  7021,
+  7022,
+  7023,
+  7024,
+  7025,
+  7026,
+  7027,
+  7028,
+  7029,
+  7030,
+  7031,
+  7032,
+  7033,
+  7034,
+  7035,
+  7036,
+  7037,
+  7038,
+  7039
+ ],
+ "arm_seeds": {
+  "guided": [
+   7020,
+   7021,
+   7022,
+   7023,
+   7024,
+   7025,
+   7026,
+   7027,
+   7028,
+   7029,
+   7030,
+   7031,
+   7032,
+   7033,
+   7034,
+   7035,
+   7036,
+   7037,
+   7038,
+   7039
+  ]
+ },
+ "families": [],
+ "sources": {},
+ "analyse": "scripts/cluster/2026-12-30-guided-new-seeds.py",
+ "cpu_pin": "Gil's Mac only; never pooled with cluster runs",
+ "shards": [
+  [
+   [
+    "guided",
+    7020
+   ],
+   [
+    "guided",
+    7021
+   ]
+  ],
+  [
+   [
+    "guided",
+    7022
+   ],
+   [
+    "guided",
+    7023
+   ]
+  ],
+  [
+   [
+    "guided",
+    7024
+   ],
+   [
+    "guided",
+    7025
+   ]
+  ],
+  [
+   [
+    "guided",
+    7026
+   ],
+   [
+    "guided",
+    7027
+   ]
+  ],
+  [
+   [
+    "guided",
+    7028
+   ],
+   [
+    "guided",
+    7029
+   ]
+  ],
+  [
+   [
+    "guided",
+    7030
+   ],
+   [
+    "guided",
+    7031
+   ]
+  ],
+  [
+   [
+    "guided",
+    7032
+   ],
+   [
+    "guided",
+    7033
+   ]
+  ],
+  [
+   [
+    "guided",
+    7034
+   ],
+   [
+    "guided",
+    7035
+   ]
+  ],
+  [
+   [
+    "guided",
+    7036
+   ],
+   [
+    "guided",
+    7037
+   ]
+  ],
+  [
+   [
+    "guided",
+    7038
+   ],
+   [
+    "guided",
+    7039
+   ]
+  ]
+ ]
+}

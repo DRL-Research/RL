@@ -1,0 +1,171 @@
+{
+ "layout": "SC12RW",
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "alpha_one_sided": 0.025,
+ "round": "GW12",
+ "arms": {
+  "guided": "--method maps_q --own-obs egof --master-canon --master-arch attn --per-agent-z --embedding-size 8 --mixer qmix --master-aux 1.0 --aux-target sched --eps-decay-episodes 450 --lr 0.001 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --aux-corrupt 0.2 --aux-corrupt-mode fixed --guide-weight 1 --guide-final 0.1 --guide-episodes 6000 --guide-margin 0.1"
+ },
+ "seeds": [
+  4800,
+  4801,
+  4802,
+  4803,
+  4804,
+  4805,
+  4806,
+  4807,
+  4808,
+  4809,
+  4810,
+  4811,
+  4812,
+  4813,
+  4814,
+  4815,
+  4816,
+  4817,
+  4818,
+  4819
+ ],
+ "arm_seeds": {
+  "guided": [
+   4800,
+   4801,
+   4802,
+   4803,
+   4804,
+   4805,
+   4806,
+   4807,
+   4808,
+   4809,
+   4810,
+   4811,
+   4812,
+   4813,
+   4814,
+   4815,
+   4816,
+   4817,
+   4818,
+   4819
+  ]
+ },
+ "families": [],
+ "sources": {},
+ "analyse": "scripts/cluster/2026-12-30-guided-new-seeds.py",
+ "cpu_pin": "Gil's Mac only; never pooled with cluster runs",
+ "shards": [
+  [
+   [
+    "guided",
+    4800
+   ],
+   [
+    "guided",
+    4801
+   ]
+  ],
+  [
+   [
+    "guided",
+    4802
+   ],
+   [
+    "guided",
+    4803
+   ]
+  ],
+  [
+   [
+    "guided",
+    4804
+   ],
+   [
+    "guided",
+    4805
+   ]
+  ],
+  [
+   [
+    "guided",
+    4806
+   ],
+   [
+    "guided",
+    4807
+   ]
+  ],
+  [
+   [
+    "guided",
+    4808
+   ],
+   [
+    "guided",
+    4809
+   ]
+  ],
+  [
+   [
+    "guided",
+    4810
+   ],
+   [
+    "guided",
+    4811
+   ]
+  ],
+  [
+   [
+    "guided",
+    4812
+   ],
+   [
+    "guided",
+    4813
+   ]
+  ],
+  [
+   [
+    "guided",
+    4814
+   ],
+   [
+    "guided",
+    4815
+   ]
+  ],
+  [
+   [
+    "guided",
+    4816
+   ],
+   [
+    "guided",
+    4817
+   ]
+  ],
+  [
+   [
+    "guided",
+    4818
+   ],
+   [
+    "guided",
+    4819
+   ]
+  ]
+ ]
+}
