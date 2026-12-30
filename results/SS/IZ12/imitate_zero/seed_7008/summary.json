@@ -1,0 +1,8 @@
+{
+  "method": "maps_q",
+  "episodes": 12000,
+  "training_collisions": 7762,
+  "arrival_rate_avg_pct": 49.72569444444445,
+  "arrival_rate_last50_pct": 48.66666666666667,
+  "wallclock_min": 24.56
+}
