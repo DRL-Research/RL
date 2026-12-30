@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-guided/results/SS/IZ12/imitate_real/seed_7014/snap_2000,/Users/gil/PycharmProjects/RL-guided/eval_manifests/SC12RW/eval_id.csv,trained,10,False,0.0,0.0,0,0.0,160,0.76875,0.23125,0.0,20.758854166666666,29.422764227642276,2c00e8646082aca5951d0da4599af0357d91d7019cde821fa49033ea9c3fc88b
