@@ -218,10 +218,10 @@ def parse_args(argv=None):
     p.add_argument("--high-speed-reward", type=float, default=5)
     p.add_argument("--log-every", type=int, default=100)
     args = p.parse_args(argv)
-    if args.aux_corrupt and args.method not in ("maps_q", "qmix", "vdn"):
+    if args.aux_corrupt and args.method not in ("maps_q", "qmix", "vdn", "central_q"):
         p.error(f"--aux-corrupt: {args.method} has no scheduler labels")
-    if args.imitate != "none" and args.method != "maps_q":
-        p.error("--imitate needs --method maps_q")
+    if args.imitate != "none" and args.method not in ("maps_q", "central_q"):
+        p.error("--imitate needs --method maps_q or central_q")
     if args.guide_weight and args.method != "maps_q":
         p.error("--guide-weight needs --method maps_q")
     for k, v in {**COMMON_DEFAULTS, **METHOD_DEFAULTS[args.method]}.items():

@@ -412,8 +412,10 @@ class QMixLearner:
             raise ValueError("--guide-weight keeps the reward, --imitate drops it: use one of them")
         self.teacher = self.imitate != "none" or self.guide > 0      # the scheduler's actions are recorded, and it drives first
         channel = a.get("z_train_latency") or a.get("z_train_loss")
-        if self.teacher and (not hm or self.z_period != 1 or (channel and not a.get("label_at_use"))):
-            raise ValueError("--imitate / --guide-weight need maps_q with --z-period 1, and --label-at-use with a training channel")
+        if self.guide > 0 and not hm:
+            raise ValueError("--guide-weight needs maps_q")
+        if self.teacher and (not (hm or self.central) or self.z_period != 1 or (channel and not a.get("label_at_use"))):
+            raise ValueError("--imitate / --guide-weight need maps_q (--imitate also central_q) with --z-period 1, and --label-at-use with a training channel")
         self._fcfs, self._sched_buf, self._aux_log = None, [], []
         if self.aux_sched or self.teacher:
             from src.baseline.rb_sched import make_scheduler   # intersection: fcfs.FCFSReservationPolicy
@@ -763,6 +765,11 @@ class QMixLearner:
             q = self.q[-1](h).view(B, N_CTRL, 2)
         else:
             q = self.q(o.view(B * N_CTRL, -1)).view(B, N_CTRL, 2)
+        clip = list(self.q.parameters()) + list(self.mixer.parameters())
+        if self.imitate != "none":                      # central_q only: no reward, no mixer, as maps_q's _imitation_step
+            loss, log = self._copy_loss(q)
+            self._aux_log.append(log)
+            return self._agent_losses_and_step(loss, h, sp, agent_aux, clip)
         q_a = q.gather(-1, a.unsqueeze(-1)).squeeze(-1) * m.float()
         q_tot = self.mixer(q_a, s)
         with torch.no_grad():
@@ -774,11 +781,14 @@ class QMixLearner:
                 a_star = q_next_t.argmax(-1, keepdim=True)
             q_next = q_next_t.gather(-1, a_star).squeeze(-1) * nm.float()
             y = r + self.gamma * (1.0 - d) * self.mixer_t(q_next, ns)
-        loss = F.mse_loss(q_tot, y)
-        clip = list(self.q.parameters()) + list(self.mixer.parameters())
+        return self._agent_losses_and_step(F.mse_loss(q_tot, y), h if central or agent_aux > 0 else None, sp if central else s, agent_aux, clip)
+
+    def _agent_losses_and_step(self, loss, h, s, agent_aux, clip) -> float:
+        """Adds the --agent-aux losses on the last hidden layer ``h`` to ``loss`` and takes one optimiser step."""
+        B = s.shape[0]
         if agent_aux > 0:
             if self.aux_head is not None:
-                tgt, mask = self._aux_targets(sp if central else s)
+                tgt, mask = self._aux_targets(s)
                 err = ((self.aux_head(h).view(B, N_CTRL, 2) - tgt) ** 2).sum(-1) * mask.float()
                 loss = loss + agent_aux * err.sum() / mask.float().sum().clamp_min(1.0)
             if self.sched_head is not None:      # same loss as _sched_loss
@@ -882,12 +892,16 @@ class QMixLearner:
 
     def _imitation_step(self, q, z_clean, sp) -> float:
         """--imitate sched: cross-entropy of softmax(Q_i) on the scheduler's action, over active, present cars."""
+        loss, log = self._copy_loss(q)
+        return self._master_losses_and_step(loss, z_clean, sp, log)
+
+    def _copy_loss(self, q):
         go, valid = self.replay.sample_sched()
         ce = F.cross_entropy(q.reshape(-1, 2), go.long().reshape(-1), reduction="none").view(go.shape)
         n = valid.float().sum().clamp_min(1.0)
         loss = (ce * valid.float()).sum() / n
         agree = ((q.detach().argmax(-1) == go.long()) & valid).float().sum() / n
-        return self._master_losses_and_step(loss, z_clean, sp, {"imitation": float(loss.item()), "agree": float(agree)})
+        return loss, {"imitation": float(loss.item()), "agree": float(agree)}
 
     def _master_losses_and_step(self, loss, z_clean, sp, log0=None) -> float:
         """Adds the losses on the message (labels, bottleneck) to ``loss`` and takes one optimiser step."""

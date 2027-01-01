@@ -1,0 +1,171 @@
+{
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "round": "TQ20",
+ "layout": "SC12RW",
+ "arms": {
+  "central_weak": "--method central_q --own-obs egof --master-arch attn --master-canon --mixer qmix --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --central-width 64 --lr 0.001 --agent-aux 1.0 --aux-target sched --aux-corrupt 0.2 --aux-corrupt-mode fixed"
+ },
+ "seeds": [
+  4800,
+  4801,
+  4802,
+  4803,
+  4804,
+  4805,
+  4806,
+  4807,
+  4808,
+  4809,
+  4810,
+  4811,
+  4812,
+  4813,
+  4814,
+  4815,
+  4816,
+  4817,
+  4818,
+  4819
+ ],
+ "arm_seeds": {
+  "central_weak": [
+   4800,
+   4801,
+   4802,
+   4803,
+   4804,
+   4805,
+   4806,
+   4807,
+   4808,
+   4809,
+   4810,
+   4811,
+   4812,
+   4813,
+   4814,
+   4815,
+   4816,
+   4817,
+   4818,
+   4819
+  ]
+ },
+ "alpha_one_sided": 0.025,
+ "analyse": "scripts/cluster/2027-01-01-v19-rounds.py",
+ "families": [],
+ "sources": {},
+ "cpu_pin": "Gil's Mac only; never pooled with cluster runs",
+ "shards": [
+  [
+   [
+    "central_weak",
+    4800
+   ],
+   [
+    "central_weak",
+    4801
+   ]
+  ],
+  [
+   [
+    "central_weak",
+    4802
+   ],
+   [
+    "central_weak",
+    4803
+   ]
+  ],
+  [
+   [
+    "central_weak",
+    4804
+   ],
+   [
+    "central_weak",
+    4805
+   ]
+  ],
+  [
+   [
+    "central_weak",
+    4806
+   ],
+   [
+    "central_weak",
+    4807
+   ]
+  ],
+  [
+   [
+    "central_weak",
+    4808
+   ],
+   [
+    "central_weak",
+    4809
+   ]
+  ],
+  [
+   [
+    "central_weak",
+    4810
+   ],
+   [
+    "central_weak",
+    4811
+   ]
+  ],
+  [
+   [
+    "central_weak",
+    4812
+   ],
+   [
+    "central_weak",
+    4813
+   ]
+  ],
+  [
+   [
+    "central_weak",
+    4814
+   ],
+   [
+    "central_weak",
+    4815
+   ]
+  ],
+  [
+   [
+    "central_weak",
+    4816
+   ],
+   [
+    "central_weak",
+    4817
+   ]
+  ],
+  [
+   [
+    "central_weak",
+    4818
+   ],
+   [
+    "central_weak",
+    4819
+   ]
+  ]
+ ]
+}

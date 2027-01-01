@@ -1,0 +1,171 @@
+{
+ "episodes": 12000,
+ "train_split": "id",
+ "evals": "id",
+ "snapshot_at": [
+  2000,
+  4000,
+  8000
+ ],
+ "snapshot_evals": [
+  "id"
+ ],
+ "round": "XCD10",
+ "layout": "DI10RW",
+ "arms": {
+  "central_copy": "--method central_q --own-obs egof --master-arch attn --master-canon --mixer qmix --eps-decay-episodes 450 --hidden 128,128 --target-update-episodes 50 --updates-per-episode 4 --central-width 64 --lr 0.001 --agent-aux 1.0 --aux-target both --aux-fcfs-margin 1.0 --train-noise-pos 2 --train-noise-vel 1 --train-dyn 0.5 --train-uncontrolled 2 --z-train-latency 2 --z-train-loss 0.5 --label-at-use --imitate sched"
+ },
+ "seeds": [
+  7140,
+  7141,
+  7142,
+  7143,
+  7144,
+  7145,
+  7146,
+  7147,
+  7148,
+  7149,
+  7150,
+  7151,
+  7152,
+  7153,
+  7154,
+  7155,
+  7156,
+  7157,
+  7158,
+  7159
+ ],
+ "arm_seeds": {
+  "central_copy": [
+   7140,
+   7141,
+   7142,
+   7143,
+   7144,
+   7145,
+   7146,
+   7147,
+   7148,
+   7149,
+   7150,
+   7151,
+   7152,
+   7153,
+   7154,
+   7155,
+   7156,
+   7157,
+   7158,
+   7159
+  ]
+ },
+ "alpha_one_sided": 0.025,
+ "analyse": "scripts/cluster/2027-01-01-v19-rounds.py",
+ "families": [],
+ "sources": {},
+ "cpu_pin": "Gil's Mac only; never pooled with cluster runs",
+ "shards": [
+  [
+   [
+    "central_copy",
+    7140
+   ],
+   [
+    "central_copy",
+    7141
+   ]
+  ],
+  [
+   [
+    "central_copy",
+    7142
+   ],
+   [
+    "central_copy",
+    7143
+   ]
+  ],
+  [
+   [
+    "central_copy",
+    7144
+   ],
+   [
+    "central_copy",
+    7145
+   ]
+  ],
+  [
+   [
+    "central_copy",
+    7146
+   ],
+   [
+    "central_copy",
+    7147
+   ]
+  ],
+  [
+   [
+    "central_copy",
+    7148
+   ],
+   [
+    "central_copy",
+    7149
+   ]
+  ],
+  [
+   [
+    "central_copy",
+    7150
+   ],
+   [
+    "central_copy",
+    7151
+   ]
+  ],
+  [
+   [
+    "central_copy",
+    7152
+   ],
+   [
+    "central_copy",
+    7153
+   ]
+  ],
+  [
+   [
+    "central_copy",
+    7154
+   ],
+   [
+    "central_copy",
+    7155
+   ]
+  ],
+  [
+   [
+    "central_copy",
+    7156
+   ],
+   [
+    "central_copy",
+    7157
+   ]
+  ],
+  [
+   [
+    "central_copy",
+    7158
+   ],
+   [
+    "central_copy",
+    7159
+   ]
+  ]
+ ]
+}
