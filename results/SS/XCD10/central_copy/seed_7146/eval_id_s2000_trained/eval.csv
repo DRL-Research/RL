@@ -1,0 +1,2 @@
+run,manifest,proto_plan,reps,master_sampled,obs_noise_pos,obs_noise_vel,z_latency,z_loss_p,n_episodes,success_rate,collision_rate,timeout_rate,censored_travel_time,joint_solved_travel_time,episodes_sha256
+/Users/gil/PycharmProjects/RL-v19/results/SS/XCD10/central_copy/seed_7146/snap_2000,/Users/gil/PycharmProjects/RL-v19/eval_manifests/DI10RW/eval_id.csv,na,10,False,0.0,0.0,0,0.0,160,0.63125,0.36875,0.0,30.9,30.099009900990097,182e8212acb776a395f3c12c458dc6892d3aa16ac92e607067327848a9d8b8c9
